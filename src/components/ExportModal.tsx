@@ -16,6 +16,7 @@ interface ExportModalProps {
   onClose: () => void;
   config: TasteConfig;
   kitName?: string;
+  onPublishKit?: () => void;
 }
 
 type ExportTabId = 'skill' | 'design' | 'tokens' | 'install';
@@ -27,7 +28,13 @@ const TABS: ReadonlyArray<{ id: ExportTabId; label: string }> = [
   { id: 'install', label: 'Install' },
 ];
 
-export function ExportModal({ open, onClose, config, kitName }: ExportModalProps) {
+export function ExportModal({
+  open,
+  onClose,
+  config,
+  kitName,
+  onPublishKit,
+}: ExportModalProps) {
   const [tab, setTab] = useState<ExportTabId>('skill');
   const [agentId, setAgentId] = useState<'claude-antigravity' | 'cursor-mdc' | 'codex-agents'>(
     'claude-antigravity'
@@ -300,6 +307,18 @@ export function ExportModal({ open, onClose, config, kitName }: ExportModalProps
               <Link2 className="h-3.5 w-3.5 text-[#6e6e73]" />
               <span>Copy Link</span>
             </button>
+            {onPublishKit && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onPublishKit();
+                }}
+                className="pressable inline-flex h-9 items-center rounded-lg px-2.5 text-[12.5px] font-medium text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
+              >
+                Publish kit →
+              </button>
+            )}
           </div>
 
           <button

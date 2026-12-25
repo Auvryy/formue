@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { TasteKitV1 } from '../../core/schema';
 import { LANDING_FLAGSHIP_KITS } from '../../registry/loadKits';
+import type { DemoUser } from '../AppHeader';
 import { KitCard } from '../KitCard';
 import { AntiTasteWipe } from './AntiTasteWipe';
 import { AsciiSpecCompile } from './AsciiSpecCompile';
@@ -10,15 +11,25 @@ import { LiquidDropOverlay } from './LiquidDropOverlay';
 import { WorkbenchShowcase } from './WorkbenchShowcase';
 
 interface LandingPageProps {
+  user: DemoUser | null;
   onOpenWorkbench: () => void;
   onOpenKits: () => void;
+  onOpenSubmit: () => void;
+  onOpenAccount: () => void;
+  onOpenPrivacy: () => void;
+  onOpenAuth: () => void;
   onGrabKit: (kit: TasteKitV1) => void;
   onCustomizeKit: (kit: TasteKitV1) => void;
 }
 
 export function LandingPage({
+  user,
   onOpenWorkbench,
   onOpenKits,
+  onOpenSubmit,
+  onOpenAccount,
+  onOpenPrivacy,
+  onOpenAuth,
   onGrabKit,
   onCustomizeKit,
 }: LandingPageProps) {
@@ -61,7 +72,7 @@ export function LandingPage({
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-[13.5px] font-medium text-[#63636b]">
+          <nav className="hidden md:flex items-center gap-6 text-[13.5px] font-medium text-[#63636b]">
             <button
               type="button"
               onClick={onOpenKits}
@@ -69,11 +80,15 @@ export function LandingPage({
             >
               Starter kits
             </button>
+            <button
+              type="button"
+              onClick={onOpenSubmit}
+              className="hover:text-[#18181b] cursor-pointer"
+            >
+              Submit
+            </button>
             <a href="#showcase" className="hover:text-[#18181b]">
               Sandbox
-            </a>
-            <a href="#guardrails" className="hover:text-[#18181b]">
-              Guardrails
             </a>
             <a href="#specs" className="hover:text-[#18181b]">
               Output
@@ -88,14 +103,37 @@ export function LandingPage({
             </a>
           </nav>
 
-          <button
-            type="button"
-            onClick={onOpenWorkbench}
-            className="pressable inline-flex h-9 items-center gap-1.5 rounded-full bg-[#18181b] px-4 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
-          >
-            <span>Open workbench</span>
-            <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
-          </button>
+          <div className="flex items-center gap-2">
+            {user ? (
+              <button
+                type="button"
+                onClick={onOpenAccount}
+                className="pressable inline-flex h-9 items-center gap-2 rounded-full border border-[#18181b]/15 bg-white/80 px-3 text-[13px] font-medium text-[#18181b] backdrop-blur-md hover:bg-white cursor-pointer"
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#18181b] text-[10px] font-semibold text-white">
+                  {user.initial}
+                </span>
+                <span className="hidden sm:inline">@{user.handle}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="pressable inline-flex h-9 items-center rounded-full border border-[#18181b]/15 bg-white/80 px-3.5 text-[13px] font-medium text-[#18181b] backdrop-blur-md hover:bg-white cursor-pointer"
+              >
+                Sign in
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onOpenWorkbench}
+              className="pressable inline-flex h-9 items-center gap-1.5 rounded-full bg-[#18181b] px-4 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+            >
+              <span>Open workbench</span>
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -233,14 +271,39 @@ export function LandingPage({
         </div>
 
         <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[#eaeae6] pt-6 text-[12.5px] text-[#6e6e73]">
-          <span className="font-wordmark text-[16px] font-medium text-[#18181b]">formue</span>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-3">
+            <span className="font-wordmark text-[16px] font-medium text-[#18181b]">formue</span>
+            <span className="text-[#c8c8c2]" aria-hidden="true">·</span>
+            <span>Client-side studio · Kits CC0-1.0</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-5">
+            <button
+              type="button"
+              onClick={onOpenWorkbench}
+              className="hover:text-[#18181b] cursor-pointer"
+            >
+              Workbench
+            </button>
             <button
               type="button"
               onClick={onOpenKits}
               className="hover:text-[#18181b] cursor-pointer"
             >
               Starter kits
+            </button>
+            <button
+              type="button"
+              onClick={onOpenSubmit}
+              className="hover:text-[#18181b] cursor-pointer"
+            >
+              Submit
+            </button>
+            <button
+              type="button"
+              onClick={onOpenPrivacy}
+              className="hover:text-[#18181b] cursor-pointer"
+            >
+              Privacy
             </button>
             <a
               href="https://github.com/Auvryy/formue"
@@ -250,13 +313,6 @@ export function LandingPage({
             >
               GitHub
             </a>
-            <button
-              type="button"
-              onClick={onOpenWorkbench}
-              className="hover:text-[#18181b] cursor-pointer"
-            >
-              Workbench
-            </button>
           </div>
         </div>
       </footer>
