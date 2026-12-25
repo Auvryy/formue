@@ -123,7 +123,8 @@ function collectSourceFiles(dir, acc = []) {
 export function lintFileContent(relPath, rawSource) {
   const normalizedPath = relPath.replace(/\\/g, '/');
   const rawLines = rawSource.split('\n');
-  const strippedLines = stripCommentsSafely(rawSource).split('\n');
+  const stripped = stripCommentsSafely(rawSource);
+  const strippedLines = stripped.split('\n');
   const violations = [];
 
   for (const rule of RULES) {
@@ -149,6 +150,37 @@ export function lintFileContent(relPath, rawSource) {
           break;
         }
       }
+    }
+  }
+
+  // Slice 2C guard: .pv-root must never declare transform, filter, backdrop-filter, or contain
+  if (normalizedPath === 'src/styles/preview.css') {
+    const pvRootBlocks = stripped.match(/\.pv-root\s*\{[^}]*\}/g) ?? [];
+    for (const block of pvRootBlocks) {
+      const badProp = block.match(/\b(transform|filter|backdrop-filter|contain)\s*:/i);
+      if (badProp) {
+        violations.push({
+          file: normalizedPath,
+          line: 1,
+          ruleId: 'pv-root-containment',
+          match: badProp[0],
+          message: '.pv-root must never set transform, filter, backdrop-filter, or contain (breaks mobile fixed overlays)',
+        });
+      }
+    }
+  }
+
+  // Slice 2C guard: cap inline style= in LiveCanvas.tsx to <= 4
+  if (normalizedPath === 'src/components/LiveCanvas.tsx') {
+    const styleMatches = stripped.match(/\bstyle=\{/g) ?? [];
+    if (styleMatches.length > 4) {
+      violations.push({
+        file: normalizedPath,
+        line: 1,
+        ruleId: 'livecanvas-inline-cap',
+        match: `${styleMatches.length} inline styles`,
+        message: 'LiveCanvas.tsx must stay on scoped --pv-* CSS variables (<= 4 inline style= props)',
+      });
     }
   }
 
