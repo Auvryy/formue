@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { IS_V2_API_ENABLED } from '../utils/api';
 
 interface AuthModalProps {
   open: boolean;
   onClose: () => void;
+  onGithubSignIn: () => void;
   onPreviewSignIn: () => void;
   onGoPrivacy: () => void;
 }
@@ -11,6 +13,7 @@ interface AuthModalProps {
 export function AuthModal({
   open,
   onClose,
+  onGithubSignIn,
   onPreviewSignIn,
   onGoPrivacy,
 }: AuthModalProps) {
@@ -71,7 +74,13 @@ export function AuthModal({
         <div className="space-y-2.5 px-6 pb-5">
           <button
             type="button"
-            onClick={() => setGithubClicked(true)}
+            onClick={() => {
+              if (IS_V2_API_ENABLED) {
+                onGithubSignIn();
+              } else {
+                setGithubClicked(true);
+              }
+            }}
             className="pressable flex h-10 w-full items-center justify-center gap-2.5 rounded-xl bg-[#18181b] px-4 text-[13.5px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
@@ -80,22 +89,24 @@ export function AuthModal({
             <span>Continue with GitHub</span>
           </button>
 
-          {githubClicked && (
+          {githubClicked && !IS_V2_API_ENABLED && (
             <div className="disclosure-enter rounded-xl border border-[#e7e7e4] bg-[#fafaf9] p-3 text-[12px] leading-[1.5] text-[#63636b]">
-              Live GitHub OAuth connects in Phase 4 (Cloudflare Workers + D1). Use the preview option below to inspect the signed-in contributor views now.
+              Running in static zero-backend mode. Enable Cloudflare Workers API (VITE_API_ENABLED=true) for live GitHub OAuth, or preview signed-in contributor views below.
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={() => {
-              onPreviewSignIn();
-              onClose();
-            }}
-            className="pressable flex h-9 w-full items-center justify-center rounded-xl border border-[#e5e5e2] bg-[#fafaf9] px-4 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f2f2f0] cursor-pointer"
-          >
-            Preview contributor navigation (@auvryy)
-          </button>
+          {!IS_V2_API_ENABLED && (
+            <button
+              type="button"
+              onClick={() => {
+                onPreviewSignIn();
+                onClose();
+              }}
+              className="pressable flex h-9 w-full items-center justify-center rounded-xl border border-[#e5e5e2] bg-[#fafaf9] px-4 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f2f2f0] cursor-pointer"
+            >
+              Preview contributor navigation (@auvryy)
+            </button>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-2 border-t border-[#efefec] bg-[#fafaf9] px-6 py-3 text-[11.5px] text-[#6e6e73]">

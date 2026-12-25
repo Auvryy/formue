@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import type { TasteConfig } from './presets';
 import { applyImportedCssToConfig, type CssImportResult } from './core/cssImport';
 import { kitToTasteConfig, type TasteKitV1 } from './core/schema';
+import { decodeTasteToken, encodeTasteToken } from './core/urlCodec';
 import { AccountPage } from './components/AccountPage';
-import { AppHeader, type DemoUser } from './components/AppHeader';
+import { AppHeader } from './components/AppHeader';
 import { AuthModal } from './components/AuthModal';
 import { CssImportModal } from './components/CssImportModal';
 import { ExportModal } from './components/ExportModal';
@@ -16,6 +17,15 @@ import { LandingPage } from './components/landing/LandingPage';
 import { useHashRouter } from './hooks/useHashRouter';
 import { useTasteConfig } from './hooks/useTasteConfig';
 import { getDomainAddon } from './registry/loadAddons';
+import {
+  consumePendingSubmitToken,
+  deleteCurrentAccount,
+  fetchCurrentUser,
+  IS_V2_API_ENABLED,
+  logoutUser,
+  startGithubLogin,
+  type LiveUser,
+} from './utils/api';
 import { ensureAllWorkbenchFontsLoaded } from './utils/fonts';
 
 export default function App() {
@@ -24,7 +34,7 @@ export default function App() {
     view === 'workbench'
   );
 
-  const [user, setUser] = useState<DemoUser | null>(null);
+  const [user, setUser] = useState<LiveUser | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [cssImportOpen, setCssImportOpen] = useState(false);
@@ -40,6 +50,25 @@ export default function App() {
       ensureAllWorkbenchFontsLoaded();
     }
   }, [view]);
+
+  // Hydrate V2 live GitHub session & restore any pending OAuth submit payload (no-op in static mode)
+  useEffect(() => {
+    if (!IS_V2_API_ENABLED) return;
+    let active = true;
+    fetchCurrentUser().then((liveUser) => {
+      if (active && liveUser) setUser(liveUser);
+    });
+    const pendingToken = consumePendingSubmitToken();
+    if (pendingToken) {
+      const restored = decodeTasteToken(pendingToken);
+      if (restored) {
+        setConfig((prev) => ({ ...prev, ...restored, customBans: [] }));
+      }
+    }
+    return () => {
+      active = false;
+    };
+  }, [setConfig]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -90,7 +119,29 @@ export default function App() {
   };
 
   const handlePreviewSignIn = () => {
-    setUser({ handle: 'auvryy', initial: 'A' });
+    setUser({ handle: 'auvryy', initial: 'A', isLiveSession: false });
+  };
+
+  const handleGithubSignIn = () => {
+    const returnHash = view === 'submit' ? '#/submit' : '#/account';
+    const pendingToken = view === 'submit' ? encodeTasteToken(config) : undefined;
+    startGithubLogin(returnHash, pendingToken);
+  };
+
+  const handleSignOut = async () => {
+    if (user?.isLiveSession) {
+      await logoutUser();
+    }
+    setUser(null);
+  };
+
+  const handleDeleteAccount = async (): Promise<{ ok: boolean; error?: string }> => {
+    if (user?.isLiveSession) {
+      const res = await deleteCurrentAccount();
+      if (!res.ok) return res;
+    }
+    setUser(null);
+    return { ok: true };
   };
 
   const activeExportConfig = grabbedExport ? grabbedExport.config : config;
@@ -145,7 +196,8 @@ export default function App() {
       {view === 'account' && (
         <AccountPage
           user={user}
-          onSignOut={() => setUser(null)}
+          onSignOut={handleSignOut}
+          onDeleteAccount={handleDeleteAccount}
           onGoHome={goHome}
           onGoWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
           onGoKits={goKits}
@@ -217,6 +269,7 @@ export default function App() {
       <AuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
+        onGithubSignIn={handleGithubSignIn}
         onPreviewSignIn={handlePreviewSignIn}
         onGoPrivacy={goPrivacy}
       />

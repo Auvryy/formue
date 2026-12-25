@@ -10,13 +10,14 @@ import {
   type TasteKitV1,
 } from '../core/schema';
 import { STARTER_KITS } from '../registry/loadKits';
-import { AppHeader, type DemoUser } from './AppHeader';
+import { IS_V2_API_ENABLED, submitCommunityKit, type LiveUser } from '../utils/api';
+import { AppHeader } from './AppHeader';
 import { KitMiniature } from './KitMiniature';
 import { SiteFooter } from './SiteFooter';
 
 interface SubmitPageProps {
   config: TasteConfig;
-  user: DemoUser | null;
+  user: LiveUser | null;
   onGoHome: () => void;
   onGoWorkbench: () => void;
   onGoKits: () => void;
@@ -57,6 +58,7 @@ export function SubmitPage({
     'Right-align numeric table columns with tabular-nums.\nKeep sticky table headers opaque using bg-surface.'
   );
   const [previewNotice, setPreviewNotice] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const candidateKit = useMemo<TasteKitV1>(() => {
     return {
@@ -241,16 +243,30 @@ export function SubmitPage({
             </div>
 
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (!user) {
                   onOpenAuth();
                   return;
                 }
+                if (lane === 'kit' && IS_V2_API_ENABLED && user.isLiveSession) {
+                  setSubmitting(true);
+                  setPreviewNotice(null);
+                  const res = await submitCommunityKit(candidateKit);
+                  setSubmitting(false);
+                  if (res.ok) {
+                    setPreviewNotice(
+                      `Published "${candidateKit.name}" (${candidateKit.slug}) to the community registry.`
+                    );
+                  } else {
+                    setPreviewNotice(res.error || 'Submission failed.');
+                  }
+                  return;
+                }
                 setPreviewNotice(
                   lane === 'kit'
-                    ? 'UI preview shell — download the kit JSON below to submit via GitHub PR in V1.5, or wait for direct web publishing in Phase 4.'
-                    : 'UI preview shell — natural-language domain add-ons open a human-reviewed PR against registry/addons/.'
+                    ? 'Download the kit JSON below and open a PR in registry/kits/ (or enable the Cloudflare Workers API for instant web publishing).'
+                    : 'Natural-language domain add-ons always open a human-reviewed PR against registry/addons/.'
                 );
               }}
               className="space-y-4"
@@ -361,13 +377,16 @@ export function SubmitPage({
 
                 <button
                   type="submit"
-                  className="pressable inline-flex h-9 items-center rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+                  disabled={submitting}
+                  className="pressable inline-flex h-9 items-center rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white hover:bg-[#27272a] disabled:opacity-50 cursor-pointer"
                 >
-                  {user
-                    ? lane === 'kit'
-                      ? 'Publish kit'
-                      : 'Request PR review'
-                    : 'Sign in with GitHub to publish'}
+                  {submitting
+                    ? 'Publishing…'
+                    : user
+                      ? lane === 'kit'
+                        ? 'Publish kit'
+                        : 'Request PR review'
+                      : 'Sign in with GitHub to publish'}
                 </button>
               </div>
             </form>

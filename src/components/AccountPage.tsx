@@ -1,11 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, LogOut, Shield, Trash2 } from 'lucide-react';
-import { AppHeader, type DemoUser } from './AppHeader';
+import {
+  fetchMyKits,
+  IS_V2_API_ENABLED,
+  unpublishCommunityKit,
+  type CommunityKitItem,
+  type LiveUser,
+} from '../utils/api';
+import { AppHeader } from './AppHeader';
 import { SiteFooter } from './SiteFooter';
 
 interface AccountPageProps {
-  user: DemoUser | null;
-  onSignOut: () => void;
+  user: LiveUser | null;
+  onSignOut: () => void | Promise<void>;
+  onDeleteAccount: () => Promise<{ ok: boolean; error?: string }>;
   onGoHome: () => void;
   onGoWorkbench: () => void;
   onGoKits: () => void;
@@ -18,6 +26,7 @@ interface AccountPageProps {
 export function AccountPage({
   user,
   onSignOut,
+  onDeleteAccount,
   onGoHome,
   onGoWorkbench,
   onGoKits,
@@ -27,6 +36,34 @@ export function AccountPage({
   onOpenAuth,
 }: AccountPageProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [myKits, setMyKits] = useState<CommunityKitItem[]>([]);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!IS_V2_API_ENABLED || !user?.isLiveSession) {
+      setMyKits([]);
+      return;
+    }
+    let active = true;
+    fetchMyKits().then((items) => {
+      if (active) setMyKits(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const handleUnpublish = async (slug: string) => {
+    const res = await unpublishCommunityKit(slug);
+    if (res.ok) {
+      setMyKits((prev) =>
+        prev.map((item) => (item.kit.slug === slug ? { ...item, status: 'unpublished' } : item))
+      );
+      setStatusMessage(`Unpublished ${slug}.`);
+    } else {
+      setStatusMessage(res.error || 'Could not unpublish kit.');
+    }
+  };
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-[#f5f5f4] text-[#18181b]">
@@ -83,7 +120,9 @@ export function AccountPage({
                     @{user.handle}
                   </h1>
                   <p className="text-[13px] text-[#6e6e73]">
-                    GitHub contributor · UI preview session
+                    {user.isLiveSession
+                      ? 'GitHub contributor · live session'
+                      : 'GitHub contributor · UI preview session'}
                   </p>
                 </div>
               </div>
@@ -111,10 +150,42 @@ export function AccountPage({
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <p className="mt-3 text-[13.5px] leading-[1.6] text-[#63636b]">
-                No published community kits yet. Dial a design in the workbench and open the Submit tab to generate a verified{' '}
-                <code className="font-code text-[12px] text-[#18181b]">formue/v1</code> kit.
-              </p>
+              {myKits.length > 0 ? (
+                <ul className="mt-3 divide-y divide-[#efefec]">
+                  {myKits.map((item) => (
+                    <li
+                      key={item.kit.slug}
+                      className="flex flex-wrap items-center justify-between gap-2 py-3 text-[13px]"
+                    >
+                      <div>
+                        <span className="font-medium text-[#18181b]">{item.kit.name}</span>
+                        <span className="font-code ml-2 text-[11px] text-[#6e6e73]">
+                          v{item.version} · {item.status}
+                        </span>
+                      </div>
+                      {item.status === 'published' && item.tier === 'community' && (
+                        <button
+                          type="button"
+                          onClick={() => handleUnpublish(item.kit.slug)}
+                          className="pressable rounded-lg border border-[#e5e5e2] px-2.5 py-1 text-[12px] font-medium text-[#63636b] hover:text-[#18181b] cursor-pointer"
+                        >
+                          Unpublish
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-[13.5px] leading-[1.6] text-[#63636b]">
+                  No published community kits yet. Dial a design in the workbench and open the Submit tab to generate a verified{' '}
+                  <code className="font-code text-[12px] text-[#18181b]">formue/v1</code> kit.
+                </p>
+              )}
+              {statusMessage && (
+                <p role="status" className="mt-2 text-[12px] text-[#63636b]">
+                  {statusMessage}
+                </p>
+              )}
             </section>
 
             {/* Privacy & Account Controls */}
@@ -148,13 +219,16 @@ export function AccountPage({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
                         setConfirmDelete(false);
-                        onSignOut();
+                        const res = await onDeleteAccount();
+                        if (!res.ok) {
+                          setStatusMessage(res.error || 'Could not delete account.');
+                        }
                       }}
                       className="pressable inline-flex h-8 items-center rounded-lg bg-[#18181b] px-3 text-[12.5px] font-medium text-white cursor-pointer"
                     >
-                      Confirm delete (preview)
+                      {user.isLiveSession ? 'Confirm delete' : 'Confirm delete (preview)'}
                     </button>
                     <button
                       type="button"
