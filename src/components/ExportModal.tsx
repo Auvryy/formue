@@ -1,39 +1,162 @@
-import { useMemo, useState } from 'react';
-import { Check, Copy, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Copy, Download, Link2, X } from 'lucide-react';
 import type { TasteConfig } from '../presets';
-import { compileFormueTokensCss, compileSkillMd } from '../core/compilers';
+import {
+  compileDesignMd,
+  compileFormueTokensCss,
+  compileInstallTargets,
+  compileSkillMd,
+  SKILL_MAX_LINES,
+} from '../core/compilers';
+import { encodeConfigToHash } from '../core/urlCodec';
+import { buildTasteBundleZip } from '../core/zip';
 
 interface ExportModalProps {
   open: boolean;
   onClose: () => void;
   config: TasteConfig;
+  kitName?: string;
 }
 
-export function ExportModal({ open, onClose, config }: ExportModalProps) {
-  const [tab, setTab] = useState<'skill' | 'css'>('skill');
-  const [copied, setCopied] = useState(false);
+type ExportTabId = 'skill' | 'design' | 'tokens' | 'install';
 
-  const skill = useMemo(() => compileSkillMd(config), [config]);
-  const css = useMemo(() => compileFormueTokensCss(config), [config]);
-  const lineCount = skill.trimEnd().split('\n').length;
+const TABS: ReadonlyArray<{ id: ExportTabId; label: string }> = [
+  { id: 'skill', label: 'SKILL.md' },
+  { id: 'design', label: 'DESIGN.md' },
+  { id: 'tokens', label: 'tokens.css' },
+  { id: 'install', label: 'Install' },
+];
+
+export function ExportModal({ open, onClose, config, kitName }: ExportModalProps) {
+  const [tab, setTab] = useState<ExportTabId>('skill');
+  const [agentId, setAgentId] = useState<'claude-antigravity' | 'cursor-mdc' | 'codex-agents'>(
+    'claude-antigravity'
+  );
+  const [copied, setCopied] = useState(false);
+  const [linkNotice, setLinkNotice] = useState<string | null>(null);
+  const [linkNoticeFading, setLinkNoticeFading] = useState(false);
+
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+  const fadeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      prevFocusRef.current = document.activeElement as HTMLElement | null;
+      setTab('skill');
+      setCopied(false);
+      setLinkNotice(null);
+      setLinkNoticeFading(false);
+    } else if (prevFocusRef.current) {
+      prevFocusRef.current.focus();
+      prevFocusRef.current = null;
+    }
+  }, [open]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+      if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
+    };
+  }, []);
+
+  const skill = useMemo(() => compileSkillMd(config, { kitName }), [config, kitName]);
+  const design = useMemo(() => compileDesignMd(config, { kitName }), [config, kitName]);
+  const tokensCss = useMemo(() => compileFormueTokensCss(config), [config]);
+  const installTargets = useMemo(() => compileInstallTargets(config, { kitName }), [config, kitName]);
+
+  const activeTarget = useMemo(
+    () => installTargets.find((t) => t.id === agentId) ?? installTargets[0],
+    [installTargets, agentId]
+  );
+
+  const skillLineCount = useMemo(() => skill.trimEnd().split('\n').length, [skill]);
 
   if (!open) return null;
 
-  const content = tab === 'skill' ? skill : css;
+  const activeContent = (() => {
+    if (tab === 'skill') return skill;
+    if (tab === 'design') return design;
+    if (tab === 'tokens') return tokensCss;
+    return activeTarget.content;
+  })();
+
+  const subBarFilename = (() => {
+    if (tab === 'skill') return 'SKILL.md';
+    if (tab === 'design') return 'DESIGN.md';
+    if (tab === 'tokens') return 'formue-tokens.css';
+    return activeTarget.targetPath;
+  })();
+
+  const subBarMeta = (() => {
+    if (tab === 'skill') return `${skillLineCount} / ${SKILL_MAX_LINES} lines`;
+    if (tab === 'design') return 'Light & Dark hex + WCAG 2.1';
+    if (tab === 'tokens') {
+      return config.importedMode
+        ? 'Existing-App Mode · colors omitted'
+        : 'Tailwind v4 @theme inline';
+    }
+    return activeTarget.alternatePath ? `or ${activeTarget.alternatePath}` : 'Non-destructive setup';
+  })();
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(content);
+      await navigator.clipboard.writeText(activeContent);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1600);
     } catch {
       // Clipboard blocked
     }
   };
 
+  const handleDownloadZip = () => {
+    const zipBytes = buildTasteBundleZip(config, { kitName });
+    const blob = new Blob([zipBytes.buffer as ArrayBuffer], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const slug = config.activeKitSlug ?? config.paletteId ?? 'formue';
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug}-formue.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCopyLink = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}${encodeConfigToHash(config)}`;
+    const hasCustomBans = config.customBans.length > 0;
+    const msg = hasCustomBans
+      ? 'Link copied (local custom bans omitted for safety).'
+      : 'Shareable workbench link copied.';
+    const duration = hasCustomBans ? 4000 : 3200;
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      // Clipboard blocked
+    }
+
+    if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+    if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
+    setLinkNoticeFading(false);
+    setLinkNotice(msg);
+
+    noticeTimerRef.current = window.setTimeout(() => {
+      setLinkNoticeFading(true);
+      fadeTimerRef.current = window.setTimeout(() => {
+        setLinkNotice(null);
+        setLinkNoticeFading(false);
+      }, 120);
+    }, duration);
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Export design taste"
@@ -44,66 +167,155 @@ export function ExportModal({ open, onClose, config }: ExportModalProps) {
         aria-hidden="true"
       />
 
-      <div className="sheet-enter relative z-10 flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#e5e5e2] bg-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.22)]">
-        <div className="flex items-center justify-between border-b border-[#efefec] px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="inline-flex rounded-[9px] bg-[#f2f2f0] p-1">
-              {(
-                [
-                  { id: 'skill', label: 'SKILL.md' },
-                  { id: 'css', label: 'globals.css' },
-                ] as const
-              ).map((t) => (
+      <div className="sheet-enter relative z-10 flex max-h-[84dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-2xl border border-[#e5e5e2] bg-white shadow-[0_24px_60px_-20px_rgba(24,24,27,0.22)]">
+        {/* Top Row: Compact 4-Tab Track + Close (0px overflow at 375px) */}
+        <div className="flex items-center justify-between gap-2 border-b border-[#efefec] px-3.5 py-3 sm:px-5">
+          <div
+            role="tablist"
+            aria-label="Export format"
+            className="inline-flex min-w-0 items-center rounded-[9px] bg-[#f2f2f0] p-0.5"
+          >
+            {TABS.map((t) => {
+              const active = tab === t.id;
+              return (
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setTab(t.id)}
-                  className={`pressable font-code rounded-[6px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
-                    tab === t.id
-                      ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setTab(t.id);
+                    setCopied(false);
+                  }}
+                  className={`font-code rounded-[7px] px-2 py-1 text-[11.5px] sm:px-2.5 sm:text-[12px] font-medium cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                       : 'text-[#6e6e73] hover:text-[#18181b]'
                   }`}
                 >
                   {t.label}
                 </button>
-              ))}
-            </div>
-            <span className="font-code text-[11px] text-[#8a8a90]">
-              {lineCount} / 150 lines
-            </span>
+              );
+            })}
           </div>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close export modal"
-            className="pressable inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#6e6e73] hover:bg-[#f5f5f4] hover:text-[#18181b] cursor-pointer"
+            className="pressable inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6e6e73] hover:bg-[#f5f5f4] hover:text-[#18181b] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-auto bg-[#fafaf9] p-5">
-          <pre className="font-code whitespace-pre-wrap break-words text-[12px] leading-relaxed text-[#27272a]">
-            <code>{content}</code>
-          </pre>
+        {/* 32px Quiet Metadata Sub-Bar */}
+        <div className="flex min-h-[32px] flex-wrap items-center justify-between gap-2 border-b border-[#efefec] bg-[#fafaf9] px-4 py-1.5 sm:px-5">
+          <span className="font-code text-[11.5px] font-medium text-[#18181b]">{subBarFilename}</span>
+          <span className="font-code text-[11px] text-[#6e6e73]">{subBarMeta}</span>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-[#efefec] bg-white px-5 py-3.5">
+        {/* Existing-App Mode explicit notice on tokens.css */}
+        {tab === 'tokens' && config.importedMode && (
+          <div className="border-b border-[#efefec] bg-[#f5f5f4] px-4 py-2 text-[12px] text-[#63636b] sm:px-5">
+            Color tokens omitted — your existing globals.css stays the source of truth.
+          </div>
+        )}
+
+        {/* Body Viewport */}
+        <div className="flex-1 overflow-auto bg-[#fafaf9] p-4 sm:p-5">
+          {tab === 'install' ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {installTargets.map((target) => {
+                  const active = target.id === activeTarget.id;
+                  return (
+                    <button
+                      key={target.id}
+                      type="button"
+                      onClick={() => {
+                        setAgentId(target.id);
+                        setCopied(false);
+                      }}
+                      className={`rounded-full px-3 py-1 text-[12px] font-medium cursor-pointer ${
+                        active
+                          ? 'bg-[#18181b] text-white'
+                          : 'bg-[#f2f2f0] text-[#63636b] hover:text-[#18181b]'
+                      }`}
+                    >
+                      {target.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <ol className="space-y-2 border-y border-[#eaeae7] py-3 text-[13px] leading-[1.55] text-[#18181b] list-decimal pl-4">
+                {activeTarget.steps.map((step, i) => (
+                  <li key={i} className="pl-1">
+                    {step}
+                  </li>
+                ))}
+              </ol>
+
+              <pre className="font-code whitespace-pre-wrap break-words text-[12px] leading-relaxed text-[#27272a]">
+                <code>{activeTarget.content}</code>
+              </pre>
+            </div>
+          ) : (
+            <pre className="font-code whitespace-pre-wrap break-words text-[12px] leading-relaxed text-[#27272a]">
+              <code>{activeContent}</code>
+            </pre>
+          )}
+        </div>
+
+        {/* Inline Copy-Link Safety Toast */}
+        {linkNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`border-t border-[#efefec] bg-[#f5f5f4] px-4 py-2 text-[12px] text-[#18181b] sm:px-5 ${
+              linkNoticeFading ? 'toast-exit' : 'disclosure-enter'
+            }`}
+          >
+            {linkNotice}
+          </div>
+        )}
+
+        {/* Footer: Wrapping Secondary Group Left + Crisp Short Primary Copy Right */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#efefec] bg-white px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleDownloadZip}
+              className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-[#6e6e73]" />
+              <span>Download .zip</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+            >
+              <Link2 className="h-3.5 w-3.5 text-[#6e6e73]" />
+              <span>Copy Link</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={handleCopy}
             className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
           >
             {copied ? (
-              <>
+              <span className="disclosure-enter inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5" />
                 Copied
-              </>
+              </span>
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" />
-                Copy {tab === 'skill' ? 'SKILL.md' : 'globals.css'}
+                Copy
               </>
             )}
           </button>
