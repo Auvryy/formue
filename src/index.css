@@ -3,13 +3,14 @@
 :root {
   color-scheme: light;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --surface-canvas: #f5f5f4;
   --surface-panel: #ffffff;
   --surface-soft: #f2f2f0;
   --line-subtle: #eaeae7;
   --ink-primary: #18181b;
-  --ink-secondary: #6e6e73;
-  --ink-tertiary: #9a9aa0;
+  --ink-secondary: #63636b;
+  --ink-tertiary: #6e6e73;
 }
 
 * {
@@ -45,18 +46,71 @@ body {
 }
 
 .pressable {
-  transition: transform 150ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: transform 120ms var(--ease-out);
 }
 
 .pressable:active {
   transform: scale(0.98);
 }
 
+.kit-grab-btn {
+  background-color: #f2f2f0;
+  color: #18181b;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pressable {
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 120ms ease,
+      color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .kit-grab-btn:hover {
+    background-color: #18181b;
+    color: #ffffff;
+  }
+}
+
+.chevron-rot {
+  transition: transform 150ms var(--ease-out);
+}
+
 .sheet-enter {
-  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
   @starting-style {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.985);
+  }
+}
+
+.popover-enter {
+  transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+}
+
+.toast-enter {
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.toast-exit {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.disclosure-enter {
+  transition: opacity 120ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
   }
 }
 
@@ -72,7 +126,7 @@ body {
 }
 
 .hero-rise {
-  animation: heroRise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: heroRise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .hero-rise-delay-1 {
@@ -84,11 +138,27 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+
   .pressable,
   .sheet-enter,
-  .hero-rise {
-    animation: none !important;
-    transition: opacity 150ms ease;
+  .popover-enter,
+  .toast-enter,
+  .toast-exit,
+  .disclosure-enter,
+  .chevron-rot,
+  .drawer-slide,
+  .pv-switch-thumb {
+    transition-property: opacity !important;
+    transition-duration: 100ms !important;
+    transition-timing-function: ease !important;
+  }
+
+  .pressable:active {
     transform: none !important;
   }
 }
