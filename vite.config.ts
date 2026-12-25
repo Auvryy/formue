@@ -7,6 +7,9 @@ declare const process: { env: Record<string, string | undefined> };
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://auvryy.github.io').replace(/\/+$/, '');
 const RAW_BASE_PATH = process.env.BASE_PATH || '/';
 const BASE_PATH = RAW_BASE_PATH.endsWith('/') ? RAW_BASE_PATH : `${RAW_BASE_PATH}/`;
+// Fail-closed CSP seam: static builds ALWAYS inject <meta> CSP (connect-src 'none').
+// Cloudflare V2 edge builds explicitly set FORMUE_EDGE_CSP=true to delegate CSP to edge HTTP headers.
+const USE_EDGE_CSP = process.env.FORMUE_EDGE_CSP === 'true';
 
 const PRODUCTION_CSP = [
   "default-src 'self'",
@@ -26,13 +29,15 @@ function productionSecurityMetaPlugin(): Plugin {
     apply: 'build',
     transformIndexHtml(html) {
       const ogImageUrl = `${SITE_ORIGIN}${BASE_PATH}og.png`;
-      const cspTag = `<meta http-equiv="Content-Security-Policy" content="${PRODUCTION_CSP}" />`;
       const ogTag = `<meta property="og:image" content="${ogImageUrl}" />`;
       let next = html;
-      if (next.includes('<meta charset="UTF-8" />')) {
-        next = next.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    ${cspTag}`);
-      } else {
-        next = next.replace('<head>', `<head>\n    ${cspTag}`);
+      if (!USE_EDGE_CSP) {
+        const cspTag = `<meta http-equiv="Content-Security-Policy" content="${PRODUCTION_CSP}" />`;
+        if (next.includes('<meta charset="UTF-8" />')) {
+          next = next.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    ${cspTag}`);
+        } else {
+          next = next.replace('<head>', `<head>\n    ${cspTag}`);
+        }
       }
       next = next.replace('</head>', `    ${ogTag}\n  </head>`);
       return next;
