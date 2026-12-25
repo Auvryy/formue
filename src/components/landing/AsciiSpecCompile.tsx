@@ -1,5 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { DEFAULT_CONFIG } from '../../presets';
+import {
+  compileDesignMd,
+  compileFormueTokensCss,
+  compileSkillMd,
+  SKILL_MAX_LINES,
+} from '../../core/compilers';
+import { kitToTasteConfig } from '../../core/schema';
+import { getStarterKit } from '../../registry/loadKits';
 
 interface AsciiSpecCompileProps {
   onOpenWorkbench: () => void;
@@ -7,72 +16,49 @@ interface AsciiSpecCompileProps {
 
 type SpecFileKey = 'skill' | 'design' | 'css';
 
-const SPEC_FILES: Record<SpecFileKey, { label: string; meta: string; content: string }> = {
-  skill: {
-    label: 'SKILL.md',
-    meta: '29 / 150 lines',
-    content: `---
-name: formue-design-taste
-description: Calibrated UI rules for real web applications.
----
-
-## Architecture
-- Navigation: Floating rail (220px), 1px hairline border
-- Cards: Crisp 1px border (#EAEAE7), 8px radius, zero shadow
-- Density: Comfortable — strict 4px/8px spacing grid
-
-## Anti-Taste Guardrails
-- NEVER use purple/neon AI gradients or glowing buttons
-- NEVER apply bouncy hover jumps on cards or controls
-- NEVER nest bordered cards inside other cards
-- NEVER invent arbitrary pixel spacing outside 4px/8px`,
-  },
-  design: {
-    label: 'DESIGN.md',
-    meta: 'Visual specification',
-    content: `# DESIGN.md — Application System
-
-## Surfaces (Light / Dark)
---bg:         #F5F5F4  /  #0E0E11
---surface:    #FFFFFF  /  #151519
---muted:      #F2F2F0  /  #1C1C22
---border:     #EAEAE7  /  #2A2A32
---accent:     #18181B  /  #F4F4F5
-
-## Typography
-Heading: Newsreader / Inter (-0.025em)
-Body:    Inter 14px–16px (1.55 leading)
-Data:    JetBrains Mono (tabular-nums)`,
-  },
-  css: {
-    label: 'globals.css',
-    meta: 'Tailwind v4 @theme',
-    content: `@import "tailwindcss";
-
-@theme {
-  --font-heading: "Newsreader", Georgia, serif;
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
-
-  --radius-card: 8px;
-  --spacing-card: 20px;
-  --spacing-gap: 20px;
-}`,
-  },
-};
-
 const SCRAMBLE_CHARS = '░▒▓┼─│┌┐└┘▪·';
 
 export function AsciiSpecCompile({ onOpenWorkbench }: AsciiSpecCompileProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [activeFile, setActiveFile] = useState<SpecFileKey>('skill');
   const [inView, setInView] = useState(false);
-  const [rendered, setRendered] = useState(SPEC_FILES.skill.content);
+
+  const specFiles = useMemo(() => {
+    const flagship = getStarterKit('monochrome-studio');
+    const cfg = flagship ? kitToTasteConfig(flagship) : DEFAULT_CONFIG;
+    const skillFull = compileSkillMd(cfg, { kitName: flagship?.name ?? 'Monochrome Studio' }).trimEnd();
+    const skillLines = skillFull.split('\n').length;
+    const designFull = compileDesignMd(cfg, { kitName: flagship?.name ?? 'Monochrome Studio' })
+      .trimEnd()
+      .split('\n')
+      .slice(0, 26)
+      .join('\n');
+    const tokensFull = compileFormueTokensCss(cfg)
+      .trimEnd()
+      .split('\n')
+      .slice(0, 28)
+      .join('\n');
+
+    return {
+      skill: {
+        label: 'SKILL.md',
+        meta: `${skillLines} / ${SKILL_MAX_LINES} lines`,
+        content: skillFull,
+      },
+      design: {
+        label: 'DESIGN.md',
+        meta: 'Dual-mode hex + WCAG 2.1',
+        content: designFull,
+      },
+      css: {
+        label: 'formue-tokens.css',
+        meta: 'Tailwind v4 @theme inline',
+        content: tokensFull,
+      },
+    } satisfies Record<SpecFileKey, { label: string; meta: string; content: string }>;
+  }, []);
+
+  const [rendered, setRendered] = useState(specFiles.skill.content);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -91,14 +77,14 @@ export function AsciiSpecCompile({ onOpenWorkbench }: AsciiSpecCompileProps) {
   }, []);
 
   useEffect(() => {
-    const target = SPEC_FILES[activeFile].content;
+    const target = specFiles[activeFile].content;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!inView || reduced) {
       setRendered(target);
       return;
     }
 
-    const totalFrames = 22;
+    const totalFrames = 20;
     let frame = 0;
     let rafId = 0;
 
@@ -129,7 +115,7 @@ export function AsciiSpecCompile({ onOpenWorkbench }: AsciiSpecCompileProps) {
 
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
-  }, [activeFile, inView]);
+  }, [activeFile, inView, specFiles]);
 
   return (
     <section
@@ -144,7 +130,7 @@ export function AsciiSpecCompile({ onOpenWorkbench }: AsciiSpecCompileProps) {
               One visual recipe.{' '}
               <span className="text-[#6e6e73]">Three lean files.</span>
             </h2>
-            <p className="mt-4 text-[15px] leading-[1.6] text-[#6e6e73]">
+            <p className="mt-4 text-[15px] leading-[1.6] text-[#63636b]">
               Stop re-explaining margins, borders, and contrast in every prompt. Compile your choices into a compact spec any coding agent follows consistently.
             </p>
           </div>
@@ -160,13 +146,13 @@ export function AsciiSpecCompile({ onOpenWorkbench }: AsciiSpecCompileProps) {
                 desc: 'Pair any navigation rail with any card surface, table rhythm, and strict 4/8px density.',
               },
               {
-                title: 'Strictly under 150 lines',
-                desc: 'Lean SKILL.md output keeps agent context windows fast and focused.',
+                title: 'Strictly under 100 lines',
+                desc: 'Zero-hex SKILL.md output keeps agent context windows fast, focused, and dark-mode safe.',
               },
             ].map((item) => (
               <div key={item.title} className="py-4">
                 <div className="text-[14px] font-medium text-[#18181b]">{item.title}</div>
-                <p className="mt-1 text-[13.5px] leading-[1.55] text-[#6e6e73]">{item.desc}</p>
+                <p className="mt-1 text-[13.5px] leading-[1.55] text-[#63636b]">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -192,25 +178,25 @@ export function AsciiSpecCompile({ onOpenWorkbench }: AsciiSpecCompileProps) {
                       key={key}
                       type="button"
                       onClick={() => setActiveFile(key)}
-                      className={`pressable font-code rounded-[6px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+                      className={`font-code rounded-[6px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
                         active
-                          ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                          ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                           : 'text-[#6e6e73] hover:text-[#18181b]'
                       }`}
                     >
-                      {SPEC_FILES[key].label}
+                      {specFiles[key].label}
                     </button>
                   );
                 })}
               </div>
 
-              <span className="font-code text-[11px] text-[#8a8a90]">
-                {SPEC_FILES[activeFile].meta}
+              <span className="font-code text-[11px] text-[#6e6e73]">
+                {specFiles[activeFile].meta}
               </span>
             </div>
 
-            <div className="bg-[#fafaf9] p-5 sm:p-6">
-              <pre className="font-code min-h-[296px] overflow-x-auto whitespace-pre text-[12px] leading-[1.7] text-[#18181b]">
+            <div className="max-h-[380px] overflow-auto bg-[#fafaf9] p-5 sm:p-6">
+              <pre className="font-code whitespace-pre-wrap break-words text-[12px] leading-[1.68] text-[#18181b]">
                 <code>{rendered}</code>
               </pre>
             </div>

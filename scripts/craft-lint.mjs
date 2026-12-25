@@ -99,6 +99,12 @@ const RULES = [
     ],
     exemptFiles: new Set(['src/components/landing/AntiTasteWipe.tsx']),
   },
+  {
+    id: 'no-stale-150-lines',
+    description: 'SKILL.md line budget is <= 100 lines; remove stale "150 lines" copy',
+    patterns: [/\b150 lines\b/gi],
+    exemptFiles: new Set(),
+  },
 ];
 
 function collectSourceFiles(dir, acc = []) {

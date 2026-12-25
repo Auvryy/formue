@@ -105,12 +105,12 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                     formue
                   </span>
                 </div>
-                <span className="font-code text-[10.5px] text-[#8a8a90]">live</span>
+                <span className="font-code text-[10.5px] text-[#6e6e73]">live</span>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <div className="mb-1.5 px-1 text-[11.5px] font-medium text-[#8a8a90]">
+                  <div className="mb-1.5 px-1 text-[11.5px] font-medium text-[#6e6e73]">
                     Navigation
                   </div>
                   <div className="space-y-0.5 text-[13px]">
@@ -150,7 +150,7 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                 <hr className="border-[#efefec]" />
 
                 <div>
-                  <div className="mb-1.5 px-1 text-[11.5px] font-medium text-[#8a8a90]">
+                  <div className="mb-1.5 px-1 text-[11.5px] font-medium text-[#6e6e73]">
                     Card surface
                   </div>
                   <div className="space-y-0.5 text-[13px]">
@@ -201,7 +201,7 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
 
           {/* Right Live App Overview Canvas */}
           <div
-            className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl transition-colors duration-200"
+            className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl"
             style={{
               backgroundColor: canvasBg,
               color: inkCol,
@@ -306,7 +306,7 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
 
                 {/* Target Card */}
                 <div
-                  className="mt-5 rounded-xl p-4 transition-shadow duration-200"
+                  className="mt-5 rounded-xl p-4"
                   style={{
                     backgroundColor: surfaceBg,
                     border: `1px solid ${borderCol}`,
@@ -353,7 +353,7 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                   ].map((item) => (
                     <div
                       key={item.name}
-                      className="flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-shadow duration-200"
+                      className="flex items-center justify-between rounded-xl px-3.5 py-2.5"
                       style={{
                         backgroundColor: surfaceBg,
                         border: `1px solid ${borderCol}`,

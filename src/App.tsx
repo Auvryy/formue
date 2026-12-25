@@ -1,77 +1,124 @@
 import { useEffect, useState } from 'react';
+import type { TasteConfig } from './presets';
+import { kitToTasteConfig, type TasteKitV1 } from './core/schema';
 import { ExportModal } from './components/ExportModal';
+import { KitsGallery } from './components/KitsGallery';
 import { LiveCanvas } from './components/LiveCanvas';
 import { SidebarControls } from './components/SidebarControls';
 import { LandingPage } from './components/landing/LandingPage';
-import { encodeConfigToHash } from './core/urlCodec';
-import { parseHashRoute } from './core/routeCodec';
+import { useHashRouter } from './hooks/useHashRouter';
 import { useTasteConfig } from './hooks/useTasteConfig';
-
-function initialRoute(): 'landing' | 'workbench' {
-  if (typeof window === 'undefined') return 'landing';
-  const parsed = parseHashRoute(window.location.hash);
-  return parsed.view === 'workbench' ? 'workbench' : 'landing';
-}
+import { ensureAllWorkbenchFontsLoaded } from './utils/fonts';
 
 export default function App() {
-  const [route, setRoute] = useState<'landing' | 'workbench'>(initialRoute);
-  const { config, setConfig, resetConfig } = useTasteConfig(route === 'workbench');
+  const { view, goHome, goKits, goWorkbench } = useHashRouter();
+  const { config, setConfig, resetConfig, loadKit, activeKit } = useTasteConfig(
+    view === 'workbench'
+  );
   const [exportOpen, setExportOpen] = useState(false);
+  const [grabbedExport, setGrabbedExport] = useState<{
+    config: TasteConfig;
+    kitName: string;
+  } | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const openWorkbench = () => {
-    setRoute('workbench');
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    const hash = encodeConfigToHash(config) || '#/workbench';
-    window.history.replaceState(null, '', hash);
-  };
-
-  const goHome = () => {
-    setRoute('landing');
-    setExportOpen(false);
-    setMobileOpen(false);
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
-  };
+  // Lazy-load extra workbench Google Fonts ONLY when entering the workbench
+  useEffect(() => {
+    if (view === 'workbench') {
+      ensureAllWorkbenchFontsLoaded();
+    }
+  }, [view]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e' && view === 'workbench') {
+        e.preventDefault();
+        setGrabbedExport(null);
+        setExportOpen(true);
+        return;
+      }
       if (e.key === 'Escape') {
-        setExportOpen(false);
-        setMobileOpen(false);
+        if (exportOpen) {
+          setExportOpen(false);
+          setGrabbedExport(null);
+        } else if (mobileOpen) {
+          setMobileOpen(false);
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [view, exportOpen, mobileOpen]);
 
-  if (route === 'landing') {
-    return <LandingPage onOpenWorkbench={openWorkbench} />;
-  }
+  const handleGrabKit = (kit: TasteKitV1) => {
+    setGrabbedExport({ config: kitToTasteConfig(kit), kitName: kit.name });
+    setExportOpen(true);
+  };
+
+  const handleCustomizeKit = (kit: TasteKitV1) => {
+    loadKit(kit);
+    setExportOpen(false);
+    setGrabbedExport(null);
+    goWorkbench(kit.slug);
+  };
+
+  const handleCloseExport = () => {
+    setExportOpen(false);
+    setGrabbedExport(null);
+  };
+
+  const activeExportConfig = grabbedExport ? grabbedExport.config : config;
+  const activeExportKitName = grabbedExport ? grabbedExport.kitName : activeKit?.name;
 
   return (
-    <div className="grid min-h-[100dvh] grid-cols-1 bg-[#f5f5f4] text-[#18181b] lg:grid-cols-[308px_minmax(0,1fr)]">
-      <SidebarControls
-        config={config}
-        onChange={setConfig}
-        onReset={resetConfig}
-        onOpenExport={() => setExportOpen(true)}
-        onGoHome={goHome}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-      />
+    <>
+      {view === 'landing' && (
+        <LandingPage
+          onOpenWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+          onOpenKits={goKits}
+          onGrabKit={handleGrabKit}
+          onCustomizeKit={handleCustomizeKit}
+        />
+      )}
 
-      <LiveCanvas
-        config={config}
-        onToggleMode={(mode) => setConfig((prev) => ({ ...prev, previewMode: mode }))}
-        onOpenMobileControls={() => setMobileOpen(true)}
-      />
+      {view === 'kits' && (
+        <KitsGallery
+          onGoHome={goHome}
+          onOpenWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+          onGrabKit={handleGrabKit}
+          onCustomizeKit={handleCustomizeKit}
+        />
+      )}
+
+      {view === 'workbench' && (
+        <div className="grid min-h-[100dvh] grid-cols-1 bg-[#f5f5f4] text-[#18181b] lg:grid-cols-[308px_minmax(0,1fr)]">
+          <SidebarControls
+            config={config}
+            onChange={setConfig}
+            onReset={resetConfig}
+            onOpenExport={() => {
+              setGrabbedExport(null);
+              setExportOpen(true);
+            }}
+            onGoHome={goHome}
+            mobileOpen={mobileOpen}
+            onCloseMobile={() => setMobileOpen(false)}
+          />
+
+          <LiveCanvas
+            config={config}
+            onToggleMode={(mode) => setConfig((prev) => ({ ...prev, previewMode: mode }))}
+            onOpenMobileControls={() => setMobileOpen(true)}
+          />
+        </div>
+      )}
 
       <ExportModal
         open={exportOpen}
-        onClose={() => setExportOpen(false)}
-        config={config}
+        onClose={handleCloseExport}
+        config={activeExportConfig}
+        kitName={activeExportKitName}
       />
-    </div>
+    </>
   );
 }
