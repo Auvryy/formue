@@ -83,7 +83,7 @@ function rowToApiRecord(row: KitRow): ApiKitRecord {
   };
 }
 
-async function verifyTurnstileToken(
+export async function verifyTurnstileToken(
   token: unknown,
   env: WorkerEnv
 ): Promise<{ ok: boolean; error?: string }> {
@@ -112,7 +112,7 @@ async function verifyTurnstileToken(
   return { ok: true };
 }
 
-async function enforceWriteGuards(
+export async function enforceWriteGuards(
   request: Request,
   env: WorkerEnv
 ): Promise<{ ok: true; user: AuthenticatedUser } | { ok: false; response: Response }> {
