@@ -10,6 +10,7 @@
     "test": "vitest run",
     "validate:kits": "node scripts/validate-kits.mjs --min-kits=6 --min-addons=3",
     "craft:lint": "node scripts/craft-lint.mjs",
+    "evals": "node scripts/run-evals.mjs",
     "qa:visual": "node scripts/qa-visual.mjs",
     "verify:dist": "node scripts/verify-dist.mjs",
     "verify:release": "vitest run && npm run validate:kits && npm run craft:lint && npm run build && npm run verify:dist"
