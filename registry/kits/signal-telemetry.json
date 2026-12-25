@@ -1,0 +1,57 @@
+{
+  "schema": "formue/v1",
+  "slug": "signal-telemetry",
+  "name": "Signal Telemetry",
+  "summary": "Industrial infrastructure console with a compact icon rail, hard-edge brutalist blocks, and bordered grids.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "compact-icon",
+    "card": "brutalist",
+    "table": "bordered-grid",
+    "control": "sharp",
+    "density": "compact",
+    "fontPairing": "technical-plex",
+    "paletteId": "graphite-vermilion",
+    "defaultPreviewMode": "dark",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-glassmorphism",
+      "no-centered-dashboards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#C2410C",
+        "bg": "#F6F6F4",
+        "surface": "#FFFFFF",
+        "muted": "#ECECE8",
+        "border": "#DCDCD5",
+        "text": "#18181B",
+        "textMuted": "#63636D",
+        "success": "#15803D",
+        "warning": "#B45309",
+        "danger": "#BE123C"
+      },
+      "dark": {
+        "accent": "#F06543",
+        "bg": "#111113",
+        "surface": "#18181B",
+        "muted": "#222226",
+        "border": "#303036",
+        "text": "#F4F4F5",
+        "textMuted": "#9B9BA6",
+        "success": "#34D399",
+        "warning": "#FBBF24",
+        "danger": "#FB7185"
+      }
+    }
+  }
+}

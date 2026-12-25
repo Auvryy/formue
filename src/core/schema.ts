@@ -24,9 +24,10 @@ export const FORMUE_SCHEMA_VERSION = 'formue/v1' as const;
 export const FORMUE_ADDON_SCHEMA_VERSION = 'formue-addon/v1' as const;
 
 export const KIT_SLUG_REGEX = /^[a-z0-9-]{2,48}$/;
+export const GITHUB_USERNAME_REGEX = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
 export const MAX_KIT_SUMMARY_LENGTH = 120;
 export const MAX_KIT_NAME_LENGTH = 48;
-export const MAX_AUTHOR_LENGTH = 48;
+export const MAX_AUTHOR_LENGTH = 39;
 export const MAX_CUSTOM_BANS = 5;
 export const MAX_CUSTOM_BAN_LENGTH = 100;
 export const MAX_ADDON_RULES = 6;
@@ -66,6 +67,15 @@ const CORE_VISUAL_TOKENS: ReadonlyArray<keyof ColorTokens> = [
 ];
 
 const HEX_LITERAL_RE = /#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})\b/;
+const UNSAFE_PLAIN_TEXT_RE = /[\r\n\t\x00-\x1F\x7F]|```|\]\(|https?:\/\/|\bwww\./i;
+
+function isCleanSingleLineText(value: unknown, minLen: number, maxLen: number): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (trimmed.length < minLen || trimmed.length > maxLen) return false;
+  if (UNSAFE_PLAIN_TEXT_RE.test(trimmed)) return false;
+  return true;
+}
 
 export interface TasteKitConfigV1 {
   sidebar: SidebarPresetId;
@@ -215,28 +225,20 @@ export function validateTasteKit(input: unknown): ValidationResult<TasteKitV1> {
     errors.push('slug must match ^[a-z0-9-]{2,48}$');
   }
 
-  if (
-    typeof raw.name !== 'string' ||
-    raw.name.trim().length < 2 ||
-    raw.name.trim().length > MAX_KIT_NAME_LENGTH
-  ) {
-    errors.push(`name must be 2..${MAX_KIT_NAME_LENGTH} characters`);
+  if (!isCleanSingleLineText(raw.name, 2, MAX_KIT_NAME_LENGTH)) {
+    errors.push(
+      `name must be single-line plain text (2..${MAX_KIT_NAME_LENGTH} chars, no URLs or markdown)`
+    );
   }
 
-  if (
-    typeof raw.summary !== 'string' ||
-    raw.summary.trim().length < 4 ||
-    raw.summary.trim().length > MAX_KIT_SUMMARY_LENGTH
-  ) {
-    errors.push(`summary must be 4..${MAX_KIT_SUMMARY_LENGTH} characters`);
+  if (!isCleanSingleLineText(raw.summary, 4, MAX_KIT_SUMMARY_LENGTH)) {
+    errors.push(
+      `summary must be single-line plain text (4..${MAX_KIT_SUMMARY_LENGTH} chars, no URLs or markdown)`
+    );
   }
 
-  if (
-    typeof raw.author !== 'string' ||
-    raw.author.trim().length < 2 ||
-    raw.author.trim().length > MAX_AUTHOR_LENGTH
-  ) {
-    errors.push(`author must be 2..${MAX_AUTHOR_LENGTH} characters`);
+  if (typeof raw.author !== 'string' || !GITHUB_USERNAME_REGEX.test(raw.author.trim())) {
+    errors.push('author must be a valid GitHub username (1..39 chars, no consecutive hyphens)');
   }
 
   if (raw.license !== 'CC0-1.0') {
@@ -373,26 +375,18 @@ export function validateDomainAddon(input: unknown): ValidationResult<DomainSkil
   if (typeof raw.slug !== 'string' || !KIT_SLUG_REGEX.test(raw.slug)) {
     errors.push('slug must match ^[a-z0-9-]{2,48}$');
   }
-  if (
-    typeof raw.name !== 'string' ||
-    raw.name.trim().length < 2 ||
-    raw.name.trim().length > MAX_KIT_NAME_LENGTH
-  ) {
-    errors.push(`name must be 2..${MAX_KIT_NAME_LENGTH} characters`);
+  if (!isCleanSingleLineText(raw.name, 2, MAX_KIT_NAME_LENGTH)) {
+    errors.push(
+      `name must be single-line plain text (2..${MAX_KIT_NAME_LENGTH} chars, no URLs or markdown)`
+    );
   }
-  if (
-    typeof raw.summary !== 'string' ||
-    raw.summary.trim().length < 4 ||
-    raw.summary.trim().length > MAX_KIT_SUMMARY_LENGTH
-  ) {
-    errors.push(`summary must be 4..${MAX_KIT_SUMMARY_LENGTH} characters`);
+  if (!isCleanSingleLineText(raw.summary, 4, MAX_KIT_SUMMARY_LENGTH)) {
+    errors.push(
+      `summary must be single-line plain text (4..${MAX_KIT_SUMMARY_LENGTH} chars, no URLs or markdown)`
+    );
   }
-  if (
-    typeof raw.author !== 'string' ||
-    raw.author.trim().length < 2 ||
-    raw.author.trim().length > MAX_AUTHOR_LENGTH
-  ) {
-    errors.push(`author must be 2..${MAX_AUTHOR_LENGTH} characters`);
+  if (typeof raw.author !== 'string' || !GITHUB_USERNAME_REGEX.test(raw.author.trim())) {
+    errors.push('author must be a valid GitHub username (1..39 chars, no consecutive hyphens)');
   }
   if (raw.license !== 'CC0-1.0') {
     errors.push('license must be "CC0-1.0"');

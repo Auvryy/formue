@@ -220,4 +220,21 @@ describe('schema validation, contradictions & OKLab ΔE dedup', () => {
     });
     expect(tooMany.ok).toBe(false);
   });
+
+  it('enforces GitHub username author syntax and single-line plain-text name/summary', () => {
+    const badAuthor = makeFlagshipKit('clean-kit', 'Clean Kit', {});
+    badAuthor.author = 'Alex Designer';
+    expect(validateTasteKit(badAuthor).ok).toBe(false);
+
+    const doubleHyphenAuthor = makeFlagshipKit('clean-kit-2', 'Clean Kit', {});
+    doubleHyphenAuthor.author = 'bad--handle';
+    expect(validateTasteKit(doubleHyphenAuthor).ok).toBe(false);
+
+    const spamSummary = makeFlagshipKit('clean-kit-3', 'Clean Kit', {});
+    spamSummary.summary = 'Check https://spam.example.com for more themes';
+    expect(validateTasteKit(spamSummary).ok).toBe(false);
+
+    const markdownName = makeFlagshipKit('clean-kit-4', '[Click](https://evil.test)', {});
+    expect(validateTasteKit(markdownName).ok).toBe(false);
+  });
 });

@@ -1,0 +1,56 @@
+{
+  "schema": "formue/v1",
+  "slug": "nordic-billing",
+  "name": "Nordic Billing",
+  "summary": "Cool slate B2B analytics workspace pairing soft-elevated cards, card-row tables, and pill controls.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "floating-rail",
+    "card": "soft-elevated",
+    "table": "card-row",
+    "control": "pill",
+    "density": "comfortable",
+    "fontPairing": "geometric-product",
+    "paletteId": "nordic-cobalt",
+    "defaultPreviewMode": "dark",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-glassmorphism"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#1D4ED8",
+        "bg": "#F8FAFC",
+        "surface": "#FFFFFF",
+        "muted": "#F1F5F9",
+        "border": "#DCE3EC",
+        "text": "#0F172A",
+        "textMuted": "#526074",
+        "success": "#15803D",
+        "warning": "#B45309",
+        "danger": "#B91C1C"
+      },
+      "dark": {
+        "accent": "#60A5FA",
+        "bg": "#0F131A",
+        "surface": "#161B24",
+        "muted": "#1E2532",
+        "border": "#2B3547",
+        "text": "#F1F5F9",
+        "textMuted": "#94A3B8",
+        "success": "#34D399",
+        "warning": "#FBBF24",
+        "danger": "#F87171"
+      }
+    }
+  }
+}
