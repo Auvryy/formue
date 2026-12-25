@@ -1,0 +1,350 @@
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const OUT_DIR = join(ROOT, 'qa-artifacts', 'slice-2d');
+const PORT = 4179;
+const BASE_URL = `http://127.0.0.1:${PORT}`;
+
+const KIT_SLUGS = [
+  'monochrome-studio',
+  'anodized-ops',
+  'archival-ledger',
+  'signal-telemetry',
+  'editorial-atlas',
+  'nordic-billing',
+];
+
+function findChromiumExecutable() {
+  if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH) {
+    return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  }
+  const cacheRoot = join(homedir(), '.cache', 'ms-playwright');
+  if (existsSync(cacheRoot)) {
+    const dirs = readdirSync(cacheRoot)
+      .filter((d) => d.startsWith('chromium-'))
+      .sort()
+      .reverse();
+    for (const dir of dirs) {
+      const candidate = join(cacheRoot, dir, 'chrome-linux64', 'chrome');
+      if (existsSync(candidate)) return candidate;
+    }
+    const shellDirs = readdirSync(cacheRoot)
+      .filter((d) => d.startsWith('chromium_headless_shell-'))
+      .sort()
+      .reverse();
+    for (const dir of shellDirs) {
+      const candidate = join(
+        cacheRoot,
+        dir,
+        'chrome-headless-shell-linux64',
+        'chrome-headless-shell'
+      );
+      if (existsSync(candidate)) return candidate;
+    }
+  }
+  return undefined;
+}
+
+async function waitForServer(url, timeoutMs = 15000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return;
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  throw new Error(`Preview server did not become ready at ${url}`);
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(`QA assertion failed: ${msg}`);
+}
+
+async function checkNoOverflow(page, label) {
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  assert(
+    metrics.scrollWidth <= metrics.innerWidth,
+    `${label}: horizontal overflow scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`
+  );
+}
+
+async function main() {
+  mkdirSync(OUT_DIR, { recursive: true });
+
+  const server = spawn(
+    process.platform === 'win32' ? 'npx.cmd' : 'npx',
+    ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
+    { cwd: ROOT, stdio: 'pipe' }
+  );
+
+  const serverLogs = [];
+  server.stderr?.on('data', (d) => serverLogs.push(d.toString()));
+
+  let browser;
+  try {
+    await waitForServer(BASE_URL);
+
+    const executablePath = findChromiumExecutable();
+    browser = await chromium.launch({
+      headless: true,
+      ...(executablePath ? { executablePath } : {}),
+    });
+
+    const errors = [];
+
+    const createPage = async (viewport, reducedMotion = 'reduce') => {
+      const context = await browser.newContext({
+        viewport,
+        reducedMotion,
+      });
+      const page = await context.newPage();
+      await page.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/, (route) =>
+        route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+      );
+      page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') {
+          errors.push(`console.error: ${msg.text()}`);
+        }
+      });
+      page.on('response', (res) => {
+        if (res.url().startsWith(BASE_URL) && res.status() >= 400) {
+          errors.push(`HTTP ${res.status()} on ${res.url()}`);
+        }
+      });
+      return { context, page };
+    };
+
+    // 1. Landing `#/` (1440x900 + reduced-motion WebGL resize + 375x812)
+    {
+      const { context, page } = await createPage({ width: 1440, height: 900 }, 'reduce');
+      await page.goto(`${BASE_URL}/#/`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'landing-1440');
+
+      const extraFonts = await page.locator('link[data-formue-font]').count();
+      assert(extraFonts === 0, `Landing must load 0 extra workbench fonts, got ${extraFonts}`);
+
+      // Verify WebGL reduced-motion resize contract
+      const canvas = page.getByTestId('fluted-glass-canvas');
+      const webglState = await canvas.getAttribute('data-webgl');
+      if (webglState === 'ready') {
+        const before = Number(await canvas.getAttribute('data-static-renders'));
+        assert(before >= 1, `Expected data-static-renders >= 1, got ${before}`);
+        await page.setViewportSize({ width: 1024, height: 768 });
+        await page.waitForTimeout(150);
+        const after = Number(await canvas.getAttribute('data-static-renders'));
+        assert(after > before, `Expected data-static-renders to increment on resize (${before} -> ${after})`);
+        await page.setViewportSize({ width: 1440, height: 900 });
+      } else {
+        assert(webglState === 'fallback', `Unexpected data-webgl state: ${webglState}`);
+      }
+
+      await page.screenshot({ path: join(OUT_DIR, 'landing-1440.png'), animations: 'disabled' });
+
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.waitForTimeout(100);
+      await checkNoOverflow(page, 'landing-375');
+      await page.screenshot({ path: join(OUT_DIR, 'landing-375.png'), animations: 'disabled' });
+      await context.close();
+    }
+
+    // 2. Gallery `#/kits` (1440x900 + 375x812 Grab -> ExportModal)
+    {
+      const { context, page } = await createPage({ width: 1440, height: 900 }, 'reduce');
+      await page.goto(`${BASE_URL}/#/kits`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'kits-1440');
+
+      const extraFonts = await page.locator('link[data-formue-font]').count();
+      assert(extraFonts === 0, `Gallery must load 0 extra workbench fonts, got ${extraFonts}`);
+
+      const cardCount = await page.locator('article').count();
+      assert(cardCount === 6, `Expected 6 kit cards on #/kits, found ${cardCount}`);
+      await page.screenshot({ path: join(OUT_DIR, 'kits-1440.png'), animations: 'disabled' });
+
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.waitForTimeout(100);
+      await checkNoOverflow(page, 'kits-375');
+
+      // Grab first kit -> ExportModal at 375x812
+      await page.getByRole('button', { name: 'Grab' }).first().click();
+      const dialog = page.getByRole('dialog', { name: 'Export design taste' });
+      await dialog.waitFor({ state: 'visible' });
+      await checkNoOverflow(page, 'export-modal-375');
+
+      // Switch all 4 tabs
+      for (const tabLabel of ['DESIGN.md', 'tokens.css', 'Install', 'SKILL.md']) {
+        await dialog.getByRole('tab', { name: tabLabel }).click();
+      }
+      await page.screenshot({ path: join(OUT_DIR, 'export-375.png'), animations: 'disabled' });
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      await context.close();
+    }
+
+    // 3. Workbench Desktop 1440x900 & 1280x720 + All 6 Kits + CssImport + WCAG + Overlays
+    {
+      const { context, page } = await createPage({ width: 1440, height: 900 }, 'reduce');
+      await page.goto(`${BASE_URL}/#/workbench?kit=monochrome-studio`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'workbench-1440-light');
+
+      // Exactly 1 <aside> in DOM (single-instance responsive rail)
+      const asideCount = await page.locator('aside').count();
+      assert(asideCount === 1, `Expected exactly 1 <aside> in DOM, found ${asideCount}`);
+
+      await page.screenshot({
+        path: join(OUT_DIR, 'workbench-light-1440.png'),
+        animations: 'disabled',
+      });
+
+      // Toggle Dark preview
+      await page.getByRole('button', { name: /Switch preview to dark mode/i }).click();
+      await checkNoOverflow(page, 'workbench-1440-dark');
+      await page.screenshot({
+        path: join(OUT_DIR, 'workbench-dark-1440.png'),
+        animations: 'disabled',
+      });
+
+      // 1280x720 laptop rail scroll area >= 400px
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.waitForTimeout(100);
+      const scrollBox = await page.getByTestId('sidebar-scroll-body').boundingBox();
+      assert(
+        scrollBox && scrollBox.height >= 400,
+        `1280x720 rail scroll body height must be >= 400px, got ${scrollBox?.height}`
+      );
+      await page.screenshot({ path: join(OUT_DIR, 'workbench-720p.png'), animations: 'disabled' });
+      await page.setViewportSize({ width: 1440, height: 900 });
+
+      // Test WCAG Popover: hidden when clean, appears on low contrast, Auto-fix -> Undo fix -> edit clears
+      assert(
+        (await page.getByTestId('wcag-warning-trigger').count()) === 0,
+        'WCAG badge must be hidden when palette passes AA'
+      );
+      await page.getByRole('tab', { name: 'Style' }).click();
+      await page.getByRole('button', { name: /Fine-tune tokens/i }).click();
+      const inkInput = page.locator('#formue-token-text');
+      await inkInput.fill('#252529'); // low contrast in dark mode
+      await inkInput.blur();
+
+      const wcagBtn = page.getByTestId('wcag-warning-trigger');
+      await wcagBtn.waitFor({ state: 'visible' });
+      await wcagBtn.click();
+      const wcagPop = page.getByTestId('wcag-popover');
+      await wcagPop.waitFor({ state: 'visible' });
+      const popBox = await wcagPop.boundingBox();
+      assert(
+        popBox && popBox.x >= 12 && popBox.x + popBox.width <= 1440 - 12,
+        'WCAG popover must stay within 12px viewport margins'
+      );
+      await page.screenshot({ path: join(OUT_DIR, 'wcag-popover-1440.png'), animations: 'disabled' });
+      await page.getByTestId('wcag-autofix-btn').click();
+      await wcagPop.getByRole('button', { name: 'Undo fix' }).waitFor({ state: 'visible' });
+      await page.keyboard.press('Escape');
+
+      // Test CssImportModal: empty/bad blocked, valid applies Existing-App Mode & keeps palettes clickable
+      await page.getByRole('button', { name: /Import globals\.css/i }).click();
+      const importDialog = page.getByRole('dialog', { name: 'Import globals.css tokens' });
+      await importDialog.waitFor({ state: 'visible' });
+      const applyBtn = importDialog.getByRole('button', { name: 'Apply tokens' });
+      assert(await applyBtn.isDisabled(), 'Apply tokens must be disabled when empty');
+      await importDialog.locator('textarea').fill('body { color: red; }');
+      assert(await applyBtn.isDisabled(), 'Apply tokens must be disabled on 0 tokens');
+      await importDialog.locator('textarea').fill(
+        ':root { --background: 0 0% 100%; --foreground: 222.2 84% 4.9%; --primary: oklch(0.52 0.21 262); }\n.dark { --background: #0F131A; --foreground: #F1F5F9; --primary: #60A5FA; }'
+      );
+      assert(!(await applyBtn.isDisabled()), 'Apply tokens should enable on valid CSS');
+      await page.screenshot({ path: join(OUT_DIR, 'css-import-1440.png'), animations: 'disabled' });
+      await applyBtn.click();
+      await importDialog.waitFor({ state: 'hidden' });
+      await page.getByText('Imported · globals.css').waitFor({ state: 'visible' });
+
+      // Clicking a built-in palette exits importedMode
+      await page.getByRole('button', { name: /Matte Obsidian/i }).click();
+      assert(
+        (await page.getByText('Imported · globals.css').count()) === 0,
+        'Selecting built-in palette must clear Imported mode'
+      );
+
+      // Verify all 6 kits load cleanly with 0px overflow
+      for (const slug of KIT_SLUGS) {
+        await page.goto(`${BASE_URL}/#/workbench?kit=${slug}`, { waitUntil: 'networkidle' });
+        await checkNoOverflow(page, `workbench-1440-${slug}`);
+      }
+
+      // Verify LiveCanvas overlays: Table Archive -> preview-modal, Settings Save -> preview-toast
+      await page.goto(`${BASE_URL}/#/workbench?kit=signal-telemetry`, { waitUntil: 'networkidle' });
+      await page.getByRole('tab', { name: 'Table' }).click();
+      await page.getByTestId('preview-trigger-modal').click();
+      const pvModal = page.getByTestId('preview-modal');
+      await pvModal.waitFor({ state: 'visible' });
+      await page.screenshot({ path: join(OUT_DIR, 'preview-modal-1440.png'), animations: 'disabled' });
+      await page.keyboard.press('Escape');
+      await pvModal.waitFor({ state: 'hidden' });
+
+      await page.getByRole('tab', { name: 'Settings' }).click();
+      await page.getByTestId('preview-trigger-toast').click();
+      const pvToast = page.getByTestId('preview-toast');
+      await pvToast.waitFor({ state: 'visible' });
+      assert((await pvToast.getAttribute('role')) === 'status', 'preview-toast must have role="status"');
+      await context.close();
+    }
+
+    // 4. Workbench Mobile 375x812 (inert drawer, focus restore, scrolled preview-modal visibility)
+    {
+      const { context, page } = await createPage({ width: 375, height: 812 }, 'reduce');
+      await page.goto(`${BASE_URL}/#/workbench?kit=monochrome-studio`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'workbench-375');
+
+      const asideInert = await page.locator('aside').getAttribute('inert');
+      assert(asideInert !== null, 'Mobile closed <aside> must have inert attribute');
+      await page.screenshot({ path: join(OUT_DIR, 'workbench-375.png'), animations: 'disabled' });
+
+      // Open drawer, press Escape, verify inert returns
+      await page.getByRole('button', { name: 'Open controls' }).click();
+      const openInert = await page.locator('aside').getAttribute('inert');
+      assert(openInert === null, 'Mobile open <aside> must not be inert');
+      await page.keyboard.press('Escape');
+      assert(
+        (await page.locator('aside').getAttribute('inert')) !== null,
+        'Mobile <aside> must become inert again after Escape'
+      );
+
+      // Trigger preview-modal on mobile and verify it stays inside viewport
+      await page.getByRole('tab', { name: 'Table' }).click();
+      await page.getByTestId('preview-trigger-modal').click();
+      const modalBox = await page.getByTestId('preview-modal').boundingBox();
+      assert(
+        modalBox && modalBox.y >= 0 && modalBox.y + modalBox.height <= 812,
+        `Mobile preview-modal must be fully visible in 812px viewport, got y=${modalBox?.y} h=${modalBox?.height}`
+      );
+      await context.close();
+    }
+
+    assert(errors.length === 0, `Runtime browser errors detected:\n${errors.join('\n')}`);
+    console.log(
+      `qa-visual: OK (1440x900, 1280x720, 375x812 across #/, #/kits, all 6 kits, ExportModal, CssImportModal, WCAG, overlays; 10 PNGs saved to qa-artifacts/slice-2d/)`
+    );
+  } finally {
+    if (browser) await browser.close();
+    server.kill('SIGTERM');
+    if (serverLogs.length > 0 && process.exitCode) {
+      console.error(serverLogs.join(''));
+    }
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

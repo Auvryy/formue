@@ -346,6 +346,7 @@ export function FlutedGlassCanvas({
   return (
     <canvas
       ref={canvasRef}
+      data-testid="fluted-glass-canvas"
       aria-hidden="true"
       className={`block h-full w-full ${className}`}
     />

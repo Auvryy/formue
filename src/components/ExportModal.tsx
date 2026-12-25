@@ -169,11 +169,11 @@ export function ExportModal({ open, onClose, config, kitName }: ExportModalProps
 
       <div className="sheet-enter relative z-10 flex max-h-[84dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-2xl border border-[#e5e5e2] bg-white shadow-[0_24px_60px_-20px_rgba(24,24,27,0.22)]">
         {/* Top Row: Compact 4-Tab Track + Close (0px overflow at 375px) */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#efefec] px-3.5 py-3 sm:px-5">
+        <div className="flex items-center justify-between gap-1.5 border-b border-[#efefec] px-3 py-3 sm:gap-2 sm:px-5">
           <div
             role="tablist"
             aria-label="Export format"
-            className="inline-flex min-w-0 items-center rounded-[9px] bg-[#f2f2f0] p-0.5"
+            className="inline-flex min-w-0 max-w-full items-center overflow-x-auto rounded-[9px] bg-[#f2f2f0] p-0.5"
           >
             {TABS.map((t) => {
               const active = tab === t.id;
@@ -187,7 +187,7 @@ export function ExportModal({ open, onClose, config, kitName }: ExportModalProps
                     setTab(t.id);
                     setCopied(false);
                   }}
-                  className={`font-code rounded-[7px] px-2 py-1 text-[11.5px] sm:px-2.5 sm:text-[12px] font-medium cursor-pointer whitespace-nowrap ${
+                  className={`font-code rounded-[7px] px-1.5 py-1 text-[11px] sm:px-2.5 sm:text-[12px] font-medium cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                       : 'text-[#6e6e73] hover:text-[#18181b]'
