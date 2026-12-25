@@ -342,6 +342,17 @@ async function main() {
 
       await page.goto(`${BASE_URL}/#/privacy`, { waitUntil: 'networkidle' });
       await checkNoOverflow(page, 'privacy-1440');
+
+      // Verify V2 public kit detail (#/kits/:slug) and creator profile (#/u/:handle)
+      await page.goto(`${BASE_URL}/#/kits/monochrome-studio`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'kit-detail-1440');
+      await page.getByRole('heading', { name: 'Monochrome Studio' }).waitFor({ state: 'visible' });
+      await page.screenshot({ path: join(OUT_DIR, 'kit-detail-1440.png'), animations: 'disabled' });
+
+      await page.goto(`${BASE_URL}/#/u/formue`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'creator-1440');
+      await page.getByRole('heading', { name: '@formue' }).waitFor({ state: 'visible' });
+      await page.screenshot({ path: join(OUT_DIR, 'creator-1440.png'), animations: 'disabled' });
       await context.close();
     }
 
