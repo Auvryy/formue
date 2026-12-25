@@ -1,0 +1,26 @@
+name = "formue-api"
+main = "worker/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+SITE_ORIGIN = "https://formue.dev"
+SUBMISSIONS_PAUSED = "false"
+
+# Bind your provisioned D1 database before deploying:
+# wrangler d1 create formue-registry
+# wrangler d1 migrations apply formue-registry --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "formue-registry"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Daily session cleanup cron (03:00 UTC)
+[triggers]
+crons = ["0 3 * * *"]
+
+# Configure secrets via `wrangler secret put`:
+# - GITHUB_CLIENT_ID
+# - GITHUB_CLIENT_SECRET
+# - TURNSTILE_SECRET_KEY
+# - BAN_PEPPER
