@@ -6,8 +6,10 @@ import { decodeTasteToken, encodeTasteToken } from './core/urlCodec';
 import { AccountPage } from './components/AccountPage';
 import { AppHeader } from './components/AppHeader';
 import { AuthModal } from './components/AuthModal';
+import { CreatorProfilePage } from './components/CreatorProfilePage';
 import { CssImportModal } from './components/CssImportModal';
 import { ExportModal } from './components/ExportModal';
+import { KitDetailPage } from './components/KitDetailPage';
 import { KitsGallery } from './components/KitsGallery';
 import { LiveCanvas } from './components/LiveCanvas';
 import { PrivacyPage } from './components/PrivacyPage';
@@ -29,7 +31,18 @@ import {
 import { ensureAllWorkbenchFontsLoaded } from './utils/fonts';
 
 export default function App() {
-  const { view, goHome, goKits, goSubmit, goAccount, goPrivacy, goWorkbench } = useHashRouter();
+  const {
+    route,
+    view,
+    goHome,
+    goKits,
+    goKitDetail,
+    goCreator,
+    goSubmit,
+    goAccount,
+    goPrivacy,
+    goWorkbench,
+  } = useHashRouter();
   const { config, setConfig, resetConfig, loadKit, activeKit, isDirty } = useTasteConfig(
     view === 'workbench'
   );
@@ -174,6 +187,42 @@ export default function App() {
           onGoAccount={goAccount}
           onGoPrivacy={goPrivacy}
           onOpenAuth={() => setAuthOpen(true)}
+          onInspectKit={(kit) => goKitDetail(kit.slug)}
+          onGrabKit={handleGrabKit}
+          onCustomizeKit={handleCustomizeKit}
+        />
+      )}
+
+      {view === 'kit-detail' && route.kitSlug && (
+        <KitDetailPage
+          slug={route.kitSlug}
+          user={user}
+          onGoHome={goHome}
+          onGoWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+          onGoKits={goKits}
+          onGoSubmit={goSubmit}
+          onGoAccount={goAccount}
+          onGoPrivacy={goPrivacy}
+          onOpenAuth={() => setAuthOpen(true)}
+          onOpenCreator={goCreator}
+          onOpenKit={goKitDetail}
+          onGrabKit={handleGrabKit}
+          onCustomizeKit={handleCustomizeKit}
+        />
+      )}
+
+      {view === 'creator' && route.creatorHandle && (
+        <CreatorProfilePage
+          handle={route.creatorHandle}
+          user={user}
+          onGoHome={goHome}
+          onGoWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+          onGoKits={goKits}
+          onGoSubmit={goSubmit}
+          onGoAccount={goAccount}
+          onGoPrivacy={goPrivacy}
+          onOpenAuth={() => setAuthOpen(true)}
+          onInspectKit={(kit) => goKitDetail(kit.slug)}
           onGrabKit={handleGrabKit}
           onCustomizeKit={handleCustomizeKit}
         />
