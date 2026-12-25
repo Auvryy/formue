@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, X } from 'lucide-react';
 import type { TasteConfig } from '../presets';
-import { compileGlobalsCss, compileSkillMd } from '../utils/compilers';
+import { compileFormueTokensCss, compileSkillMd } from '../core/compilers';
 
 interface ExportModalProps {
   open: boolean;
@@ -14,7 +14,7 @@ export function ExportModal({ open, onClose, config }: ExportModalProps) {
   const [copied, setCopied] = useState(false);
 
   const skill = useMemo(() => compileSkillMd(config), [config]);
-  const css = useMemo(() => compileGlobalsCss(config), [config]);
+  const css = useMemo(() => compileFormueTokensCss(config), [config]);
   const lineCount = skill.trimEnd().split('\n').length;
 
   if (!open) return null;
