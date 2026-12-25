@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "validate:kits": "node scripts/validate-kits.mjs",
+    "validate:kits": "node scripts/validate-kits.mjs --min-kits=6",
     "craft:lint": "node scripts/craft-lint.mjs",
     "verify:dist": "node scripts/verify-dist.mjs",
     "verify:release": "vitest run && npm run validate:kits && npm run craft:lint && npm run build && npm run verify:dist"

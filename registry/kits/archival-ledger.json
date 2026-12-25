@@ -1,0 +1,56 @@
+{
+  "schema": "formue/v1",
+  "slug": "archival-ledger",
+  "name": "Archival Ledger",
+  "summary": "Calm warm-paper finance and treasury workspace with zebra-striped tables and deep pine accents.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "flush-left",
+    "card": "flat-tint",
+    "table": "zebra-striped",
+    "control": "rounded",
+    "density": "comfortable",
+    "fontPairing": "geometric-product",
+    "paletteId": "paper-pine",
+    "defaultPreviewMode": "light",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-unlabeled-icons"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#0F766E",
+        "bg": "#F8F7F4",
+        "surface": "#FFFFFF",
+        "muted": "#F0EFEA",
+        "border": "#E2E0D8",
+        "text": "#1C1E1D",
+        "textMuted": "#5D6360",
+        "success": "#15803D",
+        "warning": "#B45309",
+        "danger": "#B91C1C"
+      },
+      "dark": {
+        "accent": "#2DD4BF",
+        "bg": "#101413",
+        "surface": "#171D1B",
+        "muted": "#1E2624",
+        "border": "#2B3633",
+        "text": "#F1F5F4",
+        "textMuted": "#95A5A0",
+        "success": "#34D399",
+        "warning": "#F59E0B",
+        "danger": "#F87171"
+      }
+    }
+  }
+}
