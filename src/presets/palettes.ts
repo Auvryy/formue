@@ -4,7 +4,7 @@ export const COLOR_PALETTES: ColorPalettePreset[] = [
   {
     id: 'obsidian-matte',
     name: 'Matte Obsidian',
-    description: 'Anodized charcoal surfaces with restrained alabaster ink & pine accent.',
+    description: 'Anodized charcoal surfaces with restrained alabaster ink and monochrome contrast.',
     colors: {
       dark: {
         accent: '#E4E4E7',

@@ -24,4 +24,7 @@ export const DEFAULT_CONFIG: TasteConfig = {
   previewMode: 'light',
   bannedRuleIds: [...DEFAULT_BANNED_IDS],
   customBans: [],
+  importedMode: false,
+  activeKitSlug: null,
+  forkedFrom: null,
 };
