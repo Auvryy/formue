@@ -28,6 +28,7 @@ interface SidebarControlsProps {
   onChange: (updater: (prev: TasteConfig) => TasteConfig) => void;
   onReset: () => void;
   onOpenExport: () => void;
+  onGoHome: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -60,6 +61,7 @@ export function SidebarControls({
   onChange,
   onReset,
   onOpenExport,
+  onGoHome,
   mobileOpen,
   onCloseMobile,
 }: SidebarControlsProps) {
@@ -93,7 +95,12 @@ export function SidebarControls({
     <div className="flex h-full flex-col rounded-2xl border border-[#e7e7e4] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_12px_28px_-18px_rgba(0,0,0,0.08)]">
       {/* Brand Header (Accord-inspired quiet editorial mark) */}
       <div className="flex items-center justify-between px-5 pt-5 pb-4">
-        <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={onGoHome}
+          title="Back to overview"
+          className="pressable flex items-center gap-2.5 cursor-pointer text-left"
+        >
           <svg
             viewBox="0 0 24 24"
             className="h-5 w-5 text-[#18181b]"
@@ -105,7 +112,7 @@ export function SidebarControls({
           <span className="font-wordmark text-[21px] font-semibold leading-none tracking-[-0.02em] text-[#18181b]">
             formue
           </span>
-        </div>
+        </button>
 
         <div className="flex items-center gap-1">
           <button

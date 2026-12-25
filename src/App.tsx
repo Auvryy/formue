@@ -2,12 +2,36 @@ import { useEffect, useState } from 'react';
 import { ExportModal } from './components/ExportModal';
 import { LiveCanvas } from './components/LiveCanvas';
 import { SidebarControls } from './components/SidebarControls';
-import { useTasteConfig } from './utils/urlState';
+import { LandingPage } from './components/landing/LandingPage';
+import { encodeConfigToHash, useTasteConfig } from './utils/urlState';
+
+function initialRoute(): 'landing' | 'workbench' {
+  if (typeof window === 'undefined') return 'landing';
+  const hash = window.location.hash;
+  if (hash === '#workbench' || hash.startsWith('#t=')) return 'workbench';
+  return 'landing';
+}
 
 export default function App() {
-  const { config, setConfig, resetConfig } = useTasteConfig();
+  const [route, setRoute] = useState<'landing' | 'workbench'>(initialRoute);
+  const { config, setConfig, resetConfig } = useTasteConfig(route === 'workbench');
   const [exportOpen, setExportOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const openWorkbench = () => {
+    setRoute('workbench');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    const hash = encodeConfigToHash(config) || '#workbench';
+    window.history.replaceState(null, '', hash);
+  };
+
+  const goHome = () => {
+    setRoute('landing');
+    setExportOpen(false);
+    setMobileOpen(false);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -20,6 +44,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  if (route === 'landing') {
+    return <LandingPage onOpenWorkbench={openWorkbench} />;
+  }
+
   return (
     <div className="grid min-h-[100dvh] grid-cols-1 bg-[#f5f5f4] text-[#18181b] lg:grid-cols-[308px_minmax(0,1fr)]">
       <SidebarControls
@@ -27,6 +55,7 @@ export default function App() {
         onChange={setConfig}
         onReset={resetConfig}
         onOpenExport={() => setExportOpen(true)}
+        onGoHome={goHome}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
