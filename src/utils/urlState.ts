@@ -81,7 +81,7 @@ export function decodeConfigFromHash(hash: string): TasteConfig | null {
   }
 }
 
-export function useTasteConfig() {
+export function useTasteConfig(syncToUrl = true) {
   const [config, setConfig] = useState<TasteConfig>(() => {
     if (typeof window !== 'undefined') {
       const fromHash = decodeConfigFromHash(window.location.hash);
@@ -91,11 +91,12 @@ export function useTasteConfig() {
   });
 
   useEffect(() => {
+    if (!syncToUrl) return;
     const hash = encodeConfigToHash(config);
     if (hash && window.location.hash !== hash) {
       window.history.replaceState(null, '', hash);
     }
-  }, [config]);
+  }, [config, syncToUrl]);
 
   useEffect(() => {
     const onHashChange = () => {
