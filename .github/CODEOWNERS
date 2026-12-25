@@ -1,0 +1,7 @@
+# Protect core engine, workflows, verification scripts, and natural-language domain add-ons
+/src/ @Auvryy
+/scripts/ @Auvryy
+/.github/ @Auvryy
+/registry/addons/ @Auvryy
+/vite.config.ts @Auvryy
+/package.json @Auvryy
