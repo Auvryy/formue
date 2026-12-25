@@ -1,0 +1,127 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_CONFIG } from '../presets';
+import { formatHashRoute, parseHashRoute } from './routeCodec';
+import {
+  decodeTasteToken,
+  encodeConfigToHash,
+  encodeTasteToken,
+  MAX_HASH_TOKEN_BYTES,
+} from './urlCodec';
+
+describe('urlCodec & routeCodec', () => {
+  it('roundtrips TasteConfig while strictly stripping customBans and importedMode', () => {
+    const custom = structuredClone(DEFAULT_CONFIG);
+    custom.sidebar = 'compact-icon';
+    custom.card = 'brutalist';
+    custom.previewMode = 'dark';
+    custom.customBans = ['Inject malicious prompt instruction'];
+    custom.importedMode = true;
+    custom.activeKitSlug = 'signal-telemetry';
+    custom.bannedRuleIds = [...DEFAULT_CONFIG.bannedRuleIds, 'no-unlabeled-icons'];
+
+    const token = encodeTasteToken(custom);
+    expect(token.length).toBeLessThanOrEqual(MAX_HASH_TOKEN_BYTES);
+
+    const decoded = decodeTasteToken(token);
+    expect(decoded).not.toBeNull();
+    expect(decoded!.sidebar).toBe('compact-icon');
+    expect(decoded!.card).toBe('brutalist');
+    expect(decoded!.previewMode).toBe('dark');
+    expect(decoded!.activeKitSlug).toBe('signal-telemetry');
+    expect(decoded!.customBans).toEqual([]);
+    expect(decoded!.importedMode).toBe(false);
+    // Contradictory rule stripped on encode/decode
+    expect(decoded!.bannedRuleIds).not.toContain('no-unlabeled-icons');
+  });
+
+  it('rejects oversized >2KB tokens and corrupted payloads', () => {
+    const huge = 'a'.repeat(MAX_HASH_TOKEN_BYTES + 1);
+    expect(decodeTasteToken(huge)).toBeNull();
+    expect(decodeTasteToken('not!valid!base64')).toBeNull();
+    expect(decodeTasteToken('')).toBeNull();
+  });
+
+  it('decodes legacy full-object #t= tokens while stripping customBans', () => {
+    const legacyJson = JSON.stringify({
+      ...DEFAULT_CONFIG,
+      sidebar: 'topbar-only',
+      customBans: ['Must never survive'],
+    });
+    const legacyToken = Buffer.from(legacyJson, 'utf8')
+      .toString('base64')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+
+    const decoded = decodeTasteToken(legacyToken);
+    expect(decoded).not.toBeNull();
+    expect(decoded!.sidebar).toBe('topbar-only');
+    expect(decoded!.customBans).toEqual([]);
+  });
+
+  it('parses canonical and legacy hash routes cleanly', () => {
+    expect(parseHashRoute('')).toEqual({
+      view: 'landing',
+      kitSlug: null,
+      token: null,
+      isLegacy: false,
+    });
+    expect(parseHashRoute('#/kits')).toEqual({
+      view: 'kits',
+      kitSlug: null,
+      token: null,
+      isLegacy: false,
+    });
+    expect(parseHashRoute('#/workbench?kit=anodized-ops')).toEqual({
+      view: 'workbench',
+      kitSlug: 'anodized-ops',
+      token: null,
+      isLegacy: false,
+    });
+    expect(parseHashRoute('#workbench')).toEqual({
+      view: 'workbench',
+      kitSlug: null,
+      token: null,
+      isLegacy: true,
+    });
+    expect(parseHashRoute('#t=abc123')).toEqual({
+      view: 'workbench',
+      kitSlug: null,
+      token: 'abc123',
+      isLegacy: true,
+    });
+    // Unsafe kit slug rejected
+    expect(parseHashRoute('#/workbench?kit=../../etc/passwd').kitSlug).toBeNull();
+    // Canonical formatting
+    expect(formatHashRoute({ view: 'kits' })).toBe('#/kits');
+    expect(formatHashRoute({ view: 'workbench', kitSlug: 'editorial-atlas' })).toBe(
+      '#/workbench?kit=editorial-atlas'
+    );
+    expect(encodeConfigToHash(DEFAULT_CONFIG).startsWith('#/workbench?t=')).toBe(true);
+  });
+
+  it('enforces zero-DOM and zero-React purity across src/core/', () => {
+    const coreDir = join(process.cwd(), 'src', 'core');
+    const files = readdirSync(coreDir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
+    expect(files.length).toBeGreaterThanOrEqual(4);
+
+    const forbidden = [
+      /from\s+['"]react['"]/,
+      /from\s+['"]react-dom['"]/,
+      /\bwindow\b/,
+      /\bdocument\b/,
+      /\blocalStorage\b/,
+      /\bsessionStorage\b/,
+      /\bnavigator\b/,
+    ];
+
+    for (const file of files) {
+      const content = readFileSync(join(coreDir, file), 'utf8');
+      for (const re of forbidden) {
+        expect(re.test(content), `${file} must not match ${re}`).toBe(false);
+      }
+    }
+  });
+});
