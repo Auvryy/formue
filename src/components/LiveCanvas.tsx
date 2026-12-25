@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   Check,
   LayoutGrid,
@@ -9,19 +9,23 @@ import {
   Settings,
   Sun,
   Table2,
+  X,
 } from 'lucide-react';
 import {
   getCardPreset,
   getControlPreset,
   getDensityPreset,
   getFontPairing,
+  type DualModeColors,
   type TasteConfig,
 } from '../presets';
 import { getReadableOn } from '../core/color';
+import { WcagPopover } from './WcagPopover';
 
 interface LiveCanvasProps {
   config: TasteConfig;
   onToggleMode: (mode: 'light' | 'dark') => void;
+  onApplyColors: (colors: DualModeColors) => void;
   onOpenMobileControls: () => void;
 }
 
@@ -37,12 +41,20 @@ const ITEMS = [
 export function LiveCanvas({
   config,
   onToggleMode,
+  onApplyColors,
   onOpenMobileControls,
 }: LiveCanvasProps) {
   const [screen, setScreen] = useState<CanvasScreen>('overview');
   const [autoSave, setAutoSave] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(true);
-  const [savedBanner, setSavedBanner] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastFading, setToastFading] = useState(false);
+
+  const modalTriggerRef = useRef<HTMLElement | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const toastFadeTimerRef = useRef<number | null>(null);
+  const toastPausedRef = useRef(false);
 
   const colors = config.colors[config.previewMode];
   const accentFg = getReadableOn(colors.accent);
@@ -52,116 +64,156 @@ export function LiveCanvas({
   const fonts = getFontPairing(config.fontPairing);
   const isDark = config.previewMode === 'dark';
 
-  const cardStyle = (compact = false): CSSProperties => {
-    const pad = compact ? Math.max(12, density.cardPaddingPx - 4) : density.cardPaddingPx;
-    const base: CSSProperties = {
-      padding: `${pad}px`,
-      borderRadius: `${card.radiusPx}px`,
-    };
-
-    switch (card.id) {
-      case 'crisp-border':
-        return { ...base, backgroundColor: colors.surface, border: `1px solid ${colors.border}` };
-      case 'flat-tint':
-        return { ...base, backgroundColor: colors.muted, border: '1px solid transparent' };
-      case 'soft-elevated':
-        return {
-          ...base,
-          backgroundColor: colors.surface,
-          border: `1px solid ${colors.border}`,
-          boxShadow: isDark
-            ? '0 8px 24px -10px rgba(0,0,0,0.45)'
-            : '0 6px 20px -10px rgba(0,0,0,0.09)',
-        };
-      case 'brutalist':
-        return {
-          ...base,
-          backgroundColor: colors.surface,
-          border: `1.5px solid ${colors.text}`,
-          boxShadow: `3px 3px 0 ${colors.border}`,
-          borderRadius: '0px',
-        };
-      case 'minimal-hairline':
-        return {
-          ...base,
-          backgroundColor: 'transparent',
-          borderTop: `1px solid ${colors.border}`,
-          borderRadius: '0px',
-          paddingLeft: 0,
-          paddingRight: 0,
-        };
+  const clearToastTimers = () => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    if (toastFadeTimerRef.current) {
+      window.clearTimeout(toastFadeTimerRef.current);
+      toastFadeTimerRef.current = null;
     }
   };
 
-  const btnRadius =
-    control.buttonRadiusPx === 9999 ? '9999px' : `${control.buttonRadiusPx}px`;
-
-  const primaryBtn: CSSProperties = {
-    height: `${density.controlHeightPx}px`,
-    padding: '0 14px',
-    borderRadius: btnRadius,
-    backgroundColor: colors.accent,
-    color: accentFg,
-    fontSize: '13px',
-    fontWeight: 500,
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    cursor: 'pointer',
+  const scheduleToastExit = (ms = 3200) => {
+    clearToastTimers();
+    toastTimerRef.current = window.setTimeout(() => {
+      if (toastPausedRef.current) return;
+      setToastFading(true);
+      toastFadeTimerRef.current = window.setTimeout(() => {
+        setToastMessage(null);
+        setToastFading(false);
+      }, 120);
+    }, ms);
   };
 
-  const secondaryBtn: CSSProperties = {
-    height: `${density.controlHeightPx}px`,
-    padding: '0 14px',
-    borderRadius: btnRadius,
-    backgroundColor: colors.surface,
-    color: colors.text,
-    border: `1px solid ${colors.border}`,
-    fontSize: '13px',
-    fontWeight: 500,
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '6px',
-    cursor: 'pointer',
+  const showToast = (msg: string) => {
+    setToastFading(false);
+    setToastMessage(msg);
+    scheduleToastExit(3200);
   };
 
-  const inputStyle: CSSProperties = {
-    height: `${density.controlHeightPx}px`,
-    borderRadius: `${control.inputRadiusPx}px`,
-    border: `1px solid ${colors.border}`,
-    backgroundColor: colors.surface,
-    color: colors.text,
-    padding: '0 12px',
-    fontSize: '13.5px',
-    width: '100%',
-    outline: 'none',
+  const dismissToastNow = () => {
+    clearToastTimers();
+    setToastMessage(null);
+    setToastFading(false);
   };
 
-  const navItems: Array<{ id: CanvasScreen; label: string; icon: typeof LayoutGrid; count?: number }> = [
+  const openArchiveModal = (accountName: string, triggerEl: HTMLElement | null) => {
+    modalTriggerRef.current = triggerEl;
+    setArchiveTarget(accountName);
+  };
+
+  const closeArchiveModal = () => {
+    setArchiveTarget(null);
+    if (modalTriggerRef.current) {
+      modalTriggerRef.current.focus();
+      modalTriggerRef.current = null;
+    }
+  };
+
+  // Escape isolation: closes ONLY preview-modal without bubbling to workbench shortcuts
+  useEffect(() => {
+    if (!archiveTarget) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeArchiveModal();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [archiveTarget]);
+
+  useEffect(() => {
+    return () => clearToastTimers();
+  }, []);
+
+  const pvVars = useMemo(() => {
+    const btnRadius =
+      control.buttonRadiusPx === 9999 ? '9999px' : `${control.buttonRadiusPx}px`;
+    const navRadius =
+      control.buttonRadiusPx === 9999 ? '9999px' : `${Math.min(control.buttonRadiusPx, 8)}px`;
+    const cardShadow =
+      card.id === 'soft-elevated'
+        ? isDark
+          ? '0 8px 24px -10px rgba(0, 0, 0, 0.45)'
+          : '0 6px 20px -10px rgba(24, 24, 27, 0.09)'
+        : 'none';
+
+    return {
+      '--pv-bg': colors.bg,
+      '--pv-surface': colors.surface,
+      '--pv-muted': colors.muted,
+      '--pv-border': colors.border,
+      '--pv-text': colors.text,
+      '--pv-text-muted': colors.textMuted,
+      '--pv-accent': colors.accent,
+      '--pv-accent-fg': accentFg,
+      '--pv-success': colors.success,
+      '--pv-warning': colors.warning,
+      '--pv-danger': colors.danger,
+      '--pv-font-heading': fonts.headingCss,
+      '--pv-font-body': fonts.bodyCss,
+      '--pv-font-mono': fonts.monoCss,
+      '--pv-heading-tracking': fonts.headingTracking,
+      '--pv-card-radius': `${card.radiusPx}px`,
+      '--pv-card-row-radius': `${Math.max(6, card.radiusPx)}px`,
+      '--pv-sidebar-radius': `${Math.max(10, card.radiusPx)}px`,
+      '--pv-btn-radius': btnRadius,
+      '--pv-nav-radius': navRadius,
+      '--pv-input-radius': `${control.inputRadiusPx}px`,
+      '--pv-badge-radius': `${control.badgeRadiusPx}px`,
+      '--pv-brand-radius': `${Math.min(control.inputRadiusPx, 6)}px`,
+      '--pv-avatar-radius': `${Math.min(control.inputRadiusPx, 8)}px`,
+      '--pv-card-pad': `${density.cardPaddingPx}px`,
+      '--pv-card-pad-sm': `${Math.max(12, density.cardPaddingPx - 4)}px`,
+      '--pv-section-gap': `${density.sectionGapPx + 4}px`,
+      '--pv-container-pad': `${density.containerPaddingPx + 4}px`,
+      '--pv-row-height': `${density.rowHeightPx}px`,
+      '--pv-control-height': `${density.controlHeightPx}px`,
+      '--pv-card-shadow': cardShadow,
+      '--pv-frame-border': isDark ? '#26262c' : '#e5e5e2',
+      '--pv-frame-shadow': isDark
+        ? '0 24px 60px -24px rgba(0, 0, 0, 0.45)'
+        : '0 20px 50px -28px rgba(24, 24, 27, 0.14), 0 1px 3px rgba(24, 24, 27, 0.03)',
+    } as CSSProperties;
+  }, [colors, accentFg, card, control, density, fonts, isDark]);
+
+  const navItems: Array<{
+    id: CanvasScreen;
+    label: string;
+    icon: typeof LayoutGrid;
+    count?: number;
+  }> = [
     { id: 'overview', label: 'Overview', icon: LayoutGrid, count: 4 },
     { id: 'table', label: 'Pipeline', icon: Table2, count: 26 },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
   const isIconRail = config.sidebar === 'compact-icon';
-  const isFloatingRail = config.sidebar === 'floating-rail';
   const isTopbarOnly = config.sidebar === 'topbar-only';
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col px-4 py-4 sm:px-8 sm:py-6 lg:px-10">
-      {/* Whisper-quiet Canvas Header */}
-      <div className="mx-auto mb-5 flex w-full max-w-[960px] items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+    <main className="flex min-w-0 flex-1 flex-col px-3 py-3 sm:px-8 sm:py-6 lg:px-10">
+      {/* Single-Row Outer Canvas Header (0px overflow at 375px) */}
+      <div className="mx-auto mb-4 flex w-full max-w-[960px] items-center justify-between gap-2 sm:mb-5">
+        <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
             onClick={onOpenMobileControls}
             aria-label="Open controls"
-            className="pressable inline-flex lg:hidden h-8 w-8 items-center justify-center rounded-lg border border-[#e5e5e2] bg-white text-[#18181b] cursor-pointer"
+            className="pressable inline-flex lg:hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e5e5e2] bg-white text-[#18181b] cursor-pointer"
           >
             <Menu className="h-4 w-4" />
           </button>
 
-          <div className="inline-flex items-center rounded-[10px] bg-[#eaeae7]/80 p-1">
+          <div
+            role="tablist"
+            aria-label="Preview screens"
+            className="inline-flex items-center rounded-[10px] bg-[#eaeae7]/80 p-0.5 sm:p-1"
+          >
             {(
               [
                 { id: 'overview', label: 'Overview' },
@@ -174,10 +226,12 @@ export function LiveCanvas({
                 <button
                   key={v.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setScreen(v.id)}
-                  className={`pressable rounded-[7px] px-3 py-1 text-[13px] font-medium cursor-pointer ${
+                  className={`rounded-[7px] px-2.5 py-1 text-[12.5px] sm:px-3 sm:text-[13px] font-medium cursor-pointer ${
                     active
-                      ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(0,0,0,0.06)]'
+                      ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                       : 'text-[#6e6e73] hover:text-[#18181b]'
                   }`}
                 >
@@ -188,57 +242,47 @@ export function LiveCanvas({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onToggleMode(config.previewMode === 'light' ? 'dark' : 'light')}
-          className="pressable inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e5e5e2] bg-white px-2.5 sm:px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#fafaf9] cursor-pointer"
-        >
-          {config.previewMode === 'light' ? (
-            <>
-              <Sun className="h-3.5 w-3.5 shrink-0 text-[#6e6e73]" />
-              <span>
-                Light<span className="hidden sm:inline"> preview</span>
-              </span>
-            </>
-          ) : (
-            <>
-              <Moon className="h-3.5 w-3.5 shrink-0 text-[#6e6e73]" />
-              <span>
-                Dark<span className="hidden sm:inline"> preview</span>
-              </span>
-            </>
-          )}
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <WcagPopover colors={config.colors} onApplyColors={onApplyColors} />
+
+          <button
+            type="button"
+            aria-label={
+              config.previewMode === 'light'
+                ? 'Switch preview to dark mode'
+                : 'Switch preview to light mode'
+            }
+            onClick={() => onToggleMode(config.previewMode === 'light' ? 'dark' : 'light')}
+            className="pressable inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e5e5e2] bg-white px-2 sm:px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#fafaf9] cursor-pointer"
+          >
+            {config.previewMode === 'light' ? (
+              <>
+                <Sun className="h-3.5 w-3.5 shrink-0 text-[#6e6e73]" />
+                <span className="hidden sm:inline">Light preview</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-3.5 w-3.5 shrink-0 text-[#6e6e73]" />
+                <span className="hidden sm:inline">Dark preview</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* Centered, Breathing Live App Preview */}
+      {/* Scoped Live App Preview Frame (Zero transform/filter/contain on .pv-root) */}
       <div className="mx-auto flex w-full max-w-[960px] flex-1 items-start">
         <div
-          className="flex w-full overflow-hidden rounded-2xl transition-colors duration-200"
-          style={{
-            minHeight: '620px',
-            backgroundColor: colors.bg,
-            color: colors.text,
-            fontFamily: fonts.bodyCss,
-            border: isDark ? '1px solid #26262c' : '1px solid #e5e5e2',
-            boxShadow: isDark
-              ? '0 24px 60px -24px rgba(0, 0, 0, 0.45)'
-              : '0 20px 50px -28px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0,0,0,0.03)',
-          }}
+          className="pv-root relative flex w-full overflow-hidden rounded-2xl"
+          data-pv-card={config.card}
+          data-pv-table={config.table}
+          style={pvVars}
         >
-          {/* Preview Sidebar */}
+          {/* Preview Navigation Sidebar */}
           {!isTopbarOnly && (
-            <aside
-              className="hidden md:flex shrink-0 flex-col justify-between"
-              style={{
-                width: isIconRail ? '64px' : '220px',
-                margin: isFloatingRail ? '14px 0 14px 14px' : '0',
-                padding: isIconRail ? '16px 10px' : '18px 14px',
-                backgroundColor: colors.surface,
-                border: isFloatingRail ? `1px solid ${colors.border}` : undefined,
-                borderRight: !isFloatingRail ? `1px solid ${colors.border}` : undefined,
-                borderRadius: isFloatingRail ? `${Math.max(10, card.radiusPx)}px` : '0px',
-              }}
+            <div
+              data-pv-sidebar={config.sidebar}
+              className="pv-sidebar hidden md:flex shrink-0 flex-col justify-between"
             >
               <div>
                 <div
@@ -247,32 +291,14 @@ export function LiveCanvas({
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span
-                      className="flex h-6 w-6 items-center justify-center text-[11px] font-semibold"
-                      style={{
-                        backgroundColor: colors.accent,
-                        color: accentFg,
-                        borderRadius: `${Math.min(control.inputRadiusPx, 6)}px`,
-                      }}
-                    >
+                    <span className="pv-brand-mark flex h-6 w-6 items-center justify-center text-[11px] font-semibold">
                       A
                     </span>
                     {!isIconRail && (
-                      <span
-                        style={{
-                          fontFamily: fonts.headingCss,
-                          fontSize: '15px',
-                          fontWeight: 600,
-                          letterSpacing: fonts.headingTracking,
-                        }}
-                      >
-                        Atelier
-                      </span>
+                      <span className="pv-heading text-[15px] font-semibold">Atelier</span>
                     )}
                   </div>
-                  {!isIconRail && (
-                    <Search className="h-3.5 w-3.5" style={{ color: colors.textMuted }} />
-                  )}
+                  {!isIconRail && <Search className="pv-muted-text h-3.5 w-3.5" />}
                 </div>
 
                 <nav className="space-y-1">
@@ -283,32 +309,20 @@ export function LiveCanvas({
                       <button
                         key={item.id}
                         type="button"
+                        aria-label={isIconRail ? item.label : undefined}
+                        title={isIconRail ? item.label : undefined}
+                        data-active={active}
                         onClick={() => setScreen(item.id)}
-                        className={`flex w-full items-center ${
+                        className={`pv-nav-item flex w-full items-center ${
                           isIconRail ? 'justify-center' : 'justify-between px-2.5'
                         } py-2 text-[13px] cursor-pointer`}
-                        style={{
-                          borderRadius: btnRadius === '9999px' ? '9999px' : `${Math.min(control.buttonRadiusPx, 8)}px`,
-                          backgroundColor: active ? colors.muted : 'transparent',
-                          color: active ? colors.text : colors.textMuted,
-                          fontWeight: active ? 500 : 400,
-                        }}
                       >
                         <span className="flex items-center gap-2.5">
                           <Icon className="h-4 w-4 stroke-[1.7]" />
                           {!isIconRail && item.label}
                         </span>
                         {!isIconRail && item.count !== undefined && (
-                          <span
-                            style={{
-                              fontFamily: fonts.monoCss,
-                              fontSize: '11px',
-                              color: colors.textMuted,
-                              fontVariantNumeric: 'tabular-nums',
-                            }}
-                          >
-                            {item.count}
-                          </span>
+                          <span className="pv-mono pv-muted-text text-[11px]">{item.count}</span>
                         )}
                       </button>
                     );
@@ -317,233 +331,136 @@ export function LiveCanvas({
               </div>
 
               <div
-                className={`flex items-center ${
+                className={`pv-sidebar-footer flex items-center ${
                   isIconRail ? 'justify-center' : 'gap-2.5 px-1.5'
                 } pt-4`}
-                style={{ borderTop: `1px solid ${colors.border}` }}
               >
-                <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-medium"
-                  style={{ backgroundColor: colors.muted, color: colors.text }}
-                >
+                <span className="pv-avatar flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-medium">
                   RL
                 </span>
                 {!isIconRail && (
                   <div className="min-w-0">
                     <div className="truncate text-[12.5px] font-medium">Rose Li</div>
-                    <div className="truncate text-[11px]" style={{ color: colors.textMuted }}>
-                      Product lead
-                    </div>
+                    <div className="pv-muted-text truncate text-[11px]">Product lead</div>
                   </div>
                 )}
               </div>
-            </aside>
+            </div>
           )}
 
           {/* Main Preview Workspace */}
           <div className="flex min-w-0 flex-1 flex-col">
             {isTopbarOnly && (
-              <header
-                className="flex h-14 items-center justify-between px-6"
-                style={{
-                  backgroundColor: colors.surface,
-                  borderBottom: `1px solid ${colors.border}`,
-                }}
-              >
-                <div className="flex items-center gap-6">
-                  <span
-                    style={{
-                      fontFamily: fonts.headingCss,
-                      fontSize: '15px',
-                      fontWeight: 600,
-                    }}
-                  >
-                    Atelier
-                  </span>
+              <div className="pv-topbar flex h-14 items-center justify-between px-4 sm:px-6">
+                <div className="flex items-center gap-4 sm:gap-6">
+                  <span className="pv-heading text-[15px] font-semibold">Atelier</span>
                   <nav className="flex items-center gap-1">
                     {navItems.map((item) => (
                       <button
                         key={item.id}
                         type="button"
+                        data-active={screen === item.id}
                         onClick={() => setScreen(item.id)}
-                        className="px-2.5 py-1.5 text-[13px] cursor-pointer"
-                        style={{
-                          borderRadius: `${Math.min(control.buttonRadiusPx, 8)}px`,
-                          backgroundColor: screen === item.id ? colors.muted : 'transparent',
-                          color: screen === item.id ? colors.text : colors.textMuted,
-                          fontWeight: screen === item.id ? 500 : 400,
-                        }}
+                        className="pv-nav-item px-2.5 py-1.5 text-[13px] cursor-pointer"
                       >
                         {item.label}
                       </button>
                     ))}
                   </nav>
                 </div>
-                <span className="text-[12px]" style={{ color: colors.textMuted }}>
-                  Rose Li
-                </span>
-              </header>
+                <span className="pv-muted-text hidden sm:inline text-[12px]">Rose Li</span>
+              </div>
             )}
 
-            <div
-              className="flex-1"
-              style={{ padding: `${density.containerPaddingPx + 4}px` }}
-            >
+            <div className="pv-workspace flex-1">
               {screen === 'overview' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: `${density.sectionGapPx + 4}px` }}>
-                  {/* Calm Header */}
+                <div className="pv-stack">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h1
-                        style={{
-                          fontFamily: fonts.headingCss,
-                          letterSpacing: fonts.headingTracking,
-                          fontSize: '22px',
-                          fontWeight: 600,
-                          lineHeight: 1.2,
-                        }}
-                      >
+                      <h1 className="pv-heading text-[22px] font-semibold leading-[1.2]">
                         Q2 Pipeline
                       </h1>
-                      <p style={{ fontSize: '13.5px', color: colors.textMuted, marginTop: '4px' }}>
+                      <p className="pv-muted-text mt-1 text-[13.5px]">
                         Active contracts closing this month.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setScreen('settings')}
-                      className="pressable"
-                      style={primaryBtn}
+                      className="pv-btn-primary pressable"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       New deal
                     </button>
                   </div>
 
-                  {/* Single Quiet Target Card (inspired by Accord's Q2 Target block) */}
-                  <div style={cardStyle()}>
+                  {/* Quarterly Target Card */}
+                  <div className="pv-card">
                     <div className="flex items-center justify-between gap-2">
-                      <span style={{ fontSize: '12px', fontWeight: 500, color: colors.textMuted }}>
+                      <span className="pv-muted-text text-[12px] font-medium">
                         Quarterly target
                       </span>
-                      <span
-                        className="inline-flex items-center gap-1.5 text-[12px] font-medium"
-                        style={{ color: colors.success }}
-                      >
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: colors.success }}
-                        />
+                      <span className="pv-success-text inline-flex items-center gap-1.5 text-[12px] font-medium">
+                        <span className="pv-success-dot h-1.5 w-1.5 rounded-full" />
                         On track
                       </span>
                     </div>
 
                     <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
                       <div className="flex items-baseline gap-2">
-                        <span
-                          style={{
-                            fontFamily: fonts.headingCss,
-                            fontSize: '28px',
-                            fontWeight: 600,
-                            letterSpacing: '-0.025em',
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
-                        >
+                        <span className="pv-heading pv-mono text-[28px] font-semibold">
                           $186k
                         </span>
-                        <span style={{ fontSize: '13.5px', color: colors.textMuted }}>
-                          of $250k
-                        </span>
+                        <span className="pv-muted-text text-[13.5px]">of $250k</span>
                       </div>
-                      <span
-                        style={{
-                          fontFamily: fonts.monoCss,
-                          fontSize: '13px',
-                          fontWeight: 500,
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
-                      >
-                        74.4%
-                      </span>
+                      <span className="pv-mono text-[13px] font-medium">74.4%</span>
                     </div>
 
-                    {/* Minimal Tick Bar */}
                     <div className="mt-4 flex items-center gap-[3px]" aria-hidden="true">
                       {Array.from({ length: 32 }).map((_, i) => (
                         <span
                           key={i}
-                          className="h-4 flex-1 rounded-[1.5px]"
-                          style={{
-                            backgroundColor: i < 24 ? colors.accent : colors.border,
-                            opacity: i < 24 ? 0.92 : 0.7,
-                          }}
+                          data-filled={i < 24}
+                          className="pv-tick h-4 flex-1 rounded-[1.5px]"
                         />
                       ))}
                     </div>
                   </div>
 
-                  {/* Clean Activity List */}
+                  {/* Closing This Week List */}
                   <div>
                     <div className="mb-3 flex items-center justify-between">
-                      <h2 style={{ fontSize: '13px', fontWeight: 500, color: colors.textMuted }}>
-                        Closing this week
-                      </h2>
+                      <h2 className="pv-muted-text text-[13px] font-medium">Closing this week</h2>
                       <button
                         type="button"
                         onClick={() => setScreen('table')}
-                        className="text-[12.5px] font-medium cursor-pointer"
-                        style={{ color: colors.textMuted }}
+                        className="pv-muted-text text-[12.5px] font-medium cursor-pointer"
                       >
                         See all
                       </button>
                     </div>
 
-                    <div
-                      className="flex flex-col"
-                      style={{ gap: card.id === 'minimal-hairline' ? '0px' : '8px' }}
-                    >
+                    <div className="pv-list-gap">
                       {ITEMS.map((item) => (
                         <div
                           key={item.name}
-                          className="flex items-center justify-between gap-4"
-                          style={cardStyle(true)}
+                          className="pv-card pv-card-compact flex items-center justify-between gap-4"
                         >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span
-                              className="flex h-8 w-8 shrink-0 items-center justify-center text-xs font-semibold"
-                              style={{
-                                backgroundColor: colors.muted,
-                                color: colors.text,
-                                borderRadius: `${Math.min(control.inputRadiusPx, 8)}px`,
-                              }}
-                            >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="pv-row-avatar flex h-8 w-8 shrink-0 items-center justify-center text-xs font-semibold">
                               {item.name[0]}
                             </span>
                             <div className="min-w-0">
                               <div className="truncate text-[13.5px] font-medium">{item.name}</div>
-                              <div
-                                className="truncate text-[12px]"
-                                style={{ color: colors.textMuted }}
-                              >
+                              <div className="pv-muted-text truncate text-[12px]">
                                 {item.stage}
                               </div>
                             </div>
                           </div>
 
-                          <div className="text-right shrink-0">
-                            <div
-                              style={{
-                                fontFamily: fonts.monoCss,
-                                fontSize: '13.5px',
-                                fontWeight: 500,
-                                fontVariantNumeric: 'tabular-nums',
-                              }}
-                            >
-                              {item.amount}
-                            </div>
-                            <div style={{ fontSize: '12px', color: colors.textMuted }}>
-                              {item.due}
-                            </div>
+                          <div className="shrink-0 text-right">
+                            <div className="pv-mono text-[13.5px] font-medium">{item.amount}</div>
+                            <div className="pv-muted-text text-[12px]">{item.due}</div>
                           </div>
                         </div>
                       ))}
@@ -553,155 +470,44 @@ export function LiveCanvas({
               )}
 
               {screen === 'table' && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: `${density.sectionGapPx}px` }}>
+                <div className="pv-stack">
                   <div>
-                    <h1
-                      style={{
-                        fontFamily: fonts.headingCss,
-                        letterSpacing: fonts.headingTracking,
-                        fontSize: '22px',
-                        fontWeight: 600,
-                      }}
-                    >
-                      Accounts
-                    </h1>
-                    <p style={{ fontSize: '13.5px', color: colors.textMuted, marginTop: '4px' }}>
+                    <h1 className="pv-heading text-[22px] font-semibold">Accounts</h1>
+                    <p className="pv-muted-text mt-1 text-[13.5px]">
                       Live preview of your selected table style and spacing density.
                     </p>
                   </div>
 
-                  <div
-                    className="overflow-x-auto"
-                    style={
-                      config.table === 'card-row'
-                        ? undefined
-                        : {
-                            backgroundColor:
-                              config.table === 'hairline-rows' ? 'transparent' : colors.surface,
-                            border:
-                              config.table === 'hairline-rows'
-                                ? 'none'
-                                : `1px solid ${colors.border}`,
-                            borderRadius: `${card.radiusPx}px`,
-                          }
-                    }
-                  >
-                    <table
-                      className="w-full text-left"
-                      style={{
-                        borderCollapse: config.table === 'card-row' ? 'separate' : 'collapse',
-                        borderSpacing: config.table === 'card-row' ? '0 8px' : '0',
-                      }}
-                    >
+                  <div className="pv-table-wrap">
+                    <table className="pv-table">
                       <thead>
-                        <tr
-                          style={{
-                            backgroundColor:
-                              config.table === 'zebra-striped' || config.table === 'bordered-grid'
-                                ? colors.muted
-                                : 'transparent',
-                            borderBottom:
-                              config.table === 'card-row' ? 'none' : `1px solid ${colors.border}`,
-                          }}
-                        >
-                          {['Account', 'Stage', 'Value', 'Due'].map((h) => (
-                            <th
-                              key={h}
-                              style={{
-                                padding: '10px 14px',
-                                fontSize: '12px',
-                                fontWeight: 500,
-                                color: colors.textMuted,
-                                border:
-                                  config.table === 'bordered-grid'
-                                    ? `1px solid ${colors.border}`
-                                    : undefined,
-                              }}
-                            >
-                              {h}
-                            </th>
-                          ))}
+                        <tr>
+                          <th>Account</th>
+                          <th>Stage</th>
+                          <th>Value</th>
+                          <th>Due</th>
+                          <th className="text-right">Action</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {ITEMS.map((item, idx) => {
-                          const isGrid = config.table === 'bordered-grid';
-                          const isCard = config.table === 'card-row';
-                          const isZebra = config.table === 'zebra-striped';
-                          return (
-                            <tr
-                              key={item.name}
-                              style={{
-                                height: `${density.rowHeightPx}px`,
-                                backgroundColor: isCard
-                                  ? colors.surface
-                                  : isZebra && idx % 2 === 1
-                                    ? colors.muted
-                                    : 'transparent',
-                                borderBottom:
-                                  !isCard && !isGrid && idx < ITEMS.length - 1
-                                    ? `1px solid ${colors.border}`
-                                    : undefined,
-                              }}
-                            >
-                              <td
-                                style={{
-                                  padding: '10px 14px',
-                                  fontSize: '13.5px',
-                                  fontWeight: 500,
-                                  border: isGrid ? `1px solid ${colors.border}` : undefined,
-                                  borderTop: isCard ? `1px solid ${colors.border}` : undefined,
-                                  borderBottom: isCard ? `1px solid ${colors.border}` : undefined,
-                                  borderLeft: isCard ? `1px solid ${colors.border}` : undefined,
-                                  borderTopLeftRadius: isCard ? `${Math.max(6, card.radiusPx)}px` : undefined,
-                                  borderBottomLeftRadius: isCard ? `${Math.max(6, card.radiusPx)}px` : undefined,
-                                }}
+                        {ITEMS.map((item, idx) => (
+                          <tr key={item.name}>
+                            <td className="font-medium">{item.name}</td>
+                            <td className="pv-muted-text">{item.stage}</td>
+                            <td className="pv-mono">{item.amount}</td>
+                            <td className="pv-muted-text">{item.due}</td>
+                            <td className="text-right">
+                              <button
+                                type="button"
+                                data-testid={idx === 0 ? 'preview-trigger-modal' : undefined}
+                                onClick={(e) => openArchiveModal(item.name, e.currentTarget)}
+                                className="pv-btn-row pressable"
                               >
-                                {item.name}
-                              </td>
-                              <td
-                                style={{
-                                  padding: '10px 14px',
-                                  fontSize: '13px',
-                                  color: colors.textMuted,
-                                  border: isGrid ? `1px solid ${colors.border}` : undefined,
-                                  borderTop: isCard ? `1px solid ${colors.border}` : undefined,
-                                  borderBottom: isCard ? `1px solid ${colors.border}` : undefined,
-                                }}
-                              >
-                                {item.stage}
-                              </td>
-                              <td
-                                style={{
-                                  padding: '10px 14px',
-                                  fontSize: '13px',
-                                  fontFamily: fonts.monoCss,
-                                  fontVariantNumeric: 'tabular-nums',
-                                  border: isGrid ? `1px solid ${colors.border}` : undefined,
-                                  borderTop: isCard ? `1px solid ${colors.border}` : undefined,
-                                  borderBottom: isCard ? `1px solid ${colors.border}` : undefined,
-                                }}
-                              >
-                                {item.amount}
-                              </td>
-                              <td
-                                style={{
-                                  padding: '10px 14px',
-                                  fontSize: '12.5px',
-                                  color: colors.textMuted,
-                                  border: isGrid ? `1px solid ${colors.border}` : undefined,
-                                  borderTop: isCard ? `1px solid ${colors.border}` : undefined,
-                                  borderBottom: isCard ? `1px solid ${colors.border}` : undefined,
-                                  borderRight: isCard ? `1px solid ${colors.border}` : undefined,
-                                  borderTopRightRadius: isCard ? `${Math.max(6, card.radiusPx)}px` : undefined,
-                                  borderBottomRightRadius: isCard ? `${Math.max(6, card.radiusPx)}px` : undefined,
-                                }}
-                              >
-                                {item.due}
-                              </td>
-                            </tr>
-                          );
-                        })}
+                                Archive
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>
@@ -712,124 +518,93 @@ export function LiveCanvas({
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    setSavedBanner(true);
-                    setTimeout(() => setSavedBanner(false), 1800);
+                    showToast('Workspace settings saved.');
                   }}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: `${density.sectionGapPx}px`,
-                    maxWidth: '520px',
-                  }}
+                  className="pv-stack max-w-[520px]"
                 >
                   <div>
-                    <h1
-                      style={{
-                        fontFamily: fonts.headingCss,
-                        letterSpacing: fonts.headingTracking,
-                        fontSize: '22px',
-                        fontWeight: 600,
-                      }}
-                    >
-                      Workspace
-                    </h1>
-                    <p style={{ fontSize: '13.5px', color: colors.textMuted, marginTop: '4px' }}>
+                    <h1 className="pv-heading text-[22px] font-semibold">Workspace</h1>
+                    <p className="pv-muted-text mt-1 text-[13.5px]">
                       Manage defaults for your team workspace.
                     </p>
                   </div>
 
-                  <div style={{ ...cardStyle(), display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <div className="pv-card flex flex-col gap-4">
                     <div>
-                      <label className="mb-1.5 block text-[13px] font-medium">
+                      <label htmlFor="pv-workspace-name" className="mb-1.5 block text-[13px] font-medium">
                         Workspace name
                       </label>
-                      <input type="text" defaultValue="Atelier Studio" style={inputStyle} />
+                      <input
+                        id="pv-workspace-name"
+                        type="text"
+                        defaultValue="Atelier Studio"
+                        className="pv-input"
+                      />
                     </div>
 
                     <div>
-                      <label className="mb-1.5 block text-[13px] font-medium">
+                      <label htmlFor="pv-workspace-email" className="mb-1.5 block text-[13px] font-medium">
                         Primary contact
                       </label>
-                      <input type="email" defaultValue="rose@atelier.co" style={inputStyle} />
+                      <input
+                        id="pv-workspace-email"
+                        type="email"
+                        defaultValue="rose@atelier.co"
+                        className="pv-input"
+                      />
                     </div>
 
-                    <div
-                      className="flex items-center justify-between pt-3"
-                      style={{ borderTop: `1px solid ${colors.border}` }}
-                    >
+                    <div className="pv-divider-top flex items-center justify-between pt-3">
                       <div>
                         <div className="text-[13px] font-medium">Auto-archive closed deals</div>
-                        <div className="text-[12px]" style={{ color: colors.textMuted }}>
+                        <div className="pv-muted-text text-[12px]">
                           Move signed contracts after 14 days
                         </div>
                       </div>
                       <button
                         type="button"
                         role="switch"
+                        aria-label="Auto-archive closed deals"
                         aria-checked={autoSave}
                         onClick={() => setAutoSave((v) => !v)}
-                        className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer"
-                        style={{
-                          backgroundColor: autoSave ? colors.accent : colors.border,
-                        }}
+                        className="pv-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full cursor-pointer"
                       >
-                        <span
-                          className="inline-block h-3.5 w-3.5 rounded-full transition-transform"
-                          style={{
-                            backgroundColor: autoSave ? accentFg : colors.surface,
-                            transform: autoSave ? 'translateX(19px)' : 'translateX(3px)',
-                          }}
-                        />
+                        <span className="pv-switch-thumb inline-block h-3.5 w-3.5 rounded-full" />
                       </button>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="text-[13px] font-medium">Weekly digest</div>
-                        <div className="text-[12px]" style={{ color: colors.textMuted }}>
+                        <div className="pv-muted-text text-[12px]">
                           Summary every Monday morning
                         </div>
                       </div>
                       <button
                         type="button"
                         role="switch"
+                        aria-label="Weekly digest"
                         aria-checked={weeklyDigest}
                         onClick={() => setWeeklyDigest((v) => !v)}
-                        className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer"
-                        style={{
-                          backgroundColor: weeklyDigest ? colors.accent : colors.border,
-                        }}
+                        className="pv-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full cursor-pointer"
                       >
-                        <span
-                          className="inline-block h-3.5 w-3.5 rounded-full transition-transform"
-                          style={{
-                            backgroundColor: weeklyDigest ? accentFg : colors.surface,
-                            transform: weeklyDigest ? 'translateX(19px)' : 'translateX(3px)',
-                          }}
-                        />
+                        <span className="pv-switch-thumb inline-block h-3.5 w-3.5 rounded-full" />
                       </button>
                     </div>
-                  </div>
 
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 text-[12.5px]" style={{ color: colors.success }}>
-                      {savedBanner && (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          Saved
-                        </>
-                      )}
-                    </span>
-                    <div className="flex items-center gap-2">
+                    <div className="pv-divider-top flex flex-wrap items-center justify-end gap-2 pt-3">
                       <button
                         type="button"
                         onClick={() => setScreen('overview')}
-                        className="pressable"
-                        style={secondaryBtn}
+                        className="pv-btn-secondary pressable"
                       >
                         Cancel
                       </button>
-                      <button type="submit" className="pressable" style={primaryBtn}>
+                      <button
+                        type="submit"
+                        data-testid="preview-trigger-toast"
+                        className="pv-btn-primary pressable"
+                      >
                         Save changes
                       </button>
                     </div>
@@ -838,6 +613,89 @@ export function LiveCanvas({
               )}
             </div>
           </div>
+
+          {/* Preset-Faithful Confirmation Modal (fixed on <md mobile, absolute on md+ desktop) */}
+          {archiveTarget && (
+            <div
+              className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4 md:absolute md:inset-0"
+              onClick={closeArchiveModal}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Confirm archive"
+                data-testid="preview-modal"
+                onClick={(e) => e.stopPropagation()}
+                className="pv-overlay-surface sheet-enter w-full max-w-[380px] p-5"
+              >
+                <h2 className="pv-heading text-[16px] font-semibold">
+                  Archive {archiveTarget}?
+                </h2>
+                <p className="pv-muted-text mt-1.5 text-[13px] leading-relaxed">
+                  This moves the contract out of your active pipeline. You can restore archived deals from workspace settings.
+                </p>
+                <div className="mt-5 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={closeArchiveModal}
+                    className="pv-btn-secondary pressable"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const archivedName = archiveTarget;
+                      closeArchiveModal();
+                      showToast(`${archivedName} archived.`);
+                    }}
+                    className="pv-btn-primary pressable"
+                  >
+                    Confirm archive
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Preset-Faithful Toast (fixed on <md mobile, absolute on md+ desktop) */}
+          {toastMessage && (
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="preview-toast"
+              onMouseEnter={() => {
+                toastPausedRef.current = true;
+                clearToastTimers();
+              }}
+              onMouseLeave={() => {
+                toastPausedRef.current = false;
+                scheduleToastExit(1800);
+              }}
+              onFocus={() => {
+                toastPausedRef.current = true;
+                clearToastTimers();
+              }}
+              onBlur={() => {
+                toastPausedRef.current = false;
+                scheduleToastExit(1800);
+              }}
+              className={`pv-overlay-surface fixed bottom-4 right-4 z-40 flex items-center gap-2.5 px-3.5 py-2.5 text-[13px] md:absolute md:bottom-4 md:right-4 ${
+                toastFading ? 'toast-exit' : 'toast-enter'
+              }`}
+            >
+              <Check className="pv-success-text h-3.5 w-3.5 shrink-0" />
+              <span>{toastMessage}</span>
+              <button
+                type="button"
+                aria-label="Dismiss notification"
+                onClick={dismissToastNow}
+                className="pv-muted-text ml-1 inline-flex h-5 w-5 items-center justify-center rounded cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </main>
