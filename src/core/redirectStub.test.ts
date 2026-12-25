@@ -16,6 +16,8 @@ describe('redirect-stub strict 3-regex fragment allowlist', () => {
     const resolve = loadResolver();
     expect(resolve('#/')).toBe('https://formue.dev/#/');
     expect(resolve('#/kits')).toBe('https://formue.dev/#/kits');
+    expect(resolve('#/kits/monochrome-studio')).toBe('https://formue.dev/#/kits/monochrome-studio');
+    expect(resolve('#/u/auvryy')).toBe('https://formue.dev/#/u/auvryy');
     expect(resolve('#/workbench?kit=monochrome-studio')).toBe(
       'https://formue.dev/#/workbench?kit=monochrome-studio'
     );
