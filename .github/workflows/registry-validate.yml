@@ -1,0 +1,66 @@
+name: Registry Validate
+
+on:
+  pull_request:
+    paths:
+      - 'registry/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate registry submission
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted base branch code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+
+      - name: Fetch PR head commit and overlay only changed registry JSONs
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch origin "pull/${PR_NUMBER}/head:pr-head"
+          git diff --name-only --diff-filter=ACMR "${PR_BASE_SHA}" pr-head > /tmp/pr-changed.txt
+          while IFS= read -r file; do
+            case "$file" in
+              registry/kits/*.json|registry/addons/*.json)
+                mkdir -p "$(dirname "$file")"
+                git show "pr-head:${file}" > "$file"
+                ;;
+            esac
+          done < /tmp/pr-changed.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Enforce path allowlist and author match
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: pr-head
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/validate-pr-registry.mjs --manifest-out=tmp-registry/manifest.json
+
+      - name: Run full schema, WCAG 2.1 AA, OKLab dedup, and Tailwind v4 compile checks
+        run: npm run validate:kits && npx vitest run
+
+      - name: Upload validated manifest artifact for preview workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-preview-manifest
+          path: tmp-registry/manifest.json
+          retention-days: 7
