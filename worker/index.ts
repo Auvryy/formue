@@ -1,4 +1,5 @@
 import type { WorkerEnv } from './types';
+import { handleSubmitAddon } from './lib/addons';
 import {
   handleDeleteMe,
   handleGetMe,
@@ -15,7 +16,9 @@ import {
   handleReportKit,
   handleSubmitKit,
 } from './lib/kits';
+import { handleKitOgPage, handleKitOgSvg } from './lib/og';
 import { buildEdgeCsp, jsonResponse } from './lib/security';
+import { handleGetUserProfile } from './lib/users';
 
 function applyEdgeSecurityHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers);
@@ -54,6 +57,17 @@ export async function handleWorkerRequest(request: Request, env: WorkerEnv): Pro
     response = await handleListKits(request, env);
   } else if (pathname === '/api/submit' && method === 'POST') {
     response = await handleSubmitKit(request, env);
+  } else if (pathname === '/api/addons/submit' && method === 'POST') {
+    response = await handleSubmitAddon(request, env);
+  } else if (pathname.startsWith('/api/users/') && method === 'GET') {
+    const handle = decodeURIComponent(pathname.slice('/api/users/'.length));
+    response = await handleGetUserProfile(handle, env);
+  } else if (pathname.startsWith('/og/') && pathname.endsWith('.svg') && method === 'GET') {
+    const slug = decodeURIComponent(pathname.slice('/og/'.length, -'.svg'.length));
+    response = await handleKitOgSvg(slug, env);
+  } else if (pathname.startsWith('/kits/') && method === 'GET') {
+    const slug = decodeURIComponent(pathname.slice('/kits/'.length));
+    response = await handleKitOgPage(slug, env);
   } else if (pathname.startsWith('/api/kits/')) {
     const rest = pathname.slice('/api/kits/'.length);
     const reportMatch = /^([^/]+)\/report$/.exec(rest);

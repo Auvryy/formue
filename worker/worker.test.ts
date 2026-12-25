@@ -19,8 +19,13 @@ const DAY = 24 * 60 * 60;
 function createInMemoryD1(): D1Database {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys = ON;');
-  const migration = readFileSync(join(process.cwd(), 'migrations', '0001_initial.sql'), 'utf8');
-  sqlite.exec(migration);
+  const migration1 = readFileSync(join(process.cwd(), 'migrations', '0001_initial.sql'), 'utf8');
+  const migration2 = readFileSync(
+    join(process.cwd(), 'migrations', '0002_addon_pr_queue.sql'),
+    'utf8'
+  );
+  sqlite.exec(migration1);
+  sqlite.exec(migration2);
   sqlite.exec(buildSeedSql());
 
   const makeStmt = (query: string, params: unknown[] = []): D1PreparedStatement => ({
@@ -505,5 +510,160 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
       (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/kits/INVALID_SLUG!!`), env))
         .status
     ).toBe(400);
+  });
+
+  it('enforces Lane 2 addon PR queue caps (1/user, 15 global), hex ban, public creator profiles, and dynamic OG SVG cards', async () => {
+    const db = createInMemoryD1();
+    const matureDate = new Date((NOW - 120 * DAY) * 1000).toISOString();
+    const mockUsers: Record<string, { id: number; login: string; created_at: string }> = {};
+    for (let i = 1; i <= 16; i++) {
+      mockUsers[`dev${i}`] = { id: 500 + i, login: `dev${i}`, created_at: matureDate };
+    }
+    const env = makeEnv(db, { BOT_GITHUB_REPO: 'Auvryy/formue' }, mockUsers);
+
+    const dev1Cookie = await loginAs(env, 'dev1');
+
+    // 1. Raw hex rule in domain add-on is rejected (422)
+    const hexAddonRes = await handleWorkerRequest(
+      new Request(`${SITE_ORIGIN}/api/addons/submit`, {
+        method: 'POST',
+        headers: { Cookie: dev1Cookie, Origin: SITE_ORIGIN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          addon: {
+            schema: 'formue-addon/v1',
+            slug: 'bad-hex-addon',
+            name: 'Bad Hex Addon',
+            summary: 'Contains forbidden raw hex color literal.',
+            author: 'dev1',
+            license: 'CC0-1.0',
+            rules: ['Never hardcode #FF00AA inside rules.'],
+          },
+        }),
+      }),
+      env
+    );
+    expect(hexAddonRes.status).toBe(422);
+
+    // 2. Valid Lane 2 add-on queues with 202 pending_review
+    const okAddonRes = await handleWorkerRequest(
+      new Request(`${SITE_ORIGIN}/api/addons/submit`, {
+        method: 'POST',
+        headers: { Cookie: dev1Cookie, Origin: SITE_ORIGIN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          addon: {
+            schema: 'formue-addon/v1',
+            slug: 'chart-readability',
+            name: 'Chart Readability',
+            summary: 'Guardrails for dense financial and telemetry charts.',
+            author: 'dev1',
+            license: 'CC0-1.0',
+            rules: ['Keep axis labels tabular-nums and never rotate tick labels diagonally.'],
+          },
+        }),
+      }),
+      env
+    );
+    expect(okAddonRes.status).toBe(202);
+    expect((await okAddonRes.json()).status).toBe('pending_review');
+
+    // 3. Second open add-on PR from same user is blocked (max 1/user -> 429)
+    const secondUserPr = await handleWorkerRequest(
+      new Request(`${SITE_ORIGIN}/api/addons/submit`, {
+        method: 'POST',
+        headers: { Cookie: dev1Cookie, Origin: SITE_ORIGIN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          addon: {
+            schema: 'formue-addon/v1',
+            slug: 'second-addon-same-user',
+            name: 'Second Addon',
+            summary: 'Should hit the 1 open PR per contributor cap.',
+            author: 'dev1',
+            license: 'CC0-1.0',
+            rules: ['Keep chart legends aligned at the top-right corner.'],
+          },
+        }),
+      }),
+      env
+    );
+    expect(secondUserPr.status).toBe(429);
+
+    // 4. Fill remaining 14 global slots -> 16th user hits global 15-PR cap (429)
+    for (let i = 2; i <= 15; i++) {
+      const c = await loginAs(env, `dev${i}`);
+      const r = await handleWorkerRequest(
+        new Request(`${SITE_ORIGIN}/api/addons/submit`, {
+          method: 'POST',
+          headers: { Cookie: c, Origin: SITE_ORIGIN, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            addon: {
+              schema: 'formue-addon/v1',
+              slug: `addon-slot-${i}`,
+              name: `Addon Slot ${i}`,
+              summary: 'Queue capacity verification add-on rule set.',
+              author: `dev${i}`,
+              license: 'CC0-1.0',
+              rules: ['Use tabular-nums for all aligned numeric figures.'],
+            },
+          }),
+        }),
+        env
+      );
+      expect(r.status).toBe(202);
+    }
+
+    const dev16Cookie = await loginAs(env, 'dev16');
+    const overflowRes = await handleWorkerRequest(
+      new Request(`${SITE_ORIGIN}/api/addons/submit`, {
+        method: 'POST',
+        headers: { Cookie: dev16Cookie, Origin: SITE_ORIGIN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          addon: {
+            schema: 'formue-addon/v1',
+            slug: 'addon-slot-16',
+            name: 'Addon Slot 16',
+            summary: 'Should trigger the global 15 open PR cap.',
+            author: 'dev16',
+            license: 'CC0-1.0',
+            rules: ['Keep empty state CTAs concise and single-action.'],
+          },
+        }),
+      }),
+      env
+    );
+    expect(overflowRes.status).toBe(429);
+
+    // 5. Public creator profile endpoint (/api/users/formue + invalid handle 400)
+    const officialProfile = await handleWorkerRequest(
+      new Request(`${SITE_ORIGIN}/api/users/formue`),
+      env
+    );
+    expect(officialProfile.status).toBe(200);
+    const officialData = await officialProfile.json();
+    expect(officialData.handle).toBe('formue');
+    expect(officialData.items.length).toBe(6);
+
+    expect(
+      (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/users/bad--handle`), env)).status
+    ).toBe(400);
+
+    // 6. Dynamic OG SVG card & HTML crawler endpoint
+    const ogSvgRes = await handleWorkerRequest(
+      new Request(`${SITE_ORIGIN}/og/monochrome-studio.svg`),
+      env
+    );
+    expect(ogSvgRes.status).toBe(200);
+    expect(ogSvgRes.headers.get('Content-Type')).toContain('image/svg+xml');
+    const svgBody = await ogSvgRes.text();
+    expect(svgBody).toContain('Monochrome Studio');
+    expect(svgBody).not.toContain('<script');
+
+    const ogHtmlRes = await handleWorkerRequest(
+      new Request(`${SITE_ORIGIN}/kits/monochrome-studio`),
+      env
+    );
+    expect(ogHtmlRes.status).toBe(200);
+    const htmlBody = await ogHtmlRes.text();
+    expect(htmlBody).toContain('https://formue.dev/og/monochrome-studio.svg');
+    expect(htmlBody).toContain('https://formue.dev/#/kits/monochrome-studio');
   });
 });
