@@ -1,0 +1,186 @@
+import { ArrowUpRight, Menu } from 'lucide-react';
+import type { AppView } from '../core/routeCodec';
+
+export interface DemoUser {
+  handle: string;
+  initial: string;
+}
+
+interface AppHeaderProps {
+  activeView: AppView;
+  user: DemoUser | null;
+  onGoHome: () => void;
+  onGoWorkbench: () => void;
+  onGoKits: () => void;
+  onGoSubmit: () => void;
+  onGoAccount: () => void;
+  onOpenAuth: () => void;
+  onOpenExport?: () => void;
+  onOpenMobileControls?: () => void;
+}
+
+const NAV_ITEMS: ReadonlyArray<{ id: 'workbench' | 'kits' | 'submit'; label: string }> = [
+  { id: 'workbench', label: 'Workbench' },
+  { id: 'kits', label: 'Starter kits' },
+  { id: 'submit', label: 'Submit' },
+];
+
+export function AppHeader({
+  activeView,
+  user,
+  onGoHome,
+  onGoWorkbench,
+  onGoKits,
+  onGoSubmit,
+  onGoAccount,
+  onOpenAuth,
+  onOpenExport,
+  onOpenMobileControls,
+}: AppHeaderProps) {
+  const handleNav = (id: 'workbench' | 'kits' | 'submit') => {
+    if (id === 'workbench') onGoWorkbench();
+    else if (id === 'kits') onGoKits();
+    else onGoSubmit();
+  };
+
+  return (
+    <header className="sticky top-0 z-30 w-full border-b border-[#e7e7e4] bg-white">
+      <div className="flex h-[52px] w-full items-center justify-between gap-2 px-3 sm:px-5">
+        {/* Left: Mobile inspector button (workbench <lg) + Brand + Primary Nav */}
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          {activeView === 'workbench' && onOpenMobileControls && (
+            <button
+              type="button"
+              onClick={onOpenMobileControls}
+              aria-label="Open controls"
+              className="pressable inline-flex lg:hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e5e5e2] bg-white text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onGoHome}
+            title="formue home"
+            className="pressable inline-flex shrink-0 items-center gap-2 text-[#18181b] cursor-pointer"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-[18px] w-[18px] text-[#18181b]"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M4 5.5C4 4.67 4.67 4 5.5 4h13c.83 0 1.5.67 1.5 1.5S19.33 7 18.5 7H7v4h8.5c.83 0 1.5.67 1.5 1.5S16.33 14 15.5 14H7v4.5c0 .83-.67 1.5-1.5 1.5S4 19.33 4 18.5v-13Z" />
+            </svg>
+            <span className="font-wordmark text-[19px] font-semibold leading-none tracking-[-0.02em]">
+              formue
+            </span>
+          </button>
+
+          <span className="hidden md:inline h-4 w-px bg-[#e7e7e4]" aria-hidden="true" />
+
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => handleNav(item.id)}
+                  className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium cursor-pointer ${
+                    active
+                      ? 'bg-[#f2f2f0] text-[#18181b]'
+                      : 'text-[#6e6e73] hover:bg-[#f7f7f5] hover:text-[#18181b]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Right: Sign in / Account + Contextual Primary CTA */}
+        <div className="flex shrink-0 items-center gap-2">
+          {user ? (
+            <button
+              type="button"
+              onClick={onGoAccount}
+              aria-current={activeView === 'account' ? 'page' : undefined}
+              className={`pressable inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-[12.5px] font-medium cursor-pointer ${
+                activeView === 'account'
+                  ? 'border-[#18181b] bg-[#f5f5f4] text-[#18181b]'
+                  : 'border-[#e5e5e2] bg-white text-[#18181b] hover:bg-[#f5f5f4]'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-5 w-5 items-center justify-center rounded-full bg-[#18181b] text-[10px] font-semibold text-white"
+              >
+                {user.initial}
+              </span>
+              <span className="hidden sm:inline">@{user.handle}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="pressable inline-flex h-8 items-center rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+            >
+              Sign in
+            </button>
+          )}
+
+          {activeView === 'workbench' && onOpenExport ? (
+            <button
+              type="button"
+              onClick={onOpenExport}
+              className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#18181b] px-3 text-[12.5px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+            >
+              <span>Export</span>
+              <kbd className="font-code hidden sm:inline text-[10.5px] font-normal text-white/75">
+                ⌘E
+              </kbd>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onGoWorkbench}
+              className="pressable inline-flex h-8 items-center gap-1 rounded-lg bg-[#18181b] px-3 text-[12.5px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+            >
+              <span>Workbench</span>
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Compact Mobile Navigation Row (<md) so every route is 1-tap navigable on 375px */}
+      <nav
+        aria-label="Mobile navigation"
+        className="flex md:hidden items-center gap-1 border-t border-[#efefec] bg-[#fafaf9] px-3 py-1.5"
+      >
+        {NAV_ITEMS.map((item) => {
+          const active = activeView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={active ? 'page' : undefined}
+              onClick={() => handleNav(item.id)}
+              className={`flex-1 rounded-md py-1 text-center text-[12px] font-medium cursor-pointer ${
+                active
+                  ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                  : 'text-[#6e6e73] hover:text-[#18181b]'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+    </header>
+  );
+}
