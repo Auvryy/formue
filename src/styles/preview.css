@@ -1,0 +1,371 @@
+/* Scoped LiveCanvas preview styles (--pv-* tokens).
+ * INVARIANT: Never set transform, filter, backdrop-filter, or contain on .pv-root
+ * so <md fixed preview-modal and preview-toast stay viewport-anchored.
+ */
+
+.pv-root {
+  min-height: 620px;
+  background-color: var(--pv-bg);
+  color: var(--pv-text);
+  font-family: var(--pv-font-body);
+  border: 1px solid var(--pv-frame-border);
+  box-shadow: var(--pv-frame-shadow);
+}
+
+.pv-root :is(button, input, a):focus-visible {
+  outline: 2px solid var(--pv-accent);
+  outline-offset: 2px;
+}
+
+.pv-heading {
+  font-family: var(--pv-font-heading);
+  letter-spacing: var(--pv-heading-tracking);
+}
+
+.pv-mono {
+  font-family: var(--pv-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-muted-text {
+  color: var(--pv-text-muted);
+}
+
+.pv-success-text {
+  color: var(--pv-success);
+}
+
+.pv-success-dot {
+  background-color: var(--pv-success);
+}
+
+.pv-brand-mark {
+  background-color: var(--pv-accent);
+  color: var(--pv-accent-fg);
+  border-radius: var(--pv-brand-radius);
+}
+
+.pv-avatar {
+  background-color: var(--pv-muted);
+  color: var(--pv-text);
+}
+
+.pv-row-avatar {
+  background-color: var(--pv-muted);
+  color: var(--pv-text);
+  border-radius: var(--pv-avatar-radius);
+}
+
+/* Sidebar variants */
+.pv-sidebar {
+  background-color: var(--pv-surface);
+  border-right: 1px solid var(--pv-border);
+  width: 220px;
+  padding: 18px 14px;
+}
+
+.pv-sidebar[data-pv-sidebar='floating-rail'] {
+  margin: 14px 0 14px 14px;
+  border: 1px solid var(--pv-border);
+  border-radius: var(--pv-sidebar-radius);
+}
+
+.pv-sidebar[data-pv-sidebar='compact-icon'] {
+  width: 64px;
+  padding: 16px 10px;
+}
+
+.pv-sidebar-footer {
+  border-top: 1px solid var(--pv-border);
+}
+
+.pv-topbar {
+  background-color: var(--pv-surface);
+  border-bottom: 1px solid var(--pv-border);
+}
+
+.pv-nav-item {
+  border-radius: var(--pv-nav-radius);
+  color: var(--pv-text-muted);
+  font-weight: 400;
+}
+
+.pv-nav-item[data-active='true'] {
+  background-color: var(--pv-muted);
+  color: var(--pv-text);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pv-nav-item:hover {
+    background-color: var(--pv-muted);
+    color: var(--pv-text);
+  }
+}
+
+/* Layout spacing driven by density tokens */
+.pv-workspace {
+  padding: var(--pv-container-pad);
+}
+
+.pv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pv-section-gap);
+}
+
+.pv-list-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pv-root[data-pv-card='minimal-hairline'] .pv-list-gap {
+  gap: 0;
+}
+
+/* Card surfaces across all 5 card presets */
+.pv-card {
+  padding: var(--pv-card-pad);
+  border-radius: var(--pv-card-radius);
+  background-color: var(--pv-surface);
+  border: 1px solid var(--pv-border);
+  box-shadow: var(--pv-card-shadow);
+}
+
+.pv-card-compact {
+  padding: var(--pv-card-pad-sm);
+}
+
+.pv-root[data-pv-card='flat-tint'] .pv-card {
+  background-color: var(--pv-muted);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.pv-root[data-pv-card='brutalist'] .pv-card {
+  background-color: var(--pv-surface);
+  border: 1.5px solid var(--pv-text);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--pv-border);
+}
+
+.pv-root[data-pv-card='minimal-hairline'] .pv-card {
+  background-color: transparent;
+  border: 0;
+  border-top: 1px solid var(--pv-border);
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+  box-shadow: none;
+}
+
+/* Controls & interactive states */
+.pv-btn-primary {
+  height: var(--pv-control-height);
+  padding: 0 14px;
+  border-radius: var(--pv-btn-radius);
+  background-color: var(--pv-accent);
+  color: var(--pv-accent-fg);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.pv-btn-secondary {
+  height: var(--pv-control-height);
+  padding: 0 14px;
+  border-radius: var(--pv-btn-radius);
+  background-color: var(--pv-surface);
+  color: var(--pv-text);
+  border: 1px solid var(--pv-border);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.pv-btn-row {
+  border-radius: var(--pv-badge-radius);
+  border: 1px solid var(--pv-border);
+  background-color: var(--pv-surface);
+  color: var(--pv-text-muted);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pv-btn-primary:hover {
+    background-color: color-mix(in oklab, var(--pv-accent) 88%, var(--pv-accent-fg));
+  }
+
+  .pv-btn-secondary:hover,
+  .pv-btn-row:hover {
+    background-color: var(--pv-muted);
+    color: var(--pv-text);
+  }
+}
+
+.pv-input {
+  height: var(--pv-control-height);
+  border-radius: var(--pv-input-radius);
+  border: 1px solid var(--pv-border);
+  background-color: var(--pv-surface);
+  color: var(--pv-text);
+  padding: 0 12px;
+  font-size: 13.5px;
+  width: 100%;
+}
+
+.pv-divider-top {
+  border-top: 1px solid var(--pv-border);
+}
+
+/* Switches */
+.pv-switch {
+  background-color: var(--pv-border);
+}
+
+.pv-switch[aria-checked='true'] {
+  background-color: var(--pv-accent);
+}
+
+.pv-switch-thumb {
+  background-color: var(--pv-surface);
+  transform: translateX(3px);
+  transition: transform 120ms var(--ease-out);
+}
+
+.pv-switch[aria-checked='true'] .pv-switch-thumb {
+  background-color: var(--pv-accent-fg);
+  transform: translateX(19px);
+}
+
+/* Tick bar */
+.pv-tick {
+  background-color: var(--pv-border);
+  opacity: 0.7;
+}
+
+.pv-tick[data-filled='true'] {
+  background-color: var(--pv-accent);
+  opacity: 0.92;
+}
+
+/* Tables across all 4 table presets */
+.pv-table-wrap {
+  overflow-x: auto;
+  background-color: var(--pv-surface);
+  border: 1px solid var(--pv-border);
+  border-radius: var(--pv-card-radius);
+}
+
+.pv-root[data-pv-table='hairline-rows'] .pv-table-wrap,
+.pv-root[data-pv-table='card-row'] .pv-table-wrap {
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.pv-table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+
+.pv-root[data-pv-table='card-row'] .pv-table {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+.pv-table thead tr {
+  border-bottom: 1px solid var(--pv-border);
+}
+
+.pv-root[data-pv-table='zebra-striped'] .pv-table thead tr,
+.pv-root[data-pv-table='bordered-grid'] .pv-table thead tr {
+  background-color: var(--pv-muted);
+}
+
+.pv-root[data-pv-table='card-row'] .pv-table thead tr {
+  border-bottom: 0;
+}
+
+.pv-table th {
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pv-text-muted);
+}
+
+.pv-table tbody tr {
+  height: var(--pv-row-height);
+}
+
+.pv-root[data-pv-table='hairline-rows'] .pv-table tbody tr:not(:last-child),
+.pv-root[data-pv-table='zebra-striped'] .pv-table tbody tr:not(:last-child) {
+  border-bottom: 1px solid var(--pv-border);
+}
+
+.pv-root[data-pv-table='zebra-striped'] .pv-table tbody tr:nth-child(even) {
+  background-color: var(--pv-muted);
+}
+
+.pv-table td {
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.pv-root[data-pv-table='bordered-grid'] .pv-table th,
+.pv-root[data-pv-table='bordered-grid'] .pv-table td {
+  border: 1px solid var(--pv-border);
+}
+
+.pv-root[data-pv-table='card-row'] .pv-table tbody tr {
+  background-color: var(--pv-surface);
+}
+
+.pv-root[data-pv-table='card-row'] .pv-table tbody td {
+  border-top: 1px solid var(--pv-border);
+  border-bottom: 1px solid var(--pv-border);
+}
+
+.pv-root[data-pv-table='card-row'] .pv-table tbody td:first-child {
+  border-left: 1px solid var(--pv-border);
+  border-top-left-radius: var(--pv-card-row-radius);
+  border-bottom-left-radius: var(--pv-card-row-radius);
+}
+
+.pv-root[data-pv-table='card-row'] .pv-table tbody td:last-child {
+  border-right: 1px solid var(--pv-border);
+  border-top-right-radius: var(--pv-card-row-radius);
+  border-bottom-right-radius: var(--pv-card-row-radius);
+}
+
+/* Preset-faithful overlays: ALWAYS opaque var(--pv-surface) so minimal-hairline stays legible */
+.pv-overlay-surface {
+  background-color: var(--pv-surface);
+  color: var(--pv-text);
+  border: 1px solid var(--pv-border);
+  border-radius: var(--pv-card-radius);
+  box-shadow: 0 20px 44px -18px rgba(24, 24, 27, 0.28);
+}
+
+.pv-root[data-pv-card='brutalist'] .pv-overlay-surface {
+  border: 1.5px solid var(--pv-text);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--pv-border);
+}
+
+.pv-root[data-pv-card='minimal-hairline'] .pv-overlay-surface {
+  border: 1px solid var(--pv-border);
+  border-radius: 0;
+  box-shadow: 0 12px 30px -18px rgba(24, 24, 27, 0.18);
+}
