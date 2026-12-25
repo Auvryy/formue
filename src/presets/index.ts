@@ -27,4 +27,5 @@ export const DEFAULT_CONFIG: TasteConfig = {
   importedMode: false,
   activeKitSlug: null,
   forkedFrom: null,
+  activeAddonSlug: null,
 };

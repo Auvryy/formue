@@ -146,4 +146,5 @@ export interface TasteConfig {
   importedMode: boolean;
   activeKitSlug: string | null;
   forkedFrom: string | null;
+  activeAddonSlug?: string | null;
 }

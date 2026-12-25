@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, Link2, X } from 'lucide-react';
+import { Check, Copy, Download, FileJson2, Link2, X } from 'lucide-react';
 import type { TasteConfig } from '../presets';
 import {
   compileDesignMd,
@@ -8,6 +8,12 @@ import {
   compileSkillMd,
   SKILL_MAX_LINES,
 } from '../core/compilers';
+import {
+  FORMUE_SCHEMA_VERSION,
+  getEffectiveBannedRuleIds,
+  type DomainSkillAddonV1,
+  type TasteKitV1,
+} from '../core/schema';
 import { encodeConfigToHash } from '../core/urlCodec';
 import { buildTasteBundleZip } from '../core/zip';
 
@@ -16,6 +22,7 @@ interface ExportModalProps {
   onClose: () => void;
   config: TasteConfig;
   kitName?: string;
+  addon?: DomainSkillAddonV1 | null;
   onPublishKit?: () => void;
 }
 
@@ -33,6 +40,7 @@ export function ExportModal({
   onClose,
   config,
   kitName,
+  addon = null,
   onPublishKit,
 }: ExportModalProps) {
   const [tab, setTab] = useState<ExportTabId>('skill');
@@ -69,10 +77,13 @@ export function ExportModal({
     };
   }, []);
 
-  const skill = useMemo(() => compileSkillMd(config, { kitName }), [config, kitName]);
-  const design = useMemo(() => compileDesignMd(config, { kitName }), [config, kitName]);
+  const skill = useMemo(() => compileSkillMd(config, { kitName, addon }), [config, kitName, addon]);
+  const design = useMemo(() => compileDesignMd(config, { kitName, addon }), [config, kitName, addon]);
   const tokensCss = useMemo(() => compileFormueTokensCss(config), [config]);
-  const installTargets = useMemo(() => compileInstallTargets(config, { kitName }), [config, kitName]);
+  const installTargets = useMemo(
+    () => compileInstallTargets(config, { kitName, addon }),
+    [config, kitName, addon]
+  );
 
   const activeTarget = useMemo(
     () => installTargets.find((t) => t.id === agentId) ?? installTargets[0],
@@ -120,13 +131,48 @@ export function ExportModal({
   };
 
   const handleDownloadZip = () => {
-    const zipBytes = buildTasteBundleZip(config, { kitName });
+    const zipBytes = buildTasteBundleZip(config, { kitName, addon });
     const blob = new Blob([zipBytes.buffer as ArrayBuffer], { type: 'application/zip' });
     const url = URL.createObjectURL(blob);
     const slug = config.activeKitSlug ?? config.paletteId ?? 'formue';
     const a = document.createElement('a');
     a.href = url;
     a.download = `${slug}-formue.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportKitJson = () => {
+    const slug = config.activeKitSlug ?? config.paletteId ?? 'custom-kit';
+    const kitPayload: TasteKitV1 = {
+      schema: FORMUE_SCHEMA_VERSION,
+      slug,
+      name: kitName ?? 'Custom Kit',
+      summary: 'Calibrated starter kit exported from the formue workbench.',
+      author: 'your-github-handle',
+      license: 'CC0-1.0',
+      forkedFrom: config.activeKitSlug,
+      config: {
+        sidebar: config.sidebar,
+        card: config.card,
+        table: config.table,
+        control: config.control,
+        density: config.density,
+        fontPairing: config.fontPairing,
+        paletteId: config.paletteId,
+        colors: config.colors,
+        defaultPreviewMode: config.previewMode,
+        bannedRuleIds: getEffectiveBannedRuleIds(config),
+      },
+    };
+    const json = `${JSON.stringify(kitPayload, null, 2)}\n`;
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -306,6 +352,15 @@ export function ExportModal({
             >
               <Link2 className="h-3.5 w-3.5 text-[#6e6e73]" />
               <span>Copy Link</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportKitJson}
+              title="Download canonical formue/v1 kit JSON for PR submission"
+              className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+            >
+              <FileJson2 className="h-3.5 w-3.5 text-[#6e6e73]" />
+              <span>Kit JSON</span>
             </button>
             {onPublishKit && (
               <button

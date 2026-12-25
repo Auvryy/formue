@@ -34,6 +34,7 @@ import {
   sanitizeCustomRule,
   type TasteKitV1,
 } from '../core/schema';
+import { DOMAIN_ADDONS, getDomainAddon } from '../registry/loadAddons';
 import { STARTER_KITS } from '../registry/loadKits';
 
 interface SidebarControlsProps {
@@ -101,12 +102,14 @@ export function SidebarControls({
 }: SidebarControlsProps) {
   const [tab, setTab] = useState<PanelTab>('surface');
   const [kitPopoverOpen, setKitPopoverOpen] = useState(false);
+  const [addonPopoverOpen, setAddonPopoverOpen] = useState(false);
   const [fineTuneOpen, setFineTuneOpen] = useState(false);
   const [customBanDraft, setCustomBanDraft] = useState('');
   const [hexDrafts, setHexDrafts] = useState<Partial<Record<keyof ColorTokens, string>>>({});
   const [isDesktop, setIsDesktop] = useState<boolean>(getInitialIsDesktop);
 
   const kitPopoverRef = useRef<HTMLDivElement | null>(null);
+  const addonPopoverRef = useRef<HTMLDivElement | null>(null);
   const prevMobileOpenRef = useRef(false);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
@@ -151,6 +154,27 @@ export function SidebarControls({
       document.removeEventListener('keydown', onKeyDown, true);
     };
   }, [kitPopoverOpen]);
+
+  useEffect(() => {
+    if (!addonPopoverOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (addonPopoverRef.current && !addonPopoverRef.current.contains(e.target as Node)) {
+        setAddonPopoverOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setAddonPopoverOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [addonPopoverOpen]);
 
   useEffect(() => {
     setFineTuneOpen(false);
@@ -253,6 +277,7 @@ export function SidebarControls({
 
   const modeColors = config.colors[config.previewMode];
   const activeAccent = modeColors.accent.toUpperCase();
+  const activeAddon = getDomainAddon(config.activeAddonSlug);
   const defaultRules = ANTI_TASTE_RULES.filter((r) => r.defaultEnabled);
   const optionalRules = ANTI_TASTE_RULES.filter((r) => !r.defaultEnabled);
   const compactIconActive = config.sidebar === 'compact-icon';
@@ -410,7 +435,9 @@ export function SidebarControls({
               ] as const
             ).map((item) => {
               const active = tab === item.id;
-              const showRulesDot = item.id === 'rules' && config.customBans.length > 0;
+              const showRulesDot =
+                item.id === 'rules' &&
+                (config.customBans.length > 0 || Boolean(config.activeAddonSlug));
               return (
                 <button
                   key={item.id}
@@ -946,6 +973,85 @@ export function SidebarControls({
                       className="h-[34px] w-full rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-2.5 text-[12.5px] text-[#18181b] placeholder:text-[#6e6e73] focus:border-[#18181b] focus:bg-white focus:outline-none"
                     />
                   </form>
+                )}
+              </section>
+
+              <hr className="border-[#efefec]" />
+
+              {/* V1.5 Official Domain Add-on Picker (max 1 active addon per export) */}
+              <section ref={addonPopoverRef} className="relative">
+                <div className="mb-1.5 flex items-center justify-between px-1">
+                  <span className="text-[12px] font-medium text-[#6e6e73]">Domain add-on</span>
+                  <span className="font-code text-[11px] text-[#6e6e73]">
+                    {activeAddon ? `${activeAddon.rules.length} rules` : 'optional'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  data-testid="addon-picker-trigger"
+                  aria-expanded={addonPopoverOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setAddonPopoverOpen((v) => !v)}
+                  className="pressable flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-[#eaeae7] bg-[#f7f7f5] px-2.5 text-left text-[13px] hover:bg-[#f0f0ee] cursor-pointer"
+                >
+                  <span className="truncate font-medium text-[#18181b]">
+                    {activeAddon ? activeAddon.name : 'None'}
+                  </span>
+                  <ChevronDown
+                    className={`chevron-rot h-3.5 w-3.5 shrink-0 text-[#6e6e73] ${
+                      addonPopoverOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {addonPopoverOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Select domain add-on"
+                    style={{ transformOrigin: 'bottom left' }}
+                    className="popover-enter absolute bottom-11 left-0 z-30 w-full overflow-hidden rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        onChange((prev) => ({ ...prev, activeAddonSlug: null }));
+                        setAddonPopoverOpen(false);
+                      }}
+                      className={`flex h-9 w-full items-center justify-between px-3 text-left text-[13px] cursor-pointer ${
+                        !activeAddon
+                          ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
+                          : 'text-[#18181b] hover:bg-[#f7f7f5]'
+                      }`}
+                    >
+                      <span>None</span>
+                      {!activeAddon && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                    </button>
+
+                    {DOMAIN_ADDONS.map((addon) => {
+                      const selected = activeAddon?.slug === addon.slug;
+                      return (
+                        <button
+                          key={addon.slug}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            onChange((prev) => ({ ...prev, activeAddonSlug: addon.slug }));
+                            setAddonPopoverOpen(false);
+                          }}
+                          className={`flex min-h-[38px] w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-[12.5px] cursor-pointer ${
+                            selected
+                              ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
+                              : 'text-[#18181b] hover:bg-[#f7f7f5]'
+                          }`}
+                        >
+                          <span className="truncate">{addon.name}</span>
+                          {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
               </section>
             </div>

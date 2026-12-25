@@ -77,6 +77,7 @@ function configsEqualIgnoringTransient(a: TasteConfig, b: TasteConfig): boolean 
   const bBans = [...getEffectiveBannedRuleIds(b)].sort().join(',');
   if (aBans !== bBans) return false;
   if (a.customBans.length !== b.customBans.length) return false;
+  if ((a.activeAddonSlug ?? null) !== (b.activeAddonSlug ?? null)) return false;
 
   return (
     JSON.stringify(a.colors.light).toUpperCase() === JSON.stringify(b.colors.light).toUpperCase() &&
