@@ -12,7 +12,7 @@ export const DENSITY_PRESETS: DensityPreset[] = [
     controlHeightPx: 32,
     containerPaddingPx: 16,
     specRule:
-      'Enforce Compact density on a strict 4px/8px scale: 12px card padding, 12px grid gaps, 32px table rows & inputs, 16px page gutters.',
+      'Enforce Compact density on a strict 4px/8px scale using `p-card` (12px), `gap-section` (12px), 32px table rows and inputs, and 16px page gutters.',
   },
   {
     id: 'comfortable',
@@ -25,7 +25,7 @@ export const DENSITY_PRESETS: DensityPreset[] = [
     controlHeightPx: 36,
     containerPaddingPx: 24,
     specRule:
-      'Enforce Comfortable density on a strict 4px/8px scale: 20px card padding, 20px grid gaps, 44px table rows, 36px inputs/buttons, 24px page gutters.',
+      'Enforce Comfortable density on a strict 4px/8px scale using `p-card` (20px), `gap-section` (20px), 44px table rows, 36px inputs/buttons, and 24px page gutters.',
   },
   {
     id: 'spacious',
@@ -38,7 +38,7 @@ export const DENSITY_PRESETS: DensityPreset[] = [
     controlHeightPx: 40,
     containerPaddingPx: 32,
     specRule:
-      'Enforce Spacious density on a strict 4px/8px scale: 28px card padding, 28px grid gaps, 56px table rows, 40px inputs/buttons, 32px page gutters.',
+      'Enforce Spacious density on a strict 4px/8px scale using `p-card` (28px), `gap-section` (28px), 56px table rows, 40px inputs/buttons, and 32px page gutters.',
   },
 ];
 

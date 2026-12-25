@@ -10,7 +10,7 @@ export const CONTROL_PRESETS: ControlPreset[] = [
     inputRadiusPx: 2,
     badgeRadiusPx: 2,
     specRule:
-      'Use sharp 2px corner radius (`rounded-[2px]`) across all buttons, text inputs, selects, and status tags.',
+      'Use sharp 2px corner tokens (`rounded-button`, `rounded-input`, `rounded-badge`) across all buttons, text inputs, selects, and status tags.',
   },
   {
     id: 'subtle',
@@ -21,7 +21,7 @@ export const CONTROL_PRESETS: ControlPreset[] = [
     inputRadiusPx: 6,
     badgeRadiusPx: 4,
     specRule:
-      'Use subtle 6px corner radius (`rounded-md`) on buttons and form inputs, and 4px radius on compact status badges.',
+      'Use subtle 6px corner tokens (`rounded-button`, `rounded-input`) on buttons and form inputs, and 4px (`rounded-badge`) on compact status badges.',
   },
   {
     id: 'rounded',
@@ -32,7 +32,7 @@ export const CONTROL_PRESETS: ControlPreset[] = [
     inputRadiusPx: 10,
     badgeRadiusPx: 6,
     specRule:
-      'Use 10px corner radius (`rounded-[10px]`) across primary/secondary buttons, inputs, and dropdowns.',
+      'Use 10px corner tokens (`rounded-button`, `rounded-input`) across primary/secondary buttons, inputs, and dropdowns, and 6px (`rounded-badge`) on tags.',
   },
   {
     id: 'pill',
@@ -43,7 +43,7 @@ export const CONTROL_PRESETS: ControlPreset[] = [
     inputRadiusPx: 12,
     badgeRadiusPx: 9999,
     specRule:
-      'Use full pill corners (`rounded-full`) for buttons, filter tabs, and status badges, paired with 12px radius (`rounded-xl`) on text inputs and selects.',
+      'Use full pill corners (`rounded-button`, `rounded-badge`) for buttons, filter tabs, and status badges, paired with 12px corners (`rounded-input`) on text inputs and selects.',
   },
 ];
 

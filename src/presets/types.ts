@@ -28,7 +28,7 @@ export type FontPairingId =
   | 'editorial-software'
   | 'modern-display';
 
-export type PreviewViewId = 'dashboard' | 'table' | 'settings' | 'overlays';
+export type PreviewViewId = 'dashboard' | 'table' | 'settings';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -143,4 +143,7 @@ export interface TasteConfig {
   previewMode: ThemeMode;
   bannedRuleIds: string[];
   customBans: string[];
+  importedMode: boolean;
+  activeKitSlug: string | null;
+  forkedFrom: string | null;
 }

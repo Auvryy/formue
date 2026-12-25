@@ -7,17 +7,17 @@ export const TABLE_PRESETS: TablePreset[] = [
     shortLabel: 'Hairline Rows',
     description: 'Open editorial rows separated by crisp 1px horizontal dividers.',
     specRule:
-      'Render tables with transparent headers, crisp 1px horizontal row dividers (`divide-y`), zero vertical cell lines, and tabular numerals (`tabular-nums`).',
-    cssHint: 'w-full border-collapse divide-y border-y',
+      'Render tables with transparent headers, crisp 1px horizontal row dividers (`divide-y divide-line`), zero vertical cell lines, and tabular numerals (`tabular-nums`).',
+    cssHint: 'w-full border-collapse divide-y divide-line border-y border-line',
   },
   {
     id: 'zebra-striped',
     name: 'Zebra Striped',
     shortLabel: 'Zebra Striped',
-    description: 'Alternating subtle tinted bands for effortless horizontal scanning.',
+    description: 'Alternating subtle tinted bands for horizontal scanning.',
     specRule:
-      'Render tables with muted header fill and subtle alternating row tint (`even:bg-[var(--muted)]/55`) without heavy vertical grid lines.',
-    cssHint: 'w-full [&_tbody_tr:nth-child(even)]:bg-[var(--muted)]/55',
+      'Render tables with `bg-surface-muted` headers and subtle alternating row tint (`even:bg-surface-muted/60`) without heavy vertical grid lines.',
+    cssHint: 'w-full [&_tbody_tr:nth-child(even)]:bg-surface-muted/60',
   },
   {
     id: 'bordered-grid',
@@ -25,8 +25,8 @@ export const TABLE_PRESETS: TablePreset[] = [
     shortLabel: 'Bordered Grid',
     description: 'Spreadsheet-grade precision with crisp 1px borders around every cell.',
     specRule:
-      'Render tables as an enclosed 1px bordered grid with explicit vertical and horizontal cell borders (`border`) and a muted sticky header row.',
-    cssHint: 'w-full border [&_th]:border [&_td]:border',
+      'Render tables as an enclosed 1px bordered grid (`border border-line`) with explicit cell borders and a `bg-surface-muted` sticky header row.',
+    cssHint: 'w-full border border-line [&_th]:border [&_th]:border-line [&_td]:border [&_td]:border-line',
   },
   {
     id: 'card-row',
@@ -34,7 +34,7 @@ export const TABLE_PRESETS: TablePreset[] = [
     shortLabel: 'Card-Row',
     description: 'Detached individual row cards with 8px vertical separation.',
     specRule:
-      'Style each table row as an independent surface card separated by an 8px vertical gap (`border-separate border-spacing-y-2`) with rounded row caps.',
+      'Style each table row as an independent `bg-surface` card separated by an 8px vertical gap (`border-separate border-spacing-y-2`) with `rounded-card` row caps.',
     cssHint: 'w-full border-separate border-spacing-y-2',
   },
 ];

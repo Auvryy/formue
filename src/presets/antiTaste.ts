@@ -17,8 +17,9 @@ export const ANTI_TASTE_RULES: AntiTasteRule[] = [
   },
   {
     id: 'no-heavy-shadows',
-    label: 'No heavy drop shadows',
-    shortRule: 'NEVER use blurry multi-layered drop shadows or colored box-shadow glows on cards/buttons.',
+    label: 'No heavy blurry drop shadows',
+    shortRule:
+      'NEVER use blurry multi-layered drop shadows or colored box-shadow glows (tokenized hard-offset or crisp hairline elevation is allowed).',
     category: 'visual',
     defaultEnabled: true,
   },
@@ -39,14 +40,15 @@ export const ANTI_TASTE_RULES: AntiTasteRule[] = [
   {
     id: 'no-filler-cards',
     label: 'No decorative filler cards',
-    shortRule: 'NEVER pad grids with decorative stat cards, fake 99.99% uptime claims, or placeholder company names.',
+    shortRule: 'NEVER pad grids with decorative stat cards, fake uptime claims, or placeholder company names.',
     category: 'content',
     defaultEnabled: true,
   },
   {
     id: 'no-pure-black',
-    label: 'No pure #000000 backgrounds',
-    shortRule: 'NEVER use pure #000000 black for dark surfaces; use calibrated matte charcoal/obsidian tokens.',
+    label: 'No pure black backgrounds',
+    shortRule:
+      'NEVER use pure zero-luminance black for dark surfaces; use calibrated matte charcoal or obsidian canvas tokens.',
     category: 'visual',
     defaultEnabled: true,
   },
