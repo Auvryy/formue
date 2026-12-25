@@ -11,6 +11,10 @@ const TAILWIND_INDEX_CSS = join(ROOT, 'node_modules', 'tailwindcss', 'index.css'
 
 const minArg = process.argv.find((a) => a.startsWith('--min-kits='));
 const minKits = minArg ? Number.parseInt(minArg.slice('--min-kits='.length), 10) : 0;
+const minAddonsArg = process.argv.find((a) => a.startsWith('--min-addons='));
+const minAddons = minAddonsArg
+  ? Number.parseInt(minAddonsArg.slice('--min-addons='.length), 10)
+  : 0;
 
 const HEX_LITERAL_RE = /#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})\b/;
 
@@ -66,9 +70,15 @@ async function main() {
     console.error(`validate-kits: expected at least ${minKits} kit(s), found ${kitFiles.length}`);
     process.exit(1);
   }
+  if (addonFiles.length < minAddons) {
+    console.error(
+      `validate-kits: expected at least ${minAddons} addon(s), found ${addonFiles.length}`
+    );
+    process.exit(1);
+  }
 
   if (kitFiles.length === 0 && addonFiles.length === 0) {
-    console.log(`validate-kits: OK (0 kits, min=${minKits})`);
+    console.log(`validate-kits: OK (0 kits, 0 addons, minKits=${minKits}, minAddons=${minAddons})`);
     return;
   }
 
@@ -133,6 +143,7 @@ async function main() {
       acceptedKits.push(res.value);
     }
 
+    const acceptedAddons = [];
     for (const file of addonFiles) {
       const fullPath = join(ADDONS_DIR, file);
       let parsed;
@@ -147,6 +158,26 @@ async function main() {
         for (const e of res.errors) errors.push(`addons/${file}: ${e}`);
       } else if (file !== `${res.value.slug}.json`) {
         errors.push(`addons/${file}: filename must match slug "${res.value.slug}.json"`);
+      } else {
+        // Verify worst-case SKILL.md budget with this addon attached to a flagship kit
+        const baseKit = acceptedKits[0];
+        if (baseKit) {
+          const cfg = schemaMod.kitToTasteConfig(baseKit);
+          const skill = compilerMod.compileSkillMd(cfg, {
+            kitName: baseKit.name,
+            addon: res.value,
+          });
+          const lines = skill.trimEnd().split('\n').length;
+          if (lines > compilerMod.SKILL_MAX_LINES) {
+            errors.push(
+              `addons/${file}: SKILL.md exceeded ${compilerMod.SKILL_MAX_LINES} lines (${lines})`
+            );
+          }
+          if (HEX_LITERAL_RE.test(skill)) {
+            errors.push(`addons/${file}: SKILL.md with addon contains raw hex literal`);
+          }
+        }
+        acceptedAddons.push(res.value);
       }
     }
 
@@ -157,7 +188,7 @@ async function main() {
     }
 
     console.log(
-      `validate-kits: OK (${acceptedKits.length} kit(s), ${addonFiles.length} addon(s), min=${minKits})`
+      `validate-kits: OK (${acceptedKits.length} kit(s), ${acceptedAddons.length} addon(s), minKits=${minKits}, minAddons=${minAddons})`
     );
   } finally {
     await server.close();
