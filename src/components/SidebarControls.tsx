@@ -45,7 +45,6 @@ interface SidebarControlsProps {
   onReset: () => void;
   onOpenExport: () => void;
   onOpenCssImport: () => void;
-  onGoHome: () => void;
   onGoKits: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -96,7 +95,6 @@ export function SidebarControls({
   onReset,
   onOpenExport,
   onOpenCssImport,
-  onGoHome,
   onGoKits,
   mobileOpen,
   onCloseMobile,
@@ -112,7 +110,6 @@ export function SidebarControls({
   const prevMobileOpenRef = useRef(false);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
-  // Breakpoint-safe single-instance <aside> sync
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
     const onChangeMq = (e: MediaQueryListEvent) => {
@@ -124,7 +121,6 @@ export function SidebarControls({
     return () => mq.removeEventListener('change', onChangeMq);
   }, [onCloseMobile]);
 
-  // Restore focus when mobile drawer closes
   useEffect(() => {
     if (mobileOpen && !prevMobileOpenRef.current) {
       prevFocusRef.current = document.activeElement as HTMLElement | null;
@@ -135,7 +131,6 @@ export function SidebarControls({
     prevMobileOpenRef.current = mobileOpen;
   }, [mobileOpen]);
 
-  // Close kit switcher on click-outside or Escape
   useEffect(() => {
     if (!kitPopoverOpen) return;
     const onPointerDown = (e: MouseEvent) => {
@@ -157,7 +152,6 @@ export function SidebarControls({
     };
   }, [kitPopoverOpen]);
 
-  // Auto-collapse Fine-tune tokens on kit switch or importedMode changes
   useEffect(() => {
     setFineTuneOpen(false);
     setHexDrafts({});
@@ -273,74 +267,24 @@ export function SidebarControls({
         />
       )}
 
-      {/* Single-Instance Responsive Sidebar (<aside>) — zero duplicate DOM */}
+      {/* Flush-Docked Single-Instance Studio Inspector Rail */}
       <aside
         aria-label="Design controls"
         inert={!isDesktop && !mobileOpen}
-        className={`drawer-slide fixed inset-y-0 left-0 z-50 h-[100dvh] w-[308px] max-w-[90vw] shrink-0 p-3 max-lg:transition-transform max-lg:duration-200 lg:sticky lg:top-0 lg:z-auto lg:translate-x-0 lg:transition-none ${
+        className={`drawer-slide fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-[296px] max-w-[88vw] shrink-0 flex-col border-r border-[#e7e7e4] bg-white max-lg:shadow-[16px_0_40px_-20px_rgba(24,24,27,0.22)] max-lg:transition-transform max-lg:duration-200 lg:sticky lg:top-[52px] lg:z-auto lg:h-[calc(100dvh-52px)] lg:translate-x-0 lg:shadow-none lg:transition-none ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex h-full flex-col rounded-2xl border border-[#e7e7e4] bg-white shadow-[0_1px_2px_rgba(24,24,27,0.03),0_12px_28px_-18px_rgba(24,24,27,0.08)]">
-          {/* Fixed Top Chrome (~120px) */}
-          <div className="shrink-0 px-4 pt-3 pb-2.5">
-            {/* Brand Row */}
-            <div className="mb-2 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={onGoHome}
-                title="Back to overview"
-                className="pressable flex items-center gap-2 cursor-pointer text-left"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-[18px] w-[18px] text-[#18181b]"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M4 5.5C4 4.67 4.67 4 5.5 4h13c.83 0 1.5.67 1.5 1.5S19.33 7 18.5 7H7v4h8.5c.83 0 1.5.67 1.5 1.5S16.33 14 15.5 14H7v4.5c0 .83-.67 1.5-1.5 1.5S4 19.33 4 18.5v-13Z" />
-                </svg>
-                <span className="font-wordmark text-[19px] font-semibold leading-none tracking-[-0.02em] text-[#18181b]">
-                  formue
-                </span>
-              </button>
-
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  disabled={!isDirty}
-                  onClick={onReset}
-                  title={isDirty ? 'Reset to kit defaults' : 'Matches kit defaults'}
-                  aria-label="Reset to kit defaults"
-                  className="pressable relative inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#ecece9] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  {isDirty && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-[#18181b]"
-                    />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={onCloseMobile}
-                  aria-label="Close panel"
-                  className="pressable inline-flex lg:hidden h-7 w-7 items-center justify-center rounded-lg border border-[#ecece9] bg-white text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Kit Switcher Row (h-8, 4px dirty dot) */}
-            <div ref={kitPopoverRef} className="relative mb-2">
+        {/* Docked Rail Header: Kit Switcher + Reset + Surface|Style|Rules */}
+        <div className="shrink-0 border-b border-[#efefec] px-4 pt-3 pb-3">
+          <div className="mb-2.5 flex items-center gap-1.5">
+            <div ref={kitPopoverRef} className="relative min-w-0 flex-1">
               <button
                 type="button"
                 aria-expanded={kitPopoverOpen}
                 aria-haspopup="menu"
                 onClick={() => setKitPopoverOpen((v) => !v)}
-                className="pressable flex h-8 w-full items-center justify-between gap-2 rounded-[10px] border border-[#eaeae7] bg-[#f7f7f5] px-2.5 text-left hover:bg-[#f0f0ee] cursor-pointer"
+                className="pressable flex h-8 w-full items-center justify-between gap-2 rounded-[9px] border border-[#eaeae7] bg-[#f7f7f5] px-2.5 text-left hover:bg-[#f0f0ee] cursor-pointer"
               >
                 <span className="flex min-w-0 items-center gap-1.5">
                   <span className="text-[11.5px] font-medium text-[#6e6e73]">Kit</span>
@@ -366,7 +310,7 @@ export function SidebarControls({
                   role="menu"
                   aria-label="Switch starter kit"
                   style={{ transformOrigin: 'top left' }}
-                  className="popover-enter absolute left-0 top-9 z-30 w-[252px] overflow-hidden rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
+                  className="popover-enter absolute left-0 top-9 z-30 w-[256px] overflow-hidden rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
                 >
                   {STARTER_KITS.map((kit) => {
                     const selected = config.activeKitSlug === kit.slug;
@@ -426,461 +370,505 @@ export function SidebarControls({
               )}
             </div>
 
-            {/* Segmented Control (h-8) */}
-            <div
-              role="tablist"
-              aria-label="Workbench sections"
-              className="grid h-8 grid-cols-3 rounded-[9px] bg-[#f2f2f0] p-0.5"
+            <button
+              type="button"
+              disabled={!isDirty}
+              onClick={onReset}
+              title={isDirty ? 'Reset to kit defaults' : 'Matches kit defaults'}
+              aria-label="Reset to kit defaults"
+              className="pressable relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
             >
-              {(
-                [
-                  { id: 'surface', label: 'Surface' },
-                  { id: 'style', label: 'Style' },
-                  { id: 'rules', label: 'Rules' },
-                ] as const
-              ).map((item) => {
-                const active = tab === item.id;
-                const showRulesDot = item.id === 'rules' && config.customBans.length > 0;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setTab(item.id)}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-[7px] text-[12.5px] font-medium cursor-pointer ${
-                      active
-                        ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                        : 'text-[#6e6e73] hover:text-[#18181b]'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {showRulesDot && (
-                      <span
-                        aria-hidden="true"
-                        className="h-1 w-1 rounded-full bg-[#18181b]"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+              <RotateCcw className="h-3.5 w-3.5" />
+              {isDirty && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-[#18181b]"
+                />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              aria-label="Close panel"
+              className="pressable inline-flex lg:hidden h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-[#eaeae7] bg-white text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
 
-          {/* Scrollable Body (≥440px height on 720p laptops) */}
-          <div data-testid="sidebar-scroll-body" className="flex-1 overflow-y-auto px-4 py-3">
-            {tab === 'surface' && (
-              <div className="space-y-5">
-                <section>
-                  <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">
-                    Navigation
-                  </div>
-                  <div className="space-y-0.5">
-                    {SIDEBAR_PRESETS.map((preset) => {
-                      const Icon = sidebarIcon(preset.id);
-                      const active = config.sidebar === preset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => onChange((prev) => ({ ...prev, sidebar: preset.id }))}
-                          className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
-                            active
-                              ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
-                              : 'text-[#18181b] hover:bg-[#f7f7f5]'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <Icon
-                              className={`h-4 w-4 stroke-[1.7] ${
-                                active ? 'text-[#18181b]' : 'text-[#6e6e73]'
-                              }`}
-                            />
-                            {preset.shortLabel}
-                          </span>
-                          {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                <hr className="border-[#efefec]" />
-
-                <section>
-                  <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Cards</div>
-                  <div className="space-y-0.5">
-                    {CARD_PRESETS.map((preset) => {
-                      const active = config.card === preset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => onChange((prev) => ({ ...prev, card: preset.id }))}
-                          className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
-                            active
-                              ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
-                              : 'text-[#18181b] hover:bg-[#f7f7f5]'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <Square
-                              className={`h-3.5 w-3.5 stroke-[1.7] ${
-                                active ? 'text-[#18181b]' : 'text-[#6e6e73]'
-                              }`}
-                            />
-                            {preset.shortLabel}
-                          </span>
-                          {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                <hr className="border-[#efefec]" />
-
-                <section>
-                  <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Tables</div>
-                  <div className="space-y-0.5">
-                    {TABLE_PRESETS.map((preset) => {
-                      const active = config.table === preset.id;
-                      return (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => onChange((prev) => ({ ...prev, table: preset.id }))}
-                          className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
-                            active
-                              ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
-                              : 'text-[#18181b] hover:bg-[#f7f7f5]'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <Table2
-                              className={`h-3.5 w-3.5 stroke-[1.7] ${
-                                active ? 'text-[#18181b]' : 'text-[#6e6e73]'
-                              }`}
-                            />
-                            {preset.shortLabel}
-                          </span>
-                          {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                <hr className="border-[#efefec]" />
-
-                <section>
-                  <div className="mb-1.5 flex items-center justify-between px-1">
-                    <span className="text-[12px] font-medium text-[#6e6e73]">Density</span>
-                    <span className="font-code text-[11px] text-[#6e6e73]">4 / 8px</span>
-                  </div>
-                  <div className="grid grid-cols-3 rounded-[9px] bg-[#f2f2f0] p-0.5">
-                    {DENSITY_PRESETS.map((d) => {
-                      const active = config.density === d.id;
-                      return (
-                        <button
-                          key={d.id}
-                          type="button"
-                          onClick={() => onChange((prev) => ({ ...prev, density: d.id }))}
-                          className={`rounded-[7px] py-1.5 text-[12px] font-medium cursor-pointer ${
-                            active
-                              ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                              : 'text-[#6e6e73] hover:text-[#18181b]'
-                          }`}
-                        >
-                          {d.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                <section>
-                  <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Corners</div>
-                  <div className="grid grid-cols-4 rounded-[9px] bg-[#f2f2f0] p-0.5">
-                    {CONTROL_PRESETS.map((c) => {
-                      const active = config.control === c.id;
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => onChange((prev) => ({ ...prev, control: c.id }))}
-                          className={`rounded-[7px] py-1.5 text-[11.5px] font-medium cursor-pointer ${
-                            active
-                              ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                              : 'text-[#6e6e73] hover:text-[#18181b]'
-                          }`}
-                        >
-                          {c.shortLabel}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              </div>
-            )}
-
-            {tab === 'style' && (
-              <div className="space-y-5">
-                {/* Typography */}
-                <section>
-                  <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">
-                    Typography
-                  </div>
-                  <div className="space-y-0.5">
-                    {FONT_PAIRINGS.map((fp) => {
-                      const active = config.fontPairing === fp.id;
-                      return (
-                        <button
-                          key={fp.id}
-                          type="button"
-                          onClick={() => onChange((prev) => ({ ...prev, fontPairing: fp.id }))}
-                          className={`pressable flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left cursor-pointer ${
-                            active
-                              ? 'bg-[#f0f0ee] text-[#18181b]'
-                              : 'text-[#18181b] hover:bg-[#f7f7f5]'
-                          }`}
-                        >
-                          <div>
-                            <div
-                              className="text-[14px] font-medium leading-tight"
-                              style={{ fontFamily: fp.headingCss }}
-                            >
-                              {fp.headingFont}
-                            </div>
-                            <div className="mt-0.5 text-[11.5px] text-[#6e6e73]">
-                              {fp.bodyFont} &amp; {fp.monoFont}
-                            </div>
-                          </div>
-                          {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                <hr className="border-[#efefec]" />
-
-                {/* Palette (5 palettes + Existing-App Mode status + inline Accent row) */}
-                <section>
-                  <div className="mb-1.5 flex items-center justify-between px-1">
-                    <span className="text-[12px] font-medium text-[#6e6e73]">Palette</span>
-                    <span className="font-code text-[11px] text-[#6e6e73]">
-                      {config.previewMode === 'light' ? 'Light' : 'Dark'}
-                    </span>
-                  </div>
-
-                  {config.importedMode && (
-                    <div className="mb-1.5 flex h-8 items-center justify-between rounded-lg border border-[#eaeae7] bg-[#f5f5f4] px-2.5 text-[12px]">
-                      <span className="truncate font-medium text-[#18181b]">
-                        Imported · globals.css
-                      </span>
-                      <button
-                        type="button"
-                        onClick={clearImportedMode}
-                        className="shrink-0 pl-2 text-[11.5px] font-medium text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
-                      >
-                        Clear
-                      </button>
-                    </div>
+          <div
+            role="tablist"
+            aria-label="Workbench sections"
+            className="grid h-8 grid-cols-3 rounded-[9px] bg-[#f2f2f0] p-0.5"
+          >
+            {(
+              [
+                { id: 'surface', label: 'Surface' },
+                { id: 'style', label: 'Style' },
+                { id: 'rules', label: 'Rules' },
+              ] as const
+            ).map((item) => {
+              const active = tab === item.id;
+              const showRulesDot = item.id === 'rules' && config.customBans.length > 0;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(item.id)}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-[7px] text-[12.5px] font-medium cursor-pointer ${
+                    active
+                      ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                      : 'text-[#6e6e73] hover:text-[#18181b]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {showRulesDot && (
+                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#18181b]" />
                   )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-                  <div className="space-y-0.5">
-                    {COLOR_PALETTES.map((pal) => {
-                      const active = !config.importedMode && config.paletteId === pal.id;
-                      const pc = pal.colors[config.previewMode];
-                      return (
-                        <button
-                          key={pal.id}
-                          type="button"
-                          onClick={() => selectBuiltInPalette(pal.id)}
-                          className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
-                            active
-                              ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
-                              : 'text-[#18181b] hover:bg-[#f7f7f5]'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <span
-                              className="inline-flex items-center gap-0.5"
-                              aria-hidden="true"
-                            >
-                              <span
-                                className="h-3 w-3 rounded-full border border-black/15"
-                                style={{ backgroundColor: pc.bg }}
-                              />
-                              <span
-                                className="h-3 w-3 rounded-full border border-black/15"
-                                style={{ backgroundColor: pc.text }}
-                              />
-                              <span
-                                className="h-3 w-3 rounded-full border border-black/15"
-                                style={{ backgroundColor: pc.accent }}
-                              />
-                            </span>
-                            <span>{pal.name}</span>
-                          </span>
-                          {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
-                        </button>
-                      );
-                    })}
+        {/* Scrollable Inspector Body */}
+        <div data-testid="sidebar-scroll-body" className="flex-1 overflow-y-auto px-4 py-3.5">
+          {tab === 'surface' && (
+            <div className="space-y-5">
+              <section>
+                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Navigation</div>
+                <div className="space-y-0.5">
+                  {SIDEBAR_PRESETS.map((preset) => {
+                    const Icon = sidebarIcon(preset.id);
+                    const active = config.sidebar === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => onChange((prev) => ({ ...prev, sidebar: preset.id }))}
+                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
+                          active
+                            ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
+                            : 'text-[#18181b] hover:bg-[#f7f7f5]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon
+                            className={`h-4 w-4 stroke-[1.7] ${
+                              active ? 'text-[#18181b]' : 'text-[#6e6e73]'
+                            }`}
+                          />
+                          {preset.shortLabel}
+                        </span>
+                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <hr className="border-[#efefec]" />
+
+              <section>
+                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Cards</div>
+                <div className="space-y-0.5">
+                  {CARD_PRESETS.map((preset) => {
+                    const active = config.card === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => onChange((prev) => ({ ...prev, card: preset.id }))}
+                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
+                          active
+                            ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
+                            : 'text-[#18181b] hover:bg-[#f7f7f5]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Square
+                            className={`h-3.5 w-3.5 stroke-[1.7] ${
+                              active ? 'text-[#18181b]' : 'text-[#6e6e73]'
+                            }`}
+                          />
+                          {preset.shortLabel}
+                        </span>
+                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <hr className="border-[#efefec]" />
+
+              <section>
+                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Tables</div>
+                <div className="space-y-0.5">
+                  {TABLE_PRESETS.map((preset) => {
+                    const active = config.table === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => onChange((prev) => ({ ...prev, table: preset.id }))}
+                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
+                          active
+                            ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
+                            : 'text-[#18181b] hover:bg-[#f7f7f5]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Table2
+                            className={`h-3.5 w-3.5 stroke-[1.7] ${
+                              active ? 'text-[#18181b]' : 'text-[#6e6e73]'
+                            }`}
+                          />
+                          {preset.shortLabel}
+                        </span>
+                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <hr className="border-[#efefec]" />
+
+              <section>
+                <div className="mb-1.5 flex items-center justify-between px-1">
+                  <span className="text-[12px] font-medium text-[#6e6e73]">Density</span>
+                  <span className="font-code text-[11px] text-[#6e6e73]">4 / 8px</span>
+                </div>
+                <div className="grid grid-cols-3 rounded-[9px] bg-[#f2f2f0] p-0.5">
+                  {DENSITY_PRESETS.map((d) => {
+                    const active = config.density === d.id;
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => onChange((prev) => ({ ...prev, density: d.id }))}
+                        className={`rounded-[7px] py-1.5 text-[12px] font-medium cursor-pointer ${
+                          active
+                            ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                            : 'text-[#6e6e73] hover:text-[#18181b]'
+                        }`}
+                      >
+                        {d.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section>
+                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Corners</div>
+                <div className="grid grid-cols-4 rounded-[9px] bg-[#f2f2f0] p-0.5">
+                  {CONTROL_PRESETS.map((c) => {
+                    const active = config.control === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => onChange((prev) => ({ ...prev, control: c.id }))}
+                        className={`rounded-[7px] py-1.5 text-[11.5px] font-medium cursor-pointer ${
+                          active
+                            ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                            : 'text-[#6e6e73] hover:text-[#18181b]'
+                        }`}
+                      >
+                        {c.shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
+          )}
+
+          {tab === 'style' && (
+            <div className="space-y-5">
+              <section>
+                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Typography</div>
+                <div className="space-y-0.5">
+                  {FONT_PAIRINGS.map((fp) => {
+                    const active = config.fontPairing === fp.id;
+                    return (
+                      <button
+                        key={fp.id}
+                        type="button"
+                        onClick={() => onChange((prev) => ({ ...prev, fontPairing: fp.id }))}
+                        className={`pressable flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left cursor-pointer ${
+                          active
+                            ? 'bg-[#f0f0ee] text-[#18181b]'
+                            : 'text-[#18181b] hover:bg-[#f7f7f5]'
+                        }`}
+                      >
+                        <div>
+                          <div
+                            className="text-[14px] font-medium leading-tight"
+                            style={{ fontFamily: fp.headingCss }}
+                          >
+                            {fp.headingFont}
+                          </div>
+                          <div className="mt-0.5 text-[11.5px] text-[#6e6e73]">
+                            {fp.bodyFont} &amp; {fp.monoFont}
+                          </div>
+                        </div>
+                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <hr className="border-[#efefec]" />
+
+              <section>
+                <div className="mb-1.5 flex items-center justify-between px-1">
+                  <span className="text-[12px] font-medium text-[#6e6e73]">Palette</span>
+                  <span className="font-code text-[11px] text-[#6e6e73]">
+                    {config.previewMode === 'light' ? 'Light' : 'Dark'}
+                  </span>
+                </div>
+
+                {config.importedMode && (
+                  <div className="mb-1.5 flex h-8 items-center justify-between rounded-lg border border-[#eaeae7] bg-[#f5f5f4] px-2.5 text-[12px]">
+                    <span className="truncate font-medium text-[#18181b]">
+                      Imported · globals.css
+                    </span>
+                    <button
+                      type="button"
+                      onClick={clearImportedMode}
+                      className="shrink-0 pl-2 text-[11.5px] font-medium text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
+                    >
+                      Clear
+                    </button>
                   </div>
+                )}
 
-                  {/* Inline Accent Quick-Row (hidden in Existing-App Mode) */}
-                  {config.importedMode ? (
-                    <p className="mt-2 px-1 text-[11px] text-[#6e6e73]">
-                      Colors locked to imported globals.css
-                    </p>
-                  ) : (
-                    <div className="mt-2 flex h-8 items-center justify-between px-1">
-                      <span className="text-[12px] font-medium text-[#6e6e73]">Accent</span>
-                      <div className="flex items-center gap-0.5">
-                        {ACCENT_SWATCHES.map((sw) => {
-                          const hex = config.previewMode === 'light' ? sw.light : sw.dark;
-                          const active = activeAccent === hex.toUpperCase();
-                          return (
-                            <button
-                              key={sw.id}
-                              type="button"
-                              title={sw.name}
-                              aria-label={`Set preview accent to ${sw.name}`}
-                              onClick={() => setAccent(sw.light, sw.dark)}
-                              className="pressable inline-flex h-7 w-7 items-center justify-center rounded-full cursor-pointer"
+                <div className="space-y-0.5">
+                  {COLOR_PALETTES.map((pal) => {
+                    const active = !config.importedMode && config.paletteId === pal.id;
+                    const pc = pal.colors[config.previewMode];
+                    return (
+                      <button
+                        key={pal.id}
+                        type="button"
+                        onClick={() => selectBuiltInPalette(pal.id)}
+                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
+                          active
+                            ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
+                            : 'text-[#18181b] hover:bg-[#f7f7f5]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                            <span
+                              className="h-3 w-3 rounded-full border border-black/15"
+                              style={{ backgroundColor: pc.bg }}
+                            />
+                            <span
+                              className="h-3 w-3 rounded-full border border-black/15"
+                              style={{ backgroundColor: pc.text }}
+                            />
+                            <span
+                              className="h-3 w-3 rounded-full border border-black/15"
+                              style={{ backgroundColor: pc.accent }}
+                            />
+                          </span>
+                          <span>{pal.name}</span>
+                        </span>
+                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {config.importedMode ? (
+                  <p className="mt-2 px-1 text-[11px] text-[#6e6e73]">
+                    Colors locked to imported globals.css
+                  </p>
+                ) : (
+                  <div className="mt-2 flex h-8 items-center justify-between px-1">
+                    <span className="text-[12px] font-medium text-[#6e6e73]">Accent</span>
+                    <div className="flex items-center gap-0.5">
+                      {ACCENT_SWATCHES.map((sw) => {
+                        const hex = config.previewMode === 'light' ? sw.light : sw.dark;
+                        const active = activeAccent === hex.toUpperCase();
+                        return (
+                          <button
+                            key={sw.id}
+                            type="button"
+                            title={sw.name}
+                            aria-label={`Set preview accent to ${sw.name}`}
+                            onClick={() => setAccent(sw.light, sw.dark)}
+                            className="pressable inline-flex h-7 w-7 items-center justify-center rounded-full cursor-pointer"
+                          >
+                            <span
+                              className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                                active
+                                  ? 'border-[#18181b] ring-2 ring-[#18181b]/20'
+                                  : 'border-black/15'
+                              }`}
+                              style={{ backgroundColor: hex }}
                             >
-                              <span
-                                className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                                  active
-                                    ? 'border-[#18181b] ring-2 ring-[#18181b]/20'
-                                    : 'border-black/15'
-                                }`}
-                                style={{ backgroundColor: hex }}
+                              {active && (
+                                <Check
+                                  className={`h-2.5 w-2.5 stroke-[3] ${
+                                    sw.id === 'ink' && config.previewMode === 'dark'
+                                      ? 'text-[#18181b]'
+                                      : 'text-white'
+                                  }`}
+                                />
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <hr className="border-[#efefec]" />
+
+              <section className="space-y-1">
+                {!config.importedMode && (
+                  <div>
+                    <button
+                      type="button"
+                      aria-expanded={fineTuneOpen}
+                      onClick={() => setFineTuneOpen((v) => !v)}
+                      className="pressable flex h-[34px] w-full items-center justify-between rounded-lg px-2 text-[13px] font-medium text-[#18181b] hover:bg-[#f7f7f5] cursor-pointer"
+                    >
+                      <span>Fine-tune tokens</span>
+                      <ChevronDown
+                        className={`chevron-rot h-3.5 w-3.5 text-[#6e6e73] ${
+                          fineTuneOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {fineTuneOpen && (
+                      <div className="disclosure-enter mt-1 space-y-1 px-1 pb-1">
+                        <div className="text-[11px] text-[#6e6e73]">
+                          Editing {config.previewMode === 'light' ? 'Light' : 'Dark'} mode
+                        </div>
+                        {FINE_TUNE_FIELDS.map(({ key, label }) => {
+                          const currentHex = modeColors[key].toUpperCase();
+                          const draft = hexDrafts[key] ?? currentHex;
+                          return (
+                            <div key={key} className="flex h-8 items-center justify-between gap-2">
+                              <label
+                                htmlFor={`formue-token-${key}`}
+                                className="flex items-center gap-2 text-[12px] text-[#18181b]"
                               >
-                                {active && (
-                                  <Check
-                                    className={`h-2.5 w-2.5 stroke-[3] ${
-                                      sw.id === 'ink' && config.previewMode === 'dark'
-                                        ? 'text-[#18181b]'
-                                        : 'text-white'
-                                    }`}
-                                  />
-                                )}
-                              </span>
-                            </button>
+                                <span
+                                  className="h-4 w-4 shrink-0 rounded-[4px] border border-black/15"
+                                  style={{ backgroundColor: currentHex }}
+                                />
+                                <span>{label}</span>
+                              </label>
+                              <input
+                                id={`formue-token-${key}`}
+                                type="text"
+                                value={draft}
+                                maxLength={7}
+                                spellCheck={false}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setHexDrafts((prev) => ({ ...prev, [key]: val }));
+                                  if (normalizeHex(val)) {
+                                    commitHexToken(key, val);
+                                  }
+                                }}
+                                onBlur={() => commitHexToken(key, draft)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') commitHexToken(key, draft);
+                                }}
+                                className="font-code h-7 w-[86px] rounded-md border border-[#e5e5e2] bg-[#fafaf9] px-2 text-[11.5px] text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                              />
+                            </div>
                           );
                         })}
                       </div>
-                    </div>
-                  )}
-                </section>
-
-                <hr className="border-[#efefec]" />
-
-                {/* Progressive Disclosure Footer Links */}
-                <section className="space-y-1">
-                  {!config.importedMode && (
-                    <div>
-                      <button
-                        type="button"
-                        aria-expanded={fineTuneOpen}
-                        onClick={() => setFineTuneOpen((v) => !v)}
-                        className="pressable flex h-[34px] w-full items-center justify-between rounded-lg px-2 text-[13px] font-medium text-[#18181b] hover:bg-[#f7f7f5] cursor-pointer"
-                      >
-                        <span>Fine-tune tokens</span>
-                        <ChevronDown
-                          className={`chevron-rot h-3.5 w-3.5 text-[#6e6e73] ${
-                            fineTuneOpen ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-
-                      {fineTuneOpen && (
-                        <div className="disclosure-enter mt-1 space-y-1 px-1 pb-1">
-                          <div className="text-[11px] text-[#6e6e73]">
-                            Editing {config.previewMode === 'light' ? 'Light' : 'Dark'} mode
-                          </div>
-                          {FINE_TUNE_FIELDS.map(({ key, label }) => {
-                            const currentHex = modeColors[key].toUpperCase();
-                            const draft = hexDrafts[key] ?? currentHex;
-                            return (
-                              <div
-                                key={key}
-                                className="flex h-8 items-center justify-between gap-2"
-                              >
-                                <label
-                                  htmlFor={`formue-token-${key}`}
-                                  className="flex items-center gap-2 text-[12px] text-[#18181b]"
-                                >
-                                  <span
-                                    className="h-4 w-4 shrink-0 rounded-[4px] border border-black/15"
-                                    style={{ backgroundColor: currentHex }}
-                                  />
-                                  <span>{label}</span>
-                                </label>
-                                <input
-                                  id={`formue-token-${key}`}
-                                  type="text"
-                                  value={draft}
-                                  maxLength={7}
-                                  spellCheck={false}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    setHexDrafts((prev) => ({ ...prev, [key]: val }));
-                                    if (normalizeHex(val)) {
-                                      commitHexToken(key, val);
-                                    }
-                                  }}
-                                  onBlur={() => commitHexToken(key, draft)}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter') commitHexToken(key, draft);
-                                  }}
-                                  className="font-code h-7 w-[86px] rounded-md border border-[#e5e5e2] bg-[#fafaf9] px-2 text-[11.5px] text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
-                                />
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={onOpenCssImport}
-                    className="pressable flex h-[34px] w-full items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-[#18181b] hover:bg-[#f7f7f5] cursor-pointer"
-                  >
-                    <FileCode2 className="h-3.5 w-3.5 text-[#6e6e73]" />
-                    <span>Import globals.css…</span>
-                  </button>
-                </section>
-              </div>
-            )}
-
-            {tab === 'rules' && (
-              <div className="space-y-5">
-                {/* All 11 Anti-Taste Rules (8 Defaults + Optional 3) */}
-                <section>
-                  <div className="mb-1.5 flex items-center justify-between px-1">
-                    <span className="text-[12px] font-medium text-[#6e6e73]">Anti-Taste bans</span>
-                    <span className="font-code text-[11px] text-[#6e6e73]">
-                      {config.bannedRuleIds.length} / {ANTI_TASTE_RULES.length}
-                    </span>
+                    )}
                   </div>
+                )}
 
-                  <div className="space-y-0.5">
-                    {defaultRules.map((rule) => {
-                      const enabled = config.bannedRuleIds.includes(rule.id);
-                      return (
+                <button
+                  type="button"
+                  onClick={onOpenCssImport}
+                  className="pressable flex h-[34px] w-full items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-[#18181b] hover:bg-[#f7f7f5] cursor-pointer"
+                >
+                  <FileCode2 className="h-3.5 w-3.5 text-[#6e6e73]" />
+                  <span>Import globals.css…</span>
+                </button>
+              </section>
+            </div>
+          )}
+
+          {tab === 'rules' && (
+            <div className="space-y-5">
+              <section>
+                <div className="mb-1.5 flex items-center justify-between px-1">
+                  <span className="text-[12px] font-medium text-[#6e6e73]">Anti-Taste bans</span>
+                  <span className="font-code text-[11px] text-[#6e6e73]">
+                    {config.bannedRuleIds.length} / {ANTI_TASTE_RULES.length}
+                  </span>
+                </div>
+
+                <div className="space-y-0.5">
+                  {defaultRules.map((rule) => {
+                    const enabled = config.bannedRuleIds.includes(rule.id);
+                    return (
+                      <button
+                        key={rule.id}
+                        type="button"
+                        onClick={() => toggleBan(rule.id)}
+                        className="pressable flex min-h-[34px] w-full items-center justify-between gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-[#f7f7f5] cursor-pointer"
+                      >
+                        <span className={enabled ? 'font-medium text-[#18181b]' : 'text-[#6e6e73]'}>
+                          {rule.label}
+                        </span>
+                        <span
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border ${
+                            enabled
+                              ? 'border-[#18181b] bg-[#18181b] text-white'
+                              : 'border-[#d4d4d0] bg-white'
+                          }`}
+                        >
+                          {enabled && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-3 mb-1 px-1 text-[11px] font-medium text-[#6e6e73]">
+                  Optional
+                </div>
+                <div className="space-y-0.5">
+                  {optionalRules.map((rule) => {
+                    const enabled = config.bannedRuleIds.includes(rule.id);
+                    const isPaused = rule.id === 'no-unlabeled-icons' && compactIconActive;
+                    return (
+                      <div key={rule.id} className={isPaused ? 'opacity-65' : ''}>
                         <button
-                          key={rule.id}
                           type="button"
+                          aria-describedby={isPaused ? 'formue-compact-icon-note' : undefined}
                           onClick={() => toggleBan(rule.id)}
                           className="pressable flex min-h-[34px] w-full items-center justify-between gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-[#f7f7f5] cursor-pointer"
                         >
-                          <span className={enabled ? 'font-medium text-[#18181b]' : 'text-[#6e6e73]'}>
+                          <span
+                            className={
+                              enabled && !isPaused ? 'font-medium text-[#18181b]' : 'text-[#6e6e73]'
+                            }
+                          >
                             {rule.label}
                           </span>
                           <span
@@ -893,128 +881,90 @@ export function SidebarControls({
                             {enabled && <Check className="h-2.5 w-2.5 stroke-[3]" />}
                           </span>
                         </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="mt-3 mb-1 px-1 text-[11px] font-medium text-[#6e6e73]">
-                    Optional
-                  </div>
-                  <div className="space-y-0.5">
-                    {optionalRules.map((rule) => {
-                      const enabled = config.bannedRuleIds.includes(rule.id);
-                      const isPaused = rule.id === 'no-unlabeled-icons' && compactIconActive;
-                      return (
-                        <div key={rule.id} className={isPaused ? 'opacity-65' : ''}>
-                          <button
-                            type="button"
-                            aria-describedby={isPaused ? 'formue-compact-icon-note' : undefined}
-                            onClick={() => toggleBan(rule.id)}
-                            className="pressable flex min-h-[34px] w-full items-center justify-between gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-[#f7f7f5] cursor-pointer"
+                        {isPaused && (
+                          <div
+                            id="formue-compact-icon-note"
+                            className="px-2 pb-1 text-[11px] text-[#6e6e73]"
                           >
-                            <span
-                              className={
-                                enabled && !isPaused ? 'font-medium text-[#18181b]' : 'text-[#6e6e73]'
-                              }
-                            >
-                              {rule.label}
-                            </span>
-                            <span
-                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border ${
-                                enabled
-                                  ? 'border-[#18181b] bg-[#18181b] text-white'
-                                  : 'border-[#d4d4d0] bg-white'
-                              }`}
-                            >
-                              {enabled && <Check className="h-2.5 w-2.5 stroke-[3]" />}
-                            </span>
-                          </button>
-                          {isPaused && (
-                            <div
-                              id="formue-compact-icon-note"
-                              className="px-2 pb-1 text-[11px] text-[#6e6e73]"
-                            >
-                              Paused for compact icon rail
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
+                            Paused for compact icon rail
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
 
-                <hr className="border-[#efefec]" />
+              <hr className="border-[#efefec]" />
 
-                {/* Custom Bans (0/5 · local only, always-visible 28x28 ×) */}
-                <section>
-                  <div className="mb-1.5 flex items-center justify-between px-1">
-                    <span className="text-[12px] font-medium text-[#6e6e73]">Custom bans</span>
-                    <span className="font-code text-[11px] text-[#6e6e73]">
-                      {config.customBans.length} / {MAX_CUSTOM_BANS} · local
-                    </span>
-                  </div>
+              <section>
+                <div className="mb-1.5 flex items-center justify-between px-1">
+                  <span className="text-[12px] font-medium text-[#6e6e73]">Custom bans</span>
+                  <span className="font-code text-[11px] text-[#6e6e73]">
+                    {config.customBans.length} / {MAX_CUSTOM_BANS} · local
+                  </span>
+                </div>
 
-                  {config.customBans.length > 0 && (
-                    <ul className="mb-2 space-y-0.5">
-                      {config.customBans.map((ban, idx) => (
-                        <li
-                          key={`${ban}-${idx}`}
-                          className="flex min-h-[30px] items-center justify-between gap-1 rounded-lg pl-2 pr-0.5 text-[12.5px] text-[#18181b]"
+                {config.customBans.length > 0 && (
+                  <ul className="mb-2 space-y-0.5">
+                    {config.customBans.map((ban, idx) => (
+                      <li
+                        key={`${ban}-${idx}`}
+                        className="flex min-h-[30px] items-center justify-between gap-1 rounded-lg pl-2 pr-0.5 text-[12.5px] text-[#18181b]"
+                      >
+                        <span className="truncate">{ban}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveCustomBan(idx)}
+                          aria-label={`Remove custom ban: ${ban}`}
+                          className="pressable inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#6e6e73] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
                         >
-                          <span className="truncate">{ban}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveCustomBan(idx)}
-                            aria-label={`Remove custom ban: ${ban}`}
-                            className="pressable inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#6e6e73] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-                  {config.customBans.length < MAX_CUSTOM_BANS && (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        handleAddCustomBan();
-                      }}
-                    >
-                      <label htmlFor="formue-custom-ban-input" className="sr-only">
-                        Add local custom ban
-                      </label>
-                      <input
-                        id="formue-custom-ban-input"
-                        type="text"
-                        value={customBanDraft}
-                        maxLength={MAX_CUSTOM_BAN_LENGTH}
-                        onChange={(e) => setCustomBanDraft(e.target.value)}
-                        placeholder="Add local rule… (Enter)"
-                        className="h-[34px] w-full rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-2.5 text-[12.5px] text-[#18181b] placeholder:text-[#6e6e73] focus:border-[#18181b] focus:bg-white focus:outline-none"
-                      />
-                    </form>
-                  )}
-                </section>
-              </div>
-            )}
-          </div>
+                {config.customBans.length < MAX_CUSTOM_BANS && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleAddCustomBan();
+                    }}
+                  >
+                    <label htmlFor="formue-custom-ban-input" className="sr-only">
+                      Add local custom ban
+                    </label>
+                    <input
+                      id="formue-custom-ban-input"
+                      type="text"
+                      value={customBanDraft}
+                      maxLength={MAX_CUSTOM_BAN_LENGTH}
+                      onChange={(e) => setCustomBanDraft(e.target.value)}
+                      placeholder="Add local rule… (Enter)"
+                      className="h-[34px] w-full rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-2.5 text-[12.5px] text-[#18181b] placeholder:text-[#6e6e73] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                    />
+                  </form>
+                )}
+              </section>
+            </div>
+          )}
+        </div>
 
-          {/* Fixed Footer (56px) */}
-          <div className="shrink-0 border-t border-[#efefec] px-4 py-2.5">
-            <button
-              type="button"
-              onClick={onOpenExport}
-              className="pressable flex h-9 w-full items-center justify-between rounded-xl bg-[#18181b] px-3.5 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
-            >
-              <span>Export SKILL.md</span>
-              <span className="inline-flex items-center gap-1.5">
-                <kbd className="font-code text-[11px] font-normal text-white/75">⌘E</kbd>
-                <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
-              </span>
-            </button>
-          </div>
+        {/* Docked Rail Footer */}
+        <div className="shrink-0 border-t border-[#efefec] px-4 py-2.5">
+          <button
+            type="button"
+            onClick={onOpenExport}
+            className="pressable flex h-9 w-full items-center justify-between rounded-xl bg-[#18181b] px-3.5 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+          >
+            <span>Export SKILL.md</span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="font-code text-[11px] font-normal text-white/75">⌘E</kbd>
+              <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
+            </span>
+          </button>
         </div>
       </aside>
     </>
