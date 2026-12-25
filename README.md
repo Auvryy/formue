@@ -1,10 +1,24 @@
 # formue
 
-[![CI](https://github.com/Auvryy/formue/actions/workflows/ci.yml/badge.svg)](https://github.com/Auvryy/formue/actions/workflows/ci.yml)
+A visual design-taste workbench for real web applications. Dial component architecture, strict 4px/8px spacing density, typography, dual-mode color tokens, and explicit Anti-Taste guardrails in a live app sandbox—then compile them into deterministic specs for coding agents.
 
-**A visual design-taste workbench for real web applications.**
+## What `formue` Compiles
 
-Mix and match UI component presets, spacing density, typography, light/dark tokens, and strict Anti-Taste guardrails inside an interactive real-app sandbox—then compile your taste into lean `SKILL.md`, `DESIGN.md`, and Tailwind v4 `globals.css` files for AI coding agents.
+- **`SKILL.md` (`≤ 100` lines, zero raw hex):** Lean Agent Skills specification using semantic Tailwind v4 utilities, strict 4/8px spacing density, and explicit Anti-Taste bans.
+- **`DESIGN.md`:** Human visual specification containing full Light & Dark hex token tables, exact WCAG 2.1 AA contrast ratios, font loading snippet, and a shareable `#/workbench?t=` permalink.
+- **`formue-tokens.css` (`schema: formue/v1`):** Additive Tailwind v4 `@theme inline` tokens (`--fm-*` namespaced CSS variables + `@custom-variant dark`) that import cleanly after `@import "tailwindcss";` without overwriting your `globals.css`.
+- **Multi-agent install targets:** Ready-to-drop rules for Claude Code / Antigravity (`SKILL.md`), Cursor (`.cursor/rules/formue-taste.mdc`), and Codex (`AGENTS.md`), plus an offline `.zip` bundle.
+
+## Starter Kits
+
+Six WCAG 2.1 AA-verified starter kits ship in `registry/kits/*.json`:
+
+- `monochrome-studio` (Light · Floating Rail · Crisp 1px Border)
+- `anodized-ops` (Dark · Flush Left · Flat Tint · Compact)
+- `editorial-atlas` (Light · Topbar Only · Minimal Hairline · Spacious)
+- `archival-ledger` (Light · Flush Left · Zebra Striped)
+- `signal-telemetry` (Dark · Compact Icon Rail · Brutalist Hard-Edge)
+- `nordic-billing` (Dark · Floating Rail · Soft Elevated · Card-Row)
 
 ## Local Development
 
@@ -13,12 +27,9 @@ npm install
 npm run dev
 ```
 
-## Build
+## Verification
 
 ```bash
-npm run build
+npm run verify:release   # Vitest + kit schema/Tailwind v4 compile + craft-lint + build + verify-dist
+npm run qa:visual        # Headless Chromium visual & responsive QA across 1440px, 1280px, and 375px
 ```
-
-## License
-
-MIT
