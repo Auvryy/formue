@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import type { TasteKitV1 } from '../core/schema';
 import { STARTER_KITS } from '../registry/loadKits';
+import { fetchCommunityKits, IS_V2_API_ENABLED, type CommunityKitItem } from '../utils/api';
 import { AppHeader, type DemoUser } from './AppHeader';
 import { KitCard } from './KitCard';
 import { SiteFooter } from './SiteFooter';
@@ -37,6 +38,18 @@ export function KitsGallery({
   const [directoryTab, setDirectoryTab] = useState<DirectoryTab>('curated');
   const [modeFilter, setModeFilter] = useState<ModeFilter>('all');
   const [query, setQuery] = useState('');
+  const [communityKits, setCommunityKits] = useState<CommunityKitItem[]>([]);
+
+  useEffect(() => {
+    if (!IS_V2_API_ENABLED || directoryTab !== 'community') return;
+    let active = true;
+    fetchCommunityKits().then((items) => {
+      if (active) setCommunityKits(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [directoryTab]);
 
   const filteredKits = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -188,6 +201,20 @@ export function KitsGallery({
               </button>
             </div>
           )
+        ) : communityKits.length > 0 ? (
+          <section
+            aria-label="Community starter kits"
+            className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {communityKits.map((item) => (
+              <KitCard
+                key={item.kit.slug}
+                kit={item.kit}
+                onGrab={onGrabKit}
+                onCustomize={onCustomizeKit}
+              />
+            ))}
+          </section>
         ) : (
           <section
             aria-label="Community registry preview"
