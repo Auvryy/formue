@@ -5,12 +5,18 @@ import { auditPaletteContrast } from '../core/color';
 import { compileSkillMd, SKILL_MAX_LINES } from '../core/compilers';
 import {
   checkKitDuplicates,
+  FORMUE_ADDON_SCHEMA_VERSION,
   FORMUE_SCHEMA_VERSION,
   getEffectiveBannedRuleIds,
   type TasteKitV1,
 } from '../core/schema';
 import { STARTER_KITS } from '../registry/loadKits';
-import { IS_V2_API_ENABLED, submitCommunityKit, type LiveUser } from '../utils/api';
+import {
+  IS_V2_API_ENABLED,
+  submitCommunityKit,
+  submitDomainAddon,
+  type LiveUser,
+} from '../utils/api';
 import { AppHeader } from './AppHeader';
 import { KitMiniature } from './KitMiniature';
 import { SiteFooter } from './SiteFooter';
@@ -261,6 +267,30 @@ export function SubmitPage({
                   } else {
                     setPreviewNotice(res.error || 'Submission failed.');
                   }
+                  return;
+                }
+                if (lane === 'addon' && IS_V2_API_ENABLED && user.isLiveSession) {
+                  setSubmitting(true);
+                  setPreviewNotice(null);
+                  const rules = addonRules
+                    .split('\n')
+                    .map((line) => line.trim())
+                    .filter(Boolean);
+                  const res = await submitDomainAddon({
+                    schema: FORMUE_ADDON_SCHEMA_VERSION,
+                    slug: slug || 'custom-addon',
+                    name: name.trim() || 'Untitled Addon',
+                    summary: summary.trim() || 'Domain add-on rules.',
+                    author: user.handle,
+                    license: 'CC0-1.0',
+                    rules,
+                  });
+                  setSubmitting(false);
+                  setPreviewNotice(
+                    res.ok
+                      ? res.message || `Queued "${slug}" for human security review.`
+                      : res.error || 'Add-on submission failed.'
+                  );
                   return;
                 }
                 setPreviewNotice(

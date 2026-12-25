@@ -4,11 +4,12 @@ import { KitMiniature } from './KitMiniature';
 
 interface KitCardProps {
   kit: TasteKitV1;
+  onInspect?: (kit: TasteKitV1) => void;
   onGrab: (kit: TasteKitV1) => void;
   onCustomize: (kit: TasteKitV1) => void;
 }
 
-export function KitCard({ kit, onGrab, onCustomize }: KitCardProps) {
+export function KitCard({ kit, onInspect, onGrab, onCustomize }: KitCardProps) {
   const modeLabel = kit.config.defaultPreviewMode === 'dark' ? 'Dark' : 'Light';
   const densityLabel = getDensityPreset(kit.config.density).name;
   const cardLabel = getCardPreset(kit.config.card).shortLabel;
@@ -20,7 +21,17 @@ export function KitCard({ kit, onGrab, onCustomize }: KitCardProps) {
       <div className="flex flex-1 flex-col justify-between p-4">
         <div>
           <h3 className="text-[15px] font-medium leading-snug tracking-[-0.01em] text-[#18181b]">
-            {kit.name}
+            {onInspect ? (
+              <button
+                type="button"
+                onClick={() => onInspect(kit)}
+                className="text-left hover:underline cursor-pointer"
+              >
+                {kit.name}
+              </button>
+            ) : (
+              kit.name
+            )}
           </h3>
           <p className="mt-1 line-clamp-2 text-[13px] leading-[1.5] text-[#63636b]">
             {kit.summary}

@@ -16,6 +16,7 @@ interface KitsGalleryProps {
   onGoAccount: () => void;
   onGoPrivacy: () => void;
   onOpenAuth: () => void;
+  onInspectKit: (kit: TasteKitV1) => void;
   onGrabKit: (kit: TasteKitV1) => void;
   onCustomizeKit: (kit: TasteKitV1) => void;
 }
@@ -32,6 +33,7 @@ export function KitsGallery({
   onGoAccount,
   onGoPrivacy,
   onOpenAuth,
+  onInspectKit,
   onGrabKit,
   onCustomizeKit,
 }: KitsGalleryProps) {
@@ -181,6 +183,7 @@ export function KitsGallery({
                 <KitCard
                   key={kit.slug}
                   kit={kit}
+                  onInspect={onInspectKit}
                   onGrab={onGrabKit}
                   onCustomize={onCustomizeKit}
                 />
@@ -210,6 +213,7 @@ export function KitsGallery({
               <KitCard
                 key={item.kit.slug}
                 kit={item.kit}
+                onInspect={onInspectKit}
                 onGrab={onGrabKit}
                 onCustomize={onCustomizeKit}
               />
