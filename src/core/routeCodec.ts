@@ -1,7 +1,7 @@
 import { KIT_SLUG_REGEX } from './schema';
 import { MAX_HASH_TOKEN_BYTES } from './urlCodec';
 
-export type AppView = 'landing' | 'kits' | 'workbench';
+export type AppView = 'landing' | 'kits' | 'workbench' | 'submit' | 'account' | 'privacy';
 
 export interface ParsedHashRoute {
   view: AppView;
@@ -17,8 +17,8 @@ export interface RouteDescriptor {
 }
 
 /**
- * Parses canonical routes (`#/`, `#/kits`, `#/workbench?kit=&t=`) and normalizes
- * legacy hashes (`#workbench`, `#t=<token>`). Rejects malformed slugs or >2KB tokens.
+ * Parses canonical routes (`#/`, `#/kits`, `#/workbench?kit=&t=`, `#/submit`, `#/account`, `#/privacy`)
+ * and normalizes legacy hashes (`#workbench`, `#t=<token>`). Rejects malformed slugs or >2KB tokens.
  */
 export function parseHashRoute(hash: string): ParsedHashRoute {
   const raw = (hash || '').trim();
@@ -53,11 +53,21 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
   // Canonical `#/...`
   const withoutHash = raw.startsWith('#') ? raw.slice(1) : raw;
   const qIndex = withoutHash.indexOf('?');
-  const pathPart = (qIndex === -1 ? withoutHash : withoutHash.slice(0, qIndex)).replace(/\/+$/, '') || '/';
+  const pathPart =
+    (qIndex === -1 ? withoutHash : withoutHash.slice(0, qIndex)).replace(/\/+$/, '') || '/';
   const queryPart = qIndex === -1 ? '' : withoutHash.slice(qIndex + 1);
 
   if (pathPart === '/kits') {
     return { view: 'kits', kitSlug: null, token: null, isLegacy: false };
+  }
+  if (pathPart === '/submit') {
+    return { view: 'submit', kitSlug: null, token: null, isLegacy: false };
+  }
+  if (pathPart === '/account') {
+    return { view: 'account', kitSlug: null, token: null, isLegacy: false };
+  }
+  if (pathPart === '/privacy') {
+    return { view: 'privacy', kitSlug: null, token: null, isLegacy: false };
   }
 
   if (pathPart === '/workbench') {
@@ -79,12 +89,14 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
 }
 
 /**
- * Formats canonical hash routes (`#/`, `#/kits`, `#/workbench`, `#/workbench?kit=...`, `#/workbench?t=...`).
- * When both `token` and `kitSlug` are passed, `token` takes precedence for exact state sharing.
+ * Formats canonical hash routes (`#/`, `#/kits`, `#/workbench`, `#/submit`, `#/account`, `#/privacy`).
  */
 export function formatHashRoute(route: RouteDescriptor): string {
   if (route.view === 'landing') return '#/';
   if (route.view === 'kits') return '#/kits';
+  if (route.view === 'submit') return '#/submit';
+  if (route.view === 'account') return '#/account';
+  if (route.view === 'privacy') return '#/privacy';
 
   const params = new URLSearchParams();
   if (route.token && route.token.length <= MAX_HASH_TOKEN_BYTES) {

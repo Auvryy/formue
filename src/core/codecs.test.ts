@@ -74,6 +74,12 @@ describe('urlCodec & routeCodec', () => {
       token: null,
       isLegacy: false,
     });
+    expect(parseHashRoute('#/submit').view).toBe('submit');
+    expect(parseHashRoute('#/account').view).toBe('account');
+    expect(parseHashRoute('#/privacy').view).toBe('privacy');
+    expect(formatHashRoute({ view: 'submit' })).toBe('#/submit');
+    expect(formatHashRoute({ view: 'account' })).toBe('#/account');
+    expect(formatHashRoute({ view: 'privacy' })).toBe('#/privacy');
     expect(parseHashRoute('#/workbench?kit=anodized-ops')).toEqual({
       view: 'workbench',
       kitSlug: 'anodized-ops',

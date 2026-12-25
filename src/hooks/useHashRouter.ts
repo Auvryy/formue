@@ -55,6 +55,9 @@ export function useHashRouter() {
 
   const goHome = useCallback(() => navigate({ view: 'landing' }), [navigate]);
   const goKits = useCallback(() => navigate({ view: 'kits' }), [navigate]);
+  const goSubmit = useCallback(() => navigate({ view: 'submit' }), [navigate]);
+  const goAccount = useCallback(() => navigate({ view: 'account' }), [navigate]);
+  const goPrivacy = useCallback(() => navigate({ view: 'privacy' }), [navigate]);
   const goWorkbench = useCallback(
     (kitSlug?: string | null) =>
       navigate({ view: 'workbench', kitSlug: kitSlug ?? null }),
@@ -68,6 +71,9 @@ export function useHashRouter() {
     replaceHash,
     goHome,
     goKits,
+    goSubmit,
+    goAccount,
+    goPrivacy,
     goWorkbench,
   };
 }
