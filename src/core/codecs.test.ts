@@ -65,15 +65,35 @@ describe('urlCodec & routeCodec', () => {
     expect(parseHashRoute('')).toEqual({
       view: 'landing',
       kitSlug: null,
+      creatorHandle: null,
       token: null,
       isLegacy: false,
     });
     expect(parseHashRoute('#/kits')).toEqual({
       view: 'kits',
       kitSlug: null,
+      creatorHandle: null,
       token: null,
       isLegacy: false,
     });
+    expect(parseHashRoute('#/kits/monochrome-studio')).toEqual({
+      view: 'kit-detail',
+      kitSlug: 'monochrome-studio',
+      creatorHandle: null,
+      token: null,
+      isLegacy: false,
+    });
+    expect(parseHashRoute('#/u/auvryy')).toEqual({
+      view: 'creator',
+      kitSlug: null,
+      creatorHandle: 'auvryy',
+      token: null,
+      isLegacy: false,
+    });
+    expect(formatHashRoute({ view: 'kit-detail', kitSlug: 'anodized-ops' })).toBe(
+      '#/kits/anodized-ops'
+    );
+    expect(formatHashRoute({ view: 'creator', creatorHandle: 'formue' })).toBe('#/u/formue');
     expect(parseHashRoute('#/submit').view).toBe('submit');
     expect(parseHashRoute('#/account').view).toBe('account');
     expect(parseHashRoute('#/privacy').view).toBe('privacy');
@@ -83,18 +103,21 @@ describe('urlCodec & routeCodec', () => {
     expect(parseHashRoute('#/workbench?kit=anodized-ops')).toEqual({
       view: 'workbench',
       kitSlug: 'anodized-ops',
+      creatorHandle: null,
       token: null,
       isLegacy: false,
     });
     expect(parseHashRoute('#workbench')).toEqual({
       view: 'workbench',
       kitSlug: null,
+      creatorHandle: null,
       token: null,
       isLegacy: true,
     });
     expect(parseHashRoute('#t=abc123')).toEqual({
       view: 'workbench',
       kitSlug: null,
+      creatorHandle: null,
       token: 'abc123',
       isLegacy: true,
     });

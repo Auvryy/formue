@@ -1,4 +1,4 @@
-import type { TasteKitV1 } from '../core/schema';
+import type { DomainSkillAddonV1, TasteKitV1 } from '../core/schema';
 import type { DemoUser } from '../components/AppHeader';
 
 export const IS_V2_API_ENABLED = import.meta.env.VITE_API_ENABLED === 'true';
@@ -175,4 +175,58 @@ export async function reportCommunityKit(
   if (res.ok) return { ok: true };
   const data = (await res.json().catch(() => ({}))) as { error?: string };
   return { ok: false, error: data.error || 'Report failed' };
+}
+
+export async function fetchKitBySlug(slug: string): Promise<CommunityKitItem | null> {
+  if (!IS_V2_API_ENABLED) return null;
+  try {
+    const res = await fetch(`/api/kits/${encodeURIComponent(slug)}`, {
+      credentials: 'same-origin',
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as CommunityKitItem;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchCreatorProfile(
+  handle: string
+): Promise<{ handle: string; initial: string; items: CommunityKitItem[] } | null> {
+  if (!IS_V2_API_ENABLED) return null;
+  try {
+    const res = await fetch(`/api/users/${encodeURIComponent(handle)}`, {
+      credentials: 'same-origin',
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as { handle: string; initial: string; items: CommunityKitItem[] };
+  } catch {
+    return null;
+  }
+}
+
+export async function submitDomainAddon(
+  addon: DomainSkillAddonV1,
+  turnstileToken?: string
+): Promise<{ ok: boolean; prUrl?: string | null; message?: string; error?: string }> {
+  if (!IS_V2_API_ENABLED) {
+    return { ok: false, error: 'Live V2 API is not enabled in static mode' };
+  }
+  const res = await fetch('/api/addons/submit', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ addon, turnstileToken }),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    prUrl?: string | null;
+    message?: string;
+    error?: string;
+    details?: string[];
+  };
+  if (!res.ok) {
+    const detail = data.details?.[0] ? ` (${data.details[0]})` : '';
+    return { ok: false, error: `${data.error || 'Add-on submission failed'}${detail}` };
+  }
+  return { ok: true, prUrl: data.prUrl, message: data.message };
 }

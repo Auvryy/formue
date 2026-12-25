@@ -9,7 +9,7 @@ import {
 
 function readCurrentRoute(): ParsedHashRoute {
   if (typeof window === 'undefined') {
-    return { view: 'landing', kitSlug: null, token: null, isLegacy: false };
+    return { view: 'landing', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
   }
   return parseHashRoute(window.location.hash);
 }
@@ -55,6 +55,14 @@ export function useHashRouter() {
 
   const goHome = useCallback(() => navigate({ view: 'landing' }), [navigate]);
   const goKits = useCallback(() => navigate({ view: 'kits' }), [navigate]);
+  const goKitDetail = useCallback(
+    (kitSlug: string) => navigate({ view: 'kit-detail', kitSlug }),
+    [navigate]
+  );
+  const goCreator = useCallback(
+    (creatorHandle: string) => navigate({ view: 'creator', creatorHandle }),
+    [navigate]
+  );
   const goSubmit = useCallback(() => navigate({ view: 'submit' }), [navigate]);
   const goAccount = useCallback(() => navigate({ view: 'account' }), [navigate]);
   const goPrivacy = useCallback(() => navigate({ view: 'privacy' }), [navigate]);
@@ -71,6 +79,8 @@ export function useHashRouter() {
     replaceHash,
     goHome,
     goKits,
+    goKitDetail,
+    goCreator,
     goSubmit,
     goAccount,
     goPrivacy,

@@ -5,7 +5,8 @@
  */
 (function () {
   var TARGET_ORIGIN = 'https://formue.dev';
-  var STATIC_ROUTE_RE = /^#\/(?:|kits|submit|account|privacy)$/;
+  var STATIC_ROUTE_RE =
+    /^#\/(?:|kits|kits\/[a-z0-9-]{2,48}|u\/[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}|submit|account|privacy)$/;
   var WORKBENCH_KIT_RE = /^#\/workbench\?kit=[a-z0-9-]{2,48}$/;
   var WORKBENCH_TOKEN_RE =
     /^#\/workbench\?(?:(?:kit=[a-z0-9-]{2,48}&)?t=[A-Za-z0-9_-]{1,2048}(?:&kit=[a-z0-9-]{2,48})?)?$/;
