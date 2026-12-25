@@ -3,13 +3,14 @@ import { ExportModal } from './components/ExportModal';
 import { LiveCanvas } from './components/LiveCanvas';
 import { SidebarControls } from './components/SidebarControls';
 import { LandingPage } from './components/landing/LandingPage';
-import { encodeConfigToHash, useTasteConfig } from './utils/urlState';
+import { encodeConfigToHash } from './core/urlCodec';
+import { parseHashRoute } from './core/routeCodec';
+import { useTasteConfig } from './hooks/useTasteConfig';
 
 function initialRoute(): 'landing' | 'workbench' {
   if (typeof window === 'undefined') return 'landing';
-  const hash = window.location.hash;
-  if (hash === '#workbench' || hash.startsWith('#t=')) return 'workbench';
-  return 'landing';
+  const parsed = parseHashRoute(window.location.hash);
+  return parsed.view === 'workbench' ? 'workbench' : 'landing';
 }
 
 export default function App() {
@@ -21,7 +22,7 @@ export default function App() {
   const openWorkbench = () => {
     setRoute('workbench');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    const hash = encodeConfigToHash(config) || '#workbench';
+    const hash = encodeConfigToHash(config) || '#/workbench';
     window.history.replaceState(null, '', hash);
   };
 

@@ -17,7 +17,7 @@ import {
   getFontPairing,
   type TasteConfig,
 } from '../presets';
-import { getReadableOn } from '../utils/compilers';
+import { getReadableOn } from '../core/color';
 
 interface LiveCanvasProps {
   config: TasteConfig;
