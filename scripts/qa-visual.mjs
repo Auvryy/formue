@@ -297,6 +297,25 @@ async function main() {
       const pvToast = page.getByTestId('preview-toast');
       await pvToast.waitFor({ state: 'visible' });
       assert((await pvToast.getAttribute('role')) === 'status', 'preview-toast must have role="status"');
+
+      // Verify full website navigation shells: Submit, AuthModal -> Preview Sign-in -> Account -> Privacy
+      await page.goto(`${BASE_URL}/#/submit`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'submit-1440');
+      await page.screenshot({ path: join(OUT_DIR, 'submit-1440.png'), animations: 'disabled' });
+
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+      const authDialog = page.getByRole('dialog', { name: 'Sign in to formue' });
+      await authDialog.waitFor({ state: 'visible' });
+      await page.screenshot({ path: join(OUT_DIR, 'auth-modal-1440.png'), animations: 'disabled' });
+      await authDialog.getByRole('button', { name: /Preview contributor navigation/i }).click();
+      await authDialog.waitFor({ state: 'hidden' });
+
+      await page.goto(`${BASE_URL}/#/account`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'account-1440');
+      await page.screenshot({ path: join(OUT_DIR, 'account-1440.png'), animations: 'disabled' });
+
+      await page.goto(`${BASE_URL}/#/privacy`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'privacy-1440');
       await context.close();
     }
 

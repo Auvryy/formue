@@ -2,21 +2,29 @@ import { useEffect, useState } from 'react';
 import type { TasteConfig } from './presets';
 import { applyImportedCssToConfig, type CssImportResult } from './core/cssImport';
 import { kitToTasteConfig, type TasteKitV1 } from './core/schema';
+import { AccountPage } from './components/AccountPage';
+import { AppHeader, type DemoUser } from './components/AppHeader';
+import { AuthModal } from './components/AuthModal';
 import { CssImportModal } from './components/CssImportModal';
 import { ExportModal } from './components/ExportModal';
 import { KitsGallery } from './components/KitsGallery';
 import { LiveCanvas } from './components/LiveCanvas';
+import { PrivacyPage } from './components/PrivacyPage';
 import { SidebarControls } from './components/SidebarControls';
+import { SubmitPage } from './components/SubmitPage';
 import { LandingPage } from './components/landing/LandingPage';
 import { useHashRouter } from './hooks/useHashRouter';
 import { useTasteConfig } from './hooks/useTasteConfig';
 import { ensureAllWorkbenchFontsLoaded } from './utils/fonts';
 
 export default function App() {
-  const { view, goHome, goKits, goWorkbench } = useHashRouter();
+  const { view, goHome, goKits, goSubmit, goAccount, goPrivacy, goWorkbench } = useHashRouter();
   const { config, setConfig, resetConfig, loadKit, activeKit, isDirty } = useTasteConfig(
     view === 'workbench'
   );
+
+  const [user, setUser] = useState<DemoUser | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [cssImportOpen, setCssImportOpen] = useState(false);
   const [grabbedExport, setGrabbedExport] = useState<{
@@ -37,12 +45,15 @@ export default function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e' && view === 'workbench') {
         e.preventDefault();
         setCssImportOpen(false);
+        setAuthOpen(false);
         setGrabbedExport(null);
         setExportOpen(true);
         return;
       }
       if (e.key === 'Escape') {
-        if (exportOpen) {
+        if (authOpen) {
+          setAuthOpen(false);
+        } else if (exportOpen) {
           setExportOpen(false);
           setGrabbedExport(null);
         } else if (cssImportOpen) {
@@ -54,7 +65,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, exportOpen, cssImportOpen, mobileOpen]);
+  }, [view, authOpen, exportOpen, cssImportOpen, mobileOpen]);
 
   const handleGrabKit = (kit: TasteKitV1) => {
     setGrabbedExport({ config: kitToTasteConfig(kit), kitName: kit.name });
@@ -77,6 +88,10 @@ export default function App() {
     setGrabbedExport(null);
   };
 
+  const handlePreviewSignIn = () => {
+    setUser({ handle: 'auvryy', initial: 'A' });
+  };
+
   const activeExportConfig = grabbedExport ? grabbedExport.config : config;
   const activeExportKitName = grabbedExport ? grabbedExport.kitName : activeKit?.name;
 
@@ -84,8 +99,13 @@ export default function App() {
     <>
       {view === 'landing' && (
         <LandingPage
+          user={user}
           onOpenWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
           onOpenKits={goKits}
+          onOpenSubmit={goSubmit}
+          onOpenAccount={goAccount}
+          onOpenPrivacy={goPrivacy}
+          onOpenAuth={() => setAuthOpen(true)}
           onGrabKit={handleGrabKit}
           onCustomizeKit={handleCustomizeKit}
         />
@@ -93,47 +113,123 @@ export default function App() {
 
       {view === 'kits' && (
         <KitsGallery
+          user={user}
           onGoHome={goHome}
-          onOpenWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+          onGoWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+          onGoKits={goKits}
+          onGoSubmit={goSubmit}
+          onGoAccount={goAccount}
+          onGoPrivacy={goPrivacy}
+          onOpenAuth={() => setAuthOpen(true)}
           onGrabKit={handleGrabKit}
           onCustomizeKit={handleCustomizeKit}
         />
       )}
 
+      {view === 'submit' && (
+        <SubmitPage
+          config={config}
+          user={user}
+          onGoHome={goHome}
+          onGoWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+          onGoKits={goKits}
+          onGoSubmit={goSubmit}
+          onGoAccount={goAccount}
+          onGoPrivacy={goPrivacy}
+          onOpenAuth={() => setAuthOpen(true)}
+        />
+      )}
+
+      {view === 'account' && (
+        <AccountPage
+          user={user}
+          onSignOut={() => setUser(null)}
+          onGoHome={goHome}
+          onGoWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+          onGoKits={goKits}
+          onGoSubmit={goSubmit}
+          onGoAccount={goAccount}
+          onGoPrivacy={goPrivacy}
+          onOpenAuth={() => setAuthOpen(true)}
+        />
+      )}
+
+      {view === 'privacy' && (
+        <PrivacyPage
+          user={user}
+          onGoHome={goHome}
+          onGoWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+          onGoKits={goKits}
+          onGoSubmit={goSubmit}
+          onGoAccount={goAccount}
+          onGoPrivacy={goPrivacy}
+          onOpenAuth={() => setAuthOpen(true)}
+        />
+      )}
+
       {view === 'workbench' && (
-        <div className="grid min-h-[100dvh] grid-cols-1 bg-[#f5f5f4] text-[#18181b] lg:grid-cols-[308px_minmax(0,1fr)]">
-          <SidebarControls
-            config={config}
-            activeKit={activeKit}
-            isDirty={isDirty}
-            onChange={setConfig}
-            onSelectKit={loadKit}
-            onReset={resetConfig}
+        <div className="flex min-h-[100dvh] flex-col bg-[#f5f5f4] text-[#18181b]">
+          <AppHeader
+            activeView="workbench"
+            user={user}
+            onGoHome={goHome}
+            onGoWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
+            onGoKits={goKits}
+            onGoSubmit={goSubmit}
+            onGoAccount={goAccount}
+            onOpenAuth={() => setAuthOpen(true)}
             onOpenExport={() => {
               setGrabbedExport(null);
               setExportOpen(true);
             }}
-            onOpenCssImport={() => setCssImportOpen(true)}
-            onGoHome={goHome}
-            onGoKits={goKits}
-            mobileOpen={mobileOpen}
-            onCloseMobile={() => setMobileOpen(false)}
-          />
-
-          <LiveCanvas
-            config={config}
-            onToggleMode={(mode) => setConfig((prev) => ({ ...prev, previewMode: mode }))}
-            onApplyColors={(colors) => setConfig((prev) => ({ ...prev, colors }))}
             onOpenMobileControls={() => setMobileOpen(true)}
           />
+
+          <div className="grid min-h-[calc(100dvh-52px)] flex-1 grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)]">
+            <SidebarControls
+              config={config}
+              activeKit={activeKit}
+              isDirty={isDirty}
+              onChange={setConfig}
+              onSelectKit={loadKit}
+              onReset={resetConfig}
+              onOpenExport={() => {
+                setGrabbedExport(null);
+                setExportOpen(true);
+              }}
+              onOpenCssImport={() => setCssImportOpen(true)}
+              onGoKits={goKits}
+              mobileOpen={mobileOpen}
+              onCloseMobile={() => setMobileOpen(false)}
+            />
+
+            <LiveCanvas
+              config={config}
+              onToggleMode={(mode) => setConfig((prev) => ({ ...prev, previewMode: mode }))}
+              onApplyColors={(colors) => setConfig((prev) => ({ ...prev, colors }))}
+            />
+          </div>
         </div>
       )}
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onPreviewSignIn={handlePreviewSignIn}
+        onGoPrivacy={goPrivacy}
+      />
 
       <ExportModal
         open={exportOpen}
         onClose={handleCloseExport}
         config={activeExportConfig}
         kitName={activeExportKitName}
+        onPublishKit={() => {
+          if (grabbedExport) {
+            setConfig(grabbedExport.config);
+          }
+          goSubmit();
+        }}
       />
 
       <CssImportModal

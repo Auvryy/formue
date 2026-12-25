@@ -1,0 +1,183 @@
+import { useState } from 'react';
+import { ArrowRight, LogOut, Shield, Trash2 } from 'lucide-react';
+import { AppHeader, type DemoUser } from './AppHeader';
+import { SiteFooter } from './SiteFooter';
+
+interface AccountPageProps {
+  user: DemoUser | null;
+  onSignOut: () => void;
+  onGoHome: () => void;
+  onGoWorkbench: () => void;
+  onGoKits: () => void;
+  onGoSubmit: () => void;
+  onGoAccount: () => void;
+  onGoPrivacy: () => void;
+  onOpenAuth: () => void;
+}
+
+export function AccountPage({
+  user,
+  onSignOut,
+  onGoHome,
+  onGoWorkbench,
+  onGoKits,
+  onGoSubmit,
+  onGoAccount,
+  onGoPrivacy,
+  onOpenAuth,
+}: AccountPageProps) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  return (
+    <div className="flex min-h-[100dvh] flex-col bg-[#f5f5f4] text-[#18181b]">
+      <AppHeader
+        activeView="account"
+        user={user}
+        onGoHome={onGoHome}
+        onGoWorkbench={onGoWorkbench}
+        onGoKits={onGoKits}
+        onGoSubmit={onGoSubmit}
+        onGoAccount={onGoAccount}
+        onOpenAuth={onOpenAuth}
+      />
+
+      <main className="mx-auto w-full max-w-[840px] flex-1 px-5 py-12 sm:px-8 sm:py-16">
+        {!user ? (
+          <div className="rounded-2xl border border-[#e7e7e4] bg-white p-8 text-center">
+            <h1 className="font-wordmark text-[30px] font-medium tracking-[-0.02em] text-[#18181b]">
+              Contributor profile
+            </h1>
+            <p className="mx-auto mt-2 max-w-md text-[14.5px] leading-[1.6] text-[#63636b]">
+              Sign in with GitHub to manage published kits, track add-on PR reviews, and control your contributor profile.
+            </p>
+            <div className="mt-6 flex items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="pressable inline-flex h-9 items-center rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+              >
+                Sign in with GitHub
+              </button>
+              <button
+                type="button"
+                onClick={onGoKits}
+                className="pressable inline-flex h-9 items-center rounded-lg border border-[#e5e5e2] bg-white px-4 text-[13px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+              >
+                Browse starter kits
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* Profile Header */}
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e7e7e4] bg-white p-6">
+              <div className="flex items-center gap-4">
+                <span
+                  aria-hidden="true"
+                  className="flex h-12 w-12 items-center justify-center rounded-full bg-[#18181b] text-[18px] font-medium text-white"
+                >
+                  {user.initial}
+                </span>
+                <div>
+                  <h1 className="font-wordmark text-[26px] font-medium leading-tight tracking-[-0.02em] text-[#18181b]">
+                    @{user.handle}
+                  </h1>
+                  <p className="text-[13px] text-[#6e6e73]">
+                    GitHub contributor · UI preview session
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5 text-[#6e6e73]" />
+                <span>Sign out</span>
+              </button>
+            </section>
+
+            {/* Published Kits */}
+            <section className="rounded-2xl border border-[#e7e7e4] bg-white p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-[15px] font-medium text-[#18181b]">Published kits</h2>
+                <button
+                  type="button"
+                  onClick={onGoSubmit}
+                  className="inline-flex items-center gap-1 text-[13px] font-medium text-[#18181b] hover:text-[#63636b] cursor-pointer"
+                >
+                  <span>Submit a kit</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <p className="mt-3 text-[13.5px] leading-[1.6] text-[#63636b]">
+                No published community kits yet. Dial a design in the workbench and open the Submit tab to generate a verified{' '}
+                <code className="font-code text-[12px] text-[#18181b]">formue/v1</code> kit.
+              </p>
+            </section>
+
+            {/* Privacy & Account Controls */}
+            <section className="rounded-2xl border border-[#e7e7e4] bg-white p-6">
+              <h2 className="text-[15px] font-medium text-[#18181b]">Privacy &amp; account</h2>
+              <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#63636b]">
+                formue stores zero emails and zero third-party avatars. Deleting an account removes your handle and sessions while keeping published{' '}
+                <code className="font-code text-[12px] text-[#18181b]">CC0-1.0</code> kits attributed to Former contributor.
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onGoPrivacy}
+                  className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+                >
+                  <Shield className="h-3.5 w-3.5 text-[#6e6e73]" />
+                  <span>Privacy disclosure</span>
+                </button>
+
+                {!confirmDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete account</span>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmDelete(false);
+                        onSignOut();
+                      }}
+                      className="pressable inline-flex h-8 items-center rounded-lg bg-[#18181b] px-3 text-[12.5px] font-medium text-white cursor-pointer"
+                    >
+                      Confirm delete (preview)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(false)}
+                      className="text-[12.5px] font-medium text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
+      </main>
+
+      <SiteFooter
+        onGoHome={onGoHome}
+        onGoWorkbench={onGoWorkbench}
+        onGoKits={onGoKits}
+        onGoSubmit={onGoSubmit}
+        onGoPrivacy={onGoPrivacy}
+      />
+    </div>
+  );
+}
