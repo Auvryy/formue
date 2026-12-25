@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Check,
   LayoutGrid,
-  Menu,
+  Monitor,
   Moon,
   Plus,
   Search,
   Settings,
+  Smartphone,
   Sun,
   Table2,
   X,
@@ -26,10 +27,10 @@ interface LiveCanvasProps {
   config: TasteConfig;
   onToggleMode: (mode: 'light' | 'dark') => void;
   onApplyColors: (colors: DualModeColors) => void;
-  onOpenMobileControls: () => void;
 }
 
 type CanvasScreen = 'overview' | 'table' | 'settings';
+type FrameViewport = 'desktop' | 'mobile';
 
 const ITEMS = [
   { name: 'Nordic Pay', stage: 'Contract review', amount: '$24,000', due: 'Today', status: 'Active' },
@@ -42,9 +43,9 @@ export function LiveCanvas({
   config,
   onToggleMode,
   onApplyColors,
-  onOpenMobileControls,
 }: LiveCanvasProps) {
   const [screen, setScreen] = useState<CanvasScreen>('overview');
+  const [frameViewport, setFrameViewport] = useState<FrameViewport>('desktop');
   const [autoSave, setAutoSave] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(true);
   const [archiveTarget, setArchiveTarget] = useState<string | null>(null);
@@ -112,7 +113,6 @@ export function LiveCanvas({
     }
   };
 
-  // Escape isolation: closes ONLY preview-modal without bubbling to workbench shortcuts
   useEffect(() => {
     if (!archiveTarget) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -194,54 +194,80 @@ export function LiveCanvas({
 
   const isIconRail = config.sidebar === 'compact-icon';
   const isTopbarOnly = config.sidebar === 'topbar-only';
+  const isMobileFrame = frameViewport === 'mobile';
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col px-3 py-3 sm:px-8 sm:py-6 lg:px-10">
-      {/* Single-Row Outer Canvas Header (0px overflow at 375px) */}
-      <div className="mx-auto mb-4 flex w-full max-w-[960px] items-center justify-between gap-2 sm:mb-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenMobileControls}
-            aria-label="Open controls"
-            className="pressable inline-flex lg:hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e5e5e2] bg-white text-[#18181b] cursor-pointer"
-          >
-            <Menu className="h-4 w-4" />
-          </button>
-
-          <div
-            role="tablist"
-            aria-label="Preview screens"
-            className="inline-flex items-center rounded-[10px] bg-[#eaeae7]/80 p-0.5 sm:p-1"
-          >
-            {(
-              [
-                { id: 'overview', label: 'Overview' },
-                { id: 'table', label: 'Table' },
-                { id: 'settings', label: 'Settings' },
-              ] as const
-            ).map((v) => {
-              const active = screen === v.id;
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setScreen(v.id)}
-                  className={`rounded-[7px] px-2.5 py-1 text-[12.5px] sm:px-3 sm:text-[13px] font-medium cursor-pointer ${
-                    active
-                      ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                      : 'text-[#6e6e73] hover:text-[#18181b]'
-                  }`}
-                >
-                  {v.label}
-                </button>
-              );
-            })}
-          </div>
+    <main className="flex min-w-0 flex-1 flex-col">
+      {/* Full-Width Anchored Studio Canvas Sub-Toolbar */}
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[#e7e7e4] bg-[#fafaf9] px-3 sm:px-5">
+        <div
+          role="tablist"
+          aria-label="Preview screens"
+          className="inline-flex items-center rounded-[9px] bg-[#efefec] p-0.5"
+        >
+          {(
+            [
+              { id: 'overview', label: 'Overview' },
+              { id: 'table', label: 'Table' },
+              { id: 'settings', label: 'Settings' },
+            ] as const
+          ).map((v) => {
+            const active = screen === v.id;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setScreen(v.id)}
+                className={`rounded-[7px] px-2.5 py-1 text-[12px] sm:px-3 sm:text-[12.5px] font-medium cursor-pointer ${
+                  active
+                    ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                    : 'text-[#6e6e73] hover:text-[#18181b]'
+                }`}
+              >
+                {v.label}
+              </button>
+            );
+          })}
         </div>
 
+        {/* Center Viewport Width Switcher (Desktop | Mobile device preview) */}
+        <div
+          aria-label="Preview viewport width"
+          className="hidden md:inline-flex items-center rounded-[9px] bg-[#efefec] p-0.5"
+        >
+          <button
+            type="button"
+            aria-pressed={frameViewport === 'desktop'}
+            onClick={() => setFrameViewport('desktop')}
+            title="Desktop viewport"
+            className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+              frameViewport === 'desktop'
+                ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                : 'text-[#6e6e73] hover:text-[#18181b]'
+            }`}
+          >
+            <Monitor className="h-3.5 w-3.5" />
+            <span>Desktop</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={frameViewport === 'mobile'}
+            onClick={() => setFrameViewport('mobile')}
+            title="Mobile 390px viewport"
+            className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+              frameViewport === 'mobile'
+                ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                : 'text-[#6e6e73] hover:text-[#18181b]'
+            }`}
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            <span>Mobile</span>
+          </button>
+        </div>
+
+        {/* Right: WCAG Auto-Fix Popover + Light/Dark Preview Mode */}
         <div className="flex shrink-0 items-center gap-1.5">
           <WcagPopover colors={config.colors} onApplyColors={onApplyColors} />
 
@@ -253,7 +279,7 @@ export function LiveCanvas({
                 : 'Switch preview to light mode'
             }
             onClick={() => onToggleMode(config.previewMode === 'light' ? 'dark' : 'light')}
-            className="pressable inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e5e5e2] bg-white px-2 sm:px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#fafaf9] cursor-pointer"
+            className="pressable inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e5e5e2] bg-white px-2.5 text-[12px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
           >
             {config.previewMode === 'light' ? (
               <>
@@ -270,432 +296,442 @@ export function LiveCanvas({
         </div>
       </div>
 
-      {/* Scoped Live App Preview Frame (Zero transform/filter/contain on .pv-root) */}
-      <div className="mx-auto flex w-full max-w-[960px] flex-1 items-start">
+      {/* Architectural Studio Stage */}
+      <div className="studio-stage flex flex-1 items-start justify-center p-3 sm:p-6 lg:p-8">
         <div
-          className="pv-root relative flex w-full overflow-hidden rounded-2xl"
-          data-pv-card={config.card}
-          data-pv-table={config.table}
-          style={pvVars}
+          className={`flex w-full items-start ${
+            isMobileFrame ? 'max-w-[390px]' : 'max-w-[980px]'
+          }`}
         >
-          {/* Preview Navigation Sidebar */}
-          {!isTopbarOnly && (
-            <div
-              data-pv-sidebar={config.sidebar}
-              className="pv-sidebar hidden md:flex shrink-0 flex-col justify-between"
-            >
-              <div>
-                <div
-                  className={`mb-5 flex items-center ${
-                    isIconRail ? 'justify-center' : 'justify-between px-1.5'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="pv-brand-mark flex h-6 w-6 items-center justify-center text-[11px] font-semibold">
-                      A
-                    </span>
-                    {!isIconRail && (
-                      <span className="pv-heading text-[15px] font-semibold">Atelier</span>
-                    )}
-                  </div>
-                  {!isIconRail && <Search className="pv-muted-text h-3.5 w-3.5" />}
-                </div>
-
-                <nav className="space-y-1">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
-                    const active = screen === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-label={isIconRail ? item.label : undefined}
-                        title={isIconRail ? item.label : undefined}
-                        data-active={active}
-                        onClick={() => setScreen(item.id)}
-                        className={`pv-nav-item flex w-full items-center ${
-                          isIconRail ? 'justify-center' : 'justify-between px-2.5'
-                        } py-2 text-[13px] cursor-pointer`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Icon className="h-4 w-4 stroke-[1.7]" />
-                          {!isIconRail && item.label}
-                        </span>
-                        {!isIconRail && item.count !== undefined && (
-                          <span className="pv-mono pv-muted-text text-[11px]">{item.count}</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
-
+          <div
+            className="pv-root relative flex w-full overflow-hidden rounded-2xl"
+            data-pv-card={config.card}
+            data-pv-table={config.table}
+            style={pvVars}
+          >
+            {/* Preview Navigation Sidebar (hidden when Mobile frame or Topbar-only) */}
+            {!isTopbarOnly && !isMobileFrame && (
               <div
-                className={`pv-sidebar-footer flex items-center ${
-                  isIconRail ? 'justify-center' : 'gap-2.5 px-1.5'
-                } pt-4`}
+                data-pv-sidebar={config.sidebar}
+                className="pv-sidebar hidden md:flex shrink-0 flex-col justify-between"
               >
-                <span className="pv-avatar flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-medium">
-                  RL
-                </span>
-                {!isIconRail && (
-                  <div className="min-w-0">
-                    <div className="truncate text-[12.5px] font-medium">Rose Li</div>
-                    <div className="pv-muted-text truncate text-[11px]">Product lead</div>
+                <div>
+                  <div
+                    className={`mb-5 flex items-center ${
+                      isIconRail ? 'justify-center' : 'justify-between px-1.5'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="pv-brand-mark flex h-6 w-6 items-center justify-center text-[11px] font-semibold">
+                        A
+                      </span>
+                      {!isIconRail && (
+                        <span className="pv-heading text-[15px] font-semibold">Atelier</span>
+                      )}
+                    </div>
+                    {!isIconRail && <Search className="pv-muted-text h-3.5 w-3.5" />}
                   </div>
-                )}
-              </div>
-            </div>
-          )}
 
-          {/* Main Preview Workspace */}
-          <div className="flex min-w-0 flex-1 flex-col">
-            {isTopbarOnly && (
-              <div className="pv-topbar flex h-14 items-center justify-between px-4 sm:px-6">
-                <div className="flex items-center gap-4 sm:gap-6">
-                  <span className="pv-heading text-[15px] font-semibold">Atelier</span>
-                  <nav className="flex items-center gap-1">
-                    {navItems.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        data-active={screen === item.id}
-                        onClick={() => setScreen(item.id)}
-                        className="pv-nav-item px-2.5 py-1.5 text-[13px] cursor-pointer"
-                      >
-                        {item.label}
-                      </button>
-                    ))}
+                  <nav className="space-y-1">
+                    {navItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = screen === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-label={isIconRail ? item.label : undefined}
+                          title={isIconRail ? item.label : undefined}
+                          data-active={active}
+                          onClick={() => setScreen(item.id)}
+                          className={`pv-nav-item flex w-full items-center ${
+                            isIconRail ? 'justify-center' : 'justify-between px-2.5'
+                          } py-2 text-[13px] cursor-pointer`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <Icon className="h-4 w-4 stroke-[1.7]" />
+                            {!isIconRail && item.label}
+                          </span>
+                          {!isIconRail && item.count !== undefined && (
+                            <span className="pv-mono pv-muted-text text-[11px]">{item.count}</span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </nav>
                 </div>
-                <span className="pv-muted-text hidden sm:inline text-[12px]">Rose Li</span>
+
+                <div
+                  className={`pv-sidebar-footer flex items-center ${
+                    isIconRail ? 'justify-center' : 'gap-2.5 px-1.5'
+                  } pt-4`}
+                >
+                  <span className="pv-avatar flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-medium">
+                    RL
+                  </span>
+                  {!isIconRail && (
+                    <div className="min-w-0">
+                      <div className="truncate text-[12.5px] font-medium">Rose Li</div>
+                      <div className="pv-muted-text truncate text-[11px]">Product lead</div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
-            <div className="pv-workspace flex-1">
-              {screen === 'overview' && (
-                <div className="pv-stack">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h1 className="pv-heading text-[22px] font-semibold leading-[1.2]">
-                        Q2 Pipeline
-                      </h1>
-                      <p className="pv-muted-text mt-1 text-[13.5px]">
-                        Active contracts closing this month.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setScreen('settings')}
-                      className="pv-btn-primary pressable"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      New deal
-                    </button>
-                  </div>
-
-                  {/* Quarterly Target Card */}
-                  <div className="pv-card">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="pv-muted-text text-[12px] font-medium">
-                        Quarterly target
-                      </span>
-                      <span className="pv-success-text inline-flex items-center gap-1.5 text-[12px] font-medium">
-                        <span className="pv-success-dot h-1.5 w-1.5 rounded-full" />
-                        On track
-                      </span>
-                    </div>
-
-                    <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="flex items-baseline gap-2">
-                        <span className="pv-heading pv-mono text-[28px] font-semibold">
-                          $186k
-                        </span>
-                        <span className="pv-muted-text text-[13.5px]">of $250k</span>
-                      </div>
-                      <span className="pv-mono text-[13px] font-medium">74.4%</span>
-                    </div>
-
-                    <div className="mt-4 flex items-center gap-[3px]" aria-hidden="true">
-                      {Array.from({ length: 32 }).map((_, i) => (
-                        <span
-                          key={i}
-                          data-filled={i < 24}
-                          className="pv-tick h-4 flex-1 rounded-[1.5px]"
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Closing This Week List */}
-                  <div>
-                    <div className="mb-3 flex items-center justify-between">
-                      <h2 className="pv-muted-text text-[13px] font-medium">Closing this week</h2>
-                      <button
-                        type="button"
-                        onClick={() => setScreen('table')}
-                        className="pv-muted-text text-[12.5px] font-medium cursor-pointer"
-                      >
-                        See all
-                      </button>
-                    </div>
-
-                    <div className="pv-list-gap">
-                      {ITEMS.map((item) => (
-                        <div
-                          key={item.name}
-                          className="pv-card pv-card-compact flex items-center justify-between gap-4"
+            {/* Main Preview Workspace */}
+            <div className="flex min-w-0 flex-1 flex-col">
+              {(isTopbarOnly || isMobileFrame) && (
+                <div className="pv-topbar flex h-14 items-center justify-between px-4 sm:px-6">
+                  <div className="flex items-center gap-4 sm:gap-6">
+                    <span className="pv-heading text-[15px] font-semibold">Atelier</span>
+                    <nav className="flex items-center gap-1">
+                      {navItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          data-active={screen === item.id}
+                          onClick={() => setScreen(item.id)}
+                          className="pv-nav-item px-2 py-1 text-[12.5px] cursor-pointer"
                         >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <span className="pv-row-avatar flex h-8 w-8 shrink-0 items-center justify-center text-xs font-semibold">
-                              {item.name[0]}
-                            </span>
-                            <div className="min-w-0">
-                              <div className="truncate text-[13.5px] font-medium">{item.name}</div>
-                              <div className="pv-muted-text truncate text-[12px]">
-                                {item.stage}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="shrink-0 text-right">
-                            <div className="pv-mono text-[13.5px] font-medium">{item.amount}</div>
-                            <div className="pv-muted-text text-[12px]">{item.due}</div>
-                          </div>
-                        </div>
+                          {item.label}
+                        </button>
                       ))}
-                    </div>
+                    </nav>
                   </div>
+                  {!isMobileFrame && (
+                    <span className="pv-muted-text hidden sm:inline text-[12px]">Rose Li</span>
+                  )}
                 </div>
               )}
 
-              {screen === 'table' && (
-                <div className="pv-stack">
-                  <div>
-                    <h1 className="pv-heading text-[22px] font-semibold">Accounts</h1>
-                    <p className="pv-muted-text mt-1 text-[13.5px]">
-                      Live preview of your selected table style and spacing density.
-                    </p>
-                  </div>
-
-                  <div className="pv-table-wrap">
-                    <table className="pv-table">
-                      <thead>
-                        <tr>
-                          <th>Account</th>
-                          <th>Stage</th>
-                          <th>Value</th>
-                          <th>Due</th>
-                          <th className="text-right">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {ITEMS.map((item, idx) => (
-                          <tr key={item.name}>
-                            <td className="font-medium">{item.name}</td>
-                            <td className="pv-muted-text">{item.stage}</td>
-                            <td className="pv-mono">{item.amount}</td>
-                            <td className="pv-muted-text">{item.due}</td>
-                            <td className="text-right">
-                              <button
-                                type="button"
-                                data-testid={idx === 0 ? 'preview-trigger-modal' : undefined}
-                                onClick={(e) => openArchiveModal(item.name, e.currentTarget)}
-                                className="pv-btn-row pressable"
-                              >
-                                Archive
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
-
-              {screen === 'settings' && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    showToast('Workspace settings saved.');
-                  }}
-                  className="pv-stack max-w-[520px]"
-                >
-                  <div>
-                    <h1 className="pv-heading text-[22px] font-semibold">Workspace</h1>
-                    <p className="pv-muted-text mt-1 text-[13.5px]">
-                      Manage defaults for your team workspace.
-                    </p>
-                  </div>
-
-                  <div className="pv-card flex flex-col gap-4">
-                    <div>
-                      <label htmlFor="pv-workspace-name" className="mb-1.5 block text-[13px] font-medium">
-                        Workspace name
-                      </label>
-                      <input
-                        id="pv-workspace-name"
-                        type="text"
-                        defaultValue="Atelier Studio"
-                        className="pv-input"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="pv-workspace-email" className="mb-1.5 block text-[13px] font-medium">
-                        Primary contact
-                      </label>
-                      <input
-                        id="pv-workspace-email"
-                        type="email"
-                        defaultValue="rose@atelier.co"
-                        className="pv-input"
-                      />
-                    </div>
-
-                    <div className="pv-divider-top flex items-center justify-between pt-3">
+              <div className="pv-workspace flex-1">
+                {screen === 'overview' && (
+                  <div className="pv-stack">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="text-[13px] font-medium">Auto-archive closed deals</div>
-                        <div className="pv-muted-text text-[12px]">
-                          Move signed contracts after 14 days
-                        </div>
+                        <h1 className="pv-heading text-[22px] font-semibold leading-[1.2]">
+                          Q2 Pipeline
+                        </h1>
+                        <p className="pv-muted-text mt-1 text-[13.5px]">
+                          Active contracts closing this month.
+                        </p>
                       </div>
                       <button
                         type="button"
-                        role="switch"
-                        aria-label="Auto-archive closed deals"
-                        aria-checked={autoSave}
-                        onClick={() => setAutoSave((v) => !v)}
-                        className="pv-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full cursor-pointer"
-                      >
-                        <span className="pv-switch-thumb inline-block h-3.5 w-3.5 rounded-full" />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="text-[13px] font-medium">Weekly digest</div>
-                        <div className="pv-muted-text text-[12px]">
-                          Summary every Monday morning
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-label="Weekly digest"
-                        aria-checked={weeklyDigest}
-                        onClick={() => setWeeklyDigest((v) => !v)}
-                        className="pv-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full cursor-pointer"
-                      >
-                        <span className="pv-switch-thumb inline-block h-3.5 w-3.5 rounded-full" />
-                      </button>
-                    </div>
-
-                    <div className="pv-divider-top flex flex-wrap items-center justify-end gap-2 pt-3">
-                      <button
-                        type="button"
-                        onClick={() => setScreen('overview')}
-                        className="pv-btn-secondary pressable"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        data-testid="preview-trigger-toast"
+                        onClick={() => setScreen('settings')}
                         className="pv-btn-primary pressable"
                       >
-                        Save changes
+                        <Plus className="h-3.5 w-3.5" />
+                        New deal
                       </button>
                     </div>
-                  </div>
-                </form>
-              )}
-            </div>
-          </div>
 
-          {/* Preset-Faithful Confirmation Modal (fixed on <md mobile, absolute on md+ desktop) */}
-          {archiveTarget && (
-            <div
-              className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4 md:absolute md:inset-0"
-              onClick={closeArchiveModal}
-            >
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Confirm archive"
-                data-testid="preview-modal"
-                onClick={(e) => e.stopPropagation()}
-                className="pv-overlay-surface sheet-enter w-full max-w-[380px] p-5"
-              >
-                <h2 className="pv-heading text-[16px] font-semibold">
-                  Archive {archiveTarget}?
-                </h2>
-                <p className="pv-muted-text mt-1.5 text-[13px] leading-relaxed">
-                  This moves the contract out of your active pipeline. You can restore archived deals from workspace settings.
-                </p>
-                <div className="mt-5 flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={closeArchiveModal}
-                    className="pv-btn-secondary pressable"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const archivedName = archiveTarget;
-                      closeArchiveModal();
-                      showToast(`${archivedName} archived.`);
+                    <div className="pv-card">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="pv-muted-text text-[12px] font-medium">
+                          Quarterly target
+                        </span>
+                        <span className="pv-success-text inline-flex items-center gap-1.5 text-[12px] font-medium">
+                          <span className="pv-success-dot h-1.5 w-1.5 rounded-full" />
+                          On track
+                        </span>
+                      </div>
+
+                      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+                        <div className="flex items-baseline gap-2">
+                          <span className="pv-heading pv-mono text-[28px] font-semibold">
+                            $186k
+                          </span>
+                          <span className="pv-muted-text text-[13.5px]">of $250k</span>
+                        </div>
+                        <span className="pv-mono text-[13px] font-medium">74.4%</span>
+                      </div>
+
+                      <div className="mt-4 flex items-center gap-[3px]" aria-hidden="true">
+                        {Array.from({ length: 32 }).map((_, i) => (
+                          <span
+                            key={i}
+                            data-filled={i < 24}
+                            className="pv-tick h-4 flex-1 rounded-[1.5px]"
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="mb-3 flex items-center justify-between">
+                        <h2 className="pv-muted-text text-[13px] font-medium">Closing this week</h2>
+                        <button
+                          type="button"
+                          onClick={() => setScreen('table')}
+                          className="pv-muted-text text-[12.5px] font-medium cursor-pointer"
+                        >
+                          See all
+                        </button>
+                      </div>
+
+                      <div className="pv-list-gap">
+                        {ITEMS.map((item) => (
+                          <div
+                            key={item.name}
+                            className="pv-card pv-card-compact flex items-center justify-between gap-4"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span className="pv-row-avatar flex h-8 w-8 shrink-0 items-center justify-center text-xs font-semibold">
+                                {item.name[0]}
+                              </span>
+                              <div className="min-w-0">
+                                <div className="truncate text-[13.5px] font-medium">{item.name}</div>
+                                <div className="pv-muted-text truncate text-[12px]">
+                                  {item.stage}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="shrink-0 text-right">
+                              <div className="pv-mono text-[13.5px] font-medium">{item.amount}</div>
+                              <div className="pv-muted-text text-[12px]">{item.due}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {screen === 'table' && (
+                  <div className="pv-stack">
+                    <div>
+                      <h1 className="pv-heading text-[22px] font-semibold">Accounts</h1>
+                      <p className="pv-muted-text mt-1 text-[13.5px]">
+                        Live preview of your selected table style and spacing density.
+                      </p>
+                    </div>
+
+                    <div className="pv-table-wrap">
+                      <table className="pv-table">
+                        <thead>
+                          <tr>
+                            <th>Account</th>
+                            <th>Stage</th>
+                            <th>Value</th>
+                            <th>Due</th>
+                            <th className="text-right">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {ITEMS.map((item, idx) => (
+                            <tr key={item.name}>
+                              <td className="font-medium">{item.name}</td>
+                              <td className="pv-muted-text">{item.stage}</td>
+                              <td className="pv-mono">{item.amount}</td>
+                              <td className="pv-muted-text">{item.due}</td>
+                              <td className="text-right">
+                                <button
+                                  type="button"
+                                  data-testid={idx === 0 ? 'preview-trigger-modal' : undefined}
+                                  onClick={(e) => openArchiveModal(item.name, e.currentTarget)}
+                                  className="pv-btn-row pressable"
+                                >
+                                  Archive
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {screen === 'settings' && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      showToast('Workspace settings saved.');
                     }}
-                    className="pv-btn-primary pressable"
+                    className="pv-stack max-w-[520px]"
                   >
-                    Confirm archive
-                  </button>
-                </div>
+                    <div>
+                      <h1 className="pv-heading text-[22px] font-semibold">Workspace</h1>
+                      <p className="pv-muted-text mt-1 text-[13.5px]">
+                        Manage defaults for your team workspace.
+                      </p>
+                    </div>
+
+                    <div className="pv-card flex flex-col gap-4">
+                      <div>
+                        <label
+                          htmlFor="pv-workspace-name"
+                          className="mb-1.5 block text-[13px] font-medium"
+                        >
+                          Workspace name
+                        </label>
+                        <input
+                          id="pv-workspace-name"
+                          type="text"
+                          defaultValue="Atelier Studio"
+                          className="pv-input"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="pv-workspace-email"
+                          className="mb-1.5 block text-[13px] font-medium"
+                        >
+                          Primary contact
+                        </label>
+                        <input
+                          id="pv-workspace-email"
+                          type="email"
+                          defaultValue="rose@atelier.co"
+                          className="pv-input"
+                        />
+                      </div>
+
+                      <div className="pv-divider-top flex items-center justify-between pt-3">
+                        <div>
+                          <div className="text-[13px] font-medium">Auto-archive closed deals</div>
+                          <div className="pv-muted-text text-[12px]">
+                            Move signed contracts after 14 days
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-label="Auto-archive closed deals"
+                          aria-checked={autoSave}
+                          onClick={() => setAutoSave((v) => !v)}
+                          className="pv-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full cursor-pointer"
+                        >
+                          <span className="pv-switch-thumb inline-block h-3.5 w-3.5 rounded-full" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-[13px] font-medium">Weekly digest</div>
+                          <div className="pv-muted-text text-[12px]">
+                            Summary every Monday morning
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-label="Weekly digest"
+                          aria-checked={weeklyDigest}
+                          onClick={() => setWeeklyDigest((v) => !v)}
+                          className="pv-switch relative inline-flex h-5 w-9 shrink-0 items-center rounded-full cursor-pointer"
+                        >
+                          <span className="pv-switch-thumb inline-block h-3.5 w-3.5 rounded-full" />
+                        </button>
+                      </div>
+
+                      <div className="pv-divider-top flex flex-wrap items-center justify-end gap-2 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => setScreen('overview')}
+                          className="pv-btn-secondary pressable"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          data-testid="preview-trigger-toast"
+                          className="pv-btn-primary pressable"
+                        >
+                          Save changes
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                )}
               </div>
             </div>
-          )}
 
-          {/* Preset-Faithful Toast (fixed on <md mobile, absolute on md+ desktop) */}
-          {toastMessage && (
-            <div
-              role="status"
-              aria-live="polite"
-              data-testid="preview-toast"
-              onMouseEnter={() => {
-                toastPausedRef.current = true;
-                clearToastTimers();
-              }}
-              onMouseLeave={() => {
-                toastPausedRef.current = false;
-                scheduleToastExit(1800);
-              }}
-              onFocus={() => {
-                toastPausedRef.current = true;
-                clearToastTimers();
-              }}
-              onBlur={() => {
-                toastPausedRef.current = false;
-                scheduleToastExit(1800);
-              }}
-              className={`pv-overlay-surface fixed bottom-4 right-4 z-40 flex items-center gap-2.5 px-3.5 py-2.5 text-[13px] md:absolute md:bottom-4 md:right-4 ${
-                toastFading ? 'toast-exit' : 'toast-enter'
-              }`}
-            >
-              <Check className="pv-success-text h-3.5 w-3.5 shrink-0" />
-              <span>{toastMessage}</span>
-              <button
-                type="button"
-                aria-label="Dismiss notification"
-                onClick={dismissToastNow}
-                className="pv-muted-text ml-1 inline-flex h-5 w-5 items-center justify-center rounded cursor-pointer"
+            {archiveTarget && (
+              <div
+                className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4 md:absolute md:inset-0"
+                onClick={closeArchiveModal}
               >
-                <X className="h-3 w-3" />
-              </button>
-            </div>
-          )}
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Confirm archive"
+                  data-testid="preview-modal"
+                  onClick={(e) => e.stopPropagation()}
+                  className="pv-overlay-surface sheet-enter w-full max-w-[380px] p-5"
+                >
+                  <h2 className="pv-heading text-[16px] font-semibold">
+                    Archive {archiveTarget}?
+                  </h2>
+                  <p className="pv-muted-text mt-1.5 text-[13px] leading-relaxed">
+                    This moves the contract out of your active pipeline. You can restore archived deals from workspace settings.
+                  </p>
+                  <div className="mt-5 flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={closeArchiveModal}
+                      className="pv-btn-secondary pressable"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const archivedName = archiveTarget;
+                        closeArchiveModal();
+                        showToast(`${archivedName} archived.`);
+                      }}
+                      className="pv-btn-primary pressable"
+                    >
+                      Confirm archive
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {toastMessage && (
+              <div
+                role="status"
+                aria-live="polite"
+                data-testid="preview-toast"
+                onMouseEnter={() => {
+                  toastPausedRef.current = true;
+                  clearToastTimers();
+                }}
+                onMouseLeave={() => {
+                  toastPausedRef.current = false;
+                  scheduleToastExit(1800);
+                }}
+                onFocus={() => {
+                  toastPausedRef.current = true;
+                  clearToastTimers();
+                }}
+                onBlur={() => {
+                  toastPausedRef.current = false;
+                  scheduleToastExit(1800);
+                }}
+                className={`pv-overlay-surface fixed bottom-4 right-4 z-40 flex items-center gap-2.5 px-3.5 py-2.5 text-[13px] md:absolute md:bottom-4 md:right-4 ${
+                  toastFading ? 'toast-exit' : 'toast-enter'
+                }`}
+              >
+                <Check className="pv-success-text h-3.5 w-3.5 shrink-0" />
+                <span>{toastMessage}</span>
+                <button
+                  type="button"
+                  aria-label="Dismiss notification"
+                  onClick={dismissToastNow}
+                  className="pv-muted-text ml-1 inline-flex h-5 w-5 items-center justify-center rounded cursor-pointer"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </main>
