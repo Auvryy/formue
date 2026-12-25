@@ -509,5 +509,6 @@ export function kitToTasteConfig(kit: TasteKitV1): TasteConfig {
     importedMode: false,
     activeKitSlug: kit.slug,
     forkedFrom: kit.forkedFrom ?? null,
+    activeAddonSlug: null,
   };
 }

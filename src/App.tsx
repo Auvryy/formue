@@ -15,6 +15,7 @@ import { SubmitPage } from './components/SubmitPage';
 import { LandingPage } from './components/landing/LandingPage';
 import { useHashRouter } from './hooks/useHashRouter';
 import { useTasteConfig } from './hooks/useTasteConfig';
+import { getDomainAddon } from './registry/loadAddons';
 import { ensureAllWorkbenchFontsLoaded } from './utils/fonts';
 
 export default function App() {
@@ -94,6 +95,7 @@ export default function App() {
 
   const activeExportConfig = grabbedExport ? grabbedExport.config : config;
   const activeExportKitName = grabbedExport ? grabbedExport.kitName : activeKit?.name;
+  const activeExportAddon = grabbedExport ? null : getDomainAddon(config.activeAddonSlug);
 
   return (
     <>
@@ -224,6 +226,7 @@ export default function App() {
         onClose={handleCloseExport}
         config={activeExportConfig}
         kitName={activeExportKitName}
+        addon={activeExportAddon}
         onPublishKit={() => {
           if (grabbedExport) {
             setConfig(grabbedExport.config);
