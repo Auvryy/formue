@@ -1,13 +1,47 @@
+import { useEffect, useState } from 'react';
+import { ExportModal } from './components/ExportModal';
+import { LiveCanvas } from './components/LiveCanvas';
+import { SidebarControls } from './components/SidebarControls';
+import { useTasteConfig } from './utils/urlState';
+
 export default function App() {
+  const { config, setConfig, resetConfig } = useTasteConfig();
+  const [exportOpen, setExportOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setExportOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
-    <main className="grid min-h-[100dvh] place-items-center bg-[#0c0c0e] px-6 text-[#f4f4f5]">
-      <div className="max-w-md border border-[#27272e] bg-[#121215] p-8">
-        <h1 className="text-xl font-semibold tracking-tight">formue</h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#90909a]">
-          Visual design-taste workbench for real web applications. Compiles UI presets,
-          spacing density, color tokens, and Anti-Taste guardrails into lean agent skills.
-        </p>
-      </div>
-    </main>
+    <div className="grid min-h-[100dvh] grid-cols-1 bg-[#f5f5f4] text-[#18181b] lg:grid-cols-[308px_minmax(0,1fr)]">
+      <SidebarControls
+        config={config}
+        onChange={setConfig}
+        onReset={resetConfig}
+        onOpenExport={() => setExportOpen(true)}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
+
+      <LiveCanvas
+        config={config}
+        onToggleMode={(mode) => setConfig((prev) => ({ ...prev, previewMode: mode }))}
+        onOpenMobileControls={() => setMobileOpen(true)}
+      />
+
+      <ExportModal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        config={config}
+      />
+    </div>
   );
 }

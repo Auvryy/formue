@@ -1,0 +1,27 @@
+import { DEFAULT_BANNED_IDS } from './antiTaste';
+import { COLOR_PALETTES } from './palettes';
+import type { TasteConfig } from './types';
+
+export * from './types';
+export * from './sidebars';
+export * from './cards';
+export * from './tables';
+export * from './controls';
+export * from './density';
+export * from './fonts';
+export * from './palettes';
+export * from './antiTaste';
+
+export const DEFAULT_CONFIG: TasteConfig = {
+  sidebar: 'floating-rail',
+  card: 'crisp-border',
+  table: 'hairline-rows',
+  control: 'subtle',
+  density: 'comfortable',
+  fontPairing: 'swiss-grotesque',
+  paletteId: COLOR_PALETTES[0].id,
+  colors: structuredClone(COLOR_PALETTES[0].colors),
+  previewMode: 'light',
+  bannedRuleIds: [...DEFAULT_BANNED_IDS],
+  customBans: [],
+};
