@@ -1,19 +1,95 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_CONFIG, type TasteConfig } from '../presets';
 import { formatHashRoute, parseHashRoute } from '../core/routeCodec';
+import {
+  getEffectiveBannedRuleIds,
+  kitToTasteConfig,
+  sanitizeCustomBans,
+  type TasteKitV1,
+} from '../core/schema';
 import { decodeTasteToken, encodeTasteToken } from '../core/urlCodec';
+import { getStarterKit, STARTER_KITS } from '../registry/loadKits';
+
+const LOCAL_CUSTOM_BANS_KEY = 'formue:customBans';
+
+function readLocalCustomBans(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(LOCAL_CUSTOM_BANS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? sanitizeCustomBans(parsed) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalCustomBans(bans: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (bans.length === 0) {
+      window.localStorage.removeItem(LOCAL_CUSTOM_BANS_KEY);
+    } else {
+      window.localStorage.setItem(LOCAL_CUSTOM_BANS_KEY, JSON.stringify(bans));
+    }
+  } catch {
+    // Storage quota or private mode
+  }
+}
+
+function getDefaultBaseConfig(): TasteConfig {
+  const flagship = getStarterKit('monochrome-studio') ?? STARTER_KITS[0] ?? null;
+  if (flagship) return kitToTasteConfig(flagship);
+  return structuredClone(DEFAULT_CONFIG);
+}
+
+function resolveInitialConfig(): TasteConfig {
+  const localBans = readLocalCustomBans();
+  if (typeof window !== 'undefined') {
+    const parsed = parseHashRoute(window.location.hash);
+    if (parsed.token) {
+      const decoded = decodeTasteToken(parsed.token);
+      if (decoded) return { ...decoded, customBans: localBans };
+    }
+    if (parsed.kitSlug) {
+      const kit = getStarterKit(parsed.kitSlug);
+      if (kit) return { ...kitToTasteConfig(kit), customBans: localBans };
+    }
+  }
+  return { ...getDefaultBaseConfig(), customBans: localBans };
+}
+
+function configsEqualIgnoringTransient(a: TasteConfig, b: TasteConfig): boolean {
+  if (
+    a.sidebar !== b.sidebar ||
+    a.card !== b.card ||
+    a.table !== b.table ||
+    a.control !== b.control ||
+    a.density !== b.density ||
+    a.fontPairing !== b.fontPairing ||
+    a.paletteId !== b.paletteId ||
+    a.importedMode !== b.importedMode
+  ) {
+    return false;
+  }
+
+  const aBans = [...getEffectiveBannedRuleIds(a)].sort().join(',');
+  const bBans = [...getEffectiveBannedRuleIds(b)].sort().join(',');
+  if (aBans !== bBans) return false;
+  if (a.customBans.length !== b.customBans.length) return false;
+
+  return (
+    JSON.stringify(a.colors.light).toUpperCase() === JSON.stringify(b.colors.light).toUpperCase() &&
+    JSON.stringify(a.colors.dark).toUpperCase() === JSON.stringify(b.colors.dark).toUpperCase()
+  );
+}
 
 export function useTasteConfig(syncToUrl = true) {
-  const [config, setConfig] = useState<TasteConfig>(() => {
-    if (typeof window !== 'undefined') {
-      const parsed = parseHashRoute(window.location.hash);
-      if (parsed.token) {
-        const decoded = decodeTasteToken(parsed.token);
-        if (decoded) return decoded;
-      }
-    }
-    return structuredClone(DEFAULT_CONFIG);
-  });
+  const [config, setConfig] = useState<TasteConfig>(resolveInitialConfig);
+
+  useEffect(() => {
+    writeLocalCustomBans(config.customBans);
+  }, [config.customBans]);
 
   useEffect(() => {
     if (!syncToUrl) return;
@@ -27,18 +103,46 @@ export function useTasteConfig(syncToUrl = true) {
   useEffect(() => {
     const onHashChange = () => {
       const parsed = parseHashRoute(window.location.hash);
+      if (parsed.view !== 'workbench') return;
       if (parsed.token) {
         const decoded = decodeTasteToken(parsed.token);
-        if (decoded) setConfig(decoded);
+        if (decoded) {
+          setConfig((prev) => ({ ...decoded, customBans: prev.customBans }));
+        }
+        return;
+      }
+      if (parsed.kitSlug) {
+        const kit = getStarterKit(parsed.kitSlug);
+        if (kit) {
+          setConfig((prev) => ({ ...kitToTasteConfig(kit), customBans: prev.customBans }));
+        }
       }
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const resetConfig = () => {
-    setConfig(structuredClone(DEFAULT_CONFIG));
-  };
+  const loadKit = useCallback((kit: TasteKitV1) => {
+    setConfig((prev) => ({
+      ...kitToTasteConfig(kit),
+      customBans: prev.customBans,
+    }));
+  }, []);
 
-  return { config, setConfig, resetConfig };
+  const activeKit = useMemo(
+    () => getStarterKit(config.activeKitSlug),
+    [config.activeKitSlug]
+  );
+
+  const isDirty = useMemo(() => {
+    const baseline = activeKit ? kitToTasteConfig(activeKit) : getDefaultBaseConfig();
+    return !configsEqualIgnoringTransient(config, baseline);
+  }, [config, activeKit]);
+
+  const resetConfig = useCallback(() => {
+    const baseline = activeKit ? kitToTasteConfig(activeKit) : getDefaultBaseConfig();
+    setConfig({ ...baseline, customBans: [] });
+  }, [activeKit]);
+
+  return { config, setConfig, resetConfig, loadKit, activeKit, isDirty };
 }
