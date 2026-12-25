@@ -1,0 +1,16 @@
+{
+  "schema": "formue-addon/v1",
+  "slug": "data-table-ergonomics",
+  "name": "Data Table Ergonomics",
+  "summary": "Operational rules for dense filterable tables, sticky headers, and numeric alignment.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "rules": [
+    "Right-align numeric, currency, and duration columns with tabular-nums across headers and cells.",
+    "Keep sticky table headers opaque using bg-surface so scrolling rows never bleed through.",
+    "Provide a clear inline reset-filters action whenever active search or filters return zero rows.",
+    "Cap inline row actions at two visible controls and group secondary actions inside an overflow menu.",
+    "Contain wide tables inside an overflow-x-auto wrapper so 375px viewports never scroll horizontally.",
+    "Mark active sort direction on column headers with aria-sort and crisp directional indicators."
+  ]
+}

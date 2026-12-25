@@ -1,0 +1,16 @@
+{
+  "schema": "formue-addon/v1",
+  "slug": "keyboard-ops-focus",
+  "name": "Keyboard Ops & Focus",
+  "summary": "Power-user focus management, command shortcuts, and zero-trap modal accessibility rules.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "rules": [
+    "Render visible focus-visible outlines using the semantic accent token on every interactive control.",
+    "Restore keyboard focus to the triggering element whenever a modal, popover, or drawer closes.",
+    "Handle Escape at the innermost open overlay first without dismissing parent workbench views.",
+    "Keep keyboard shortcut hints subtle in monospace and never hijack native browser text-editing keys.",
+    "Apply inert to off-screen mobile drawers so hidden controls never enter the Tab order.",
+    "Support arrow-key navigation across segmented tablists and menu popovers with proper ARIA roles."
+  ]
+}

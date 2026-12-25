@@ -1,0 +1,16 @@
+{
+  "schema": "formue-addon/v1",
+  "slug": "form-settings-hygiene",
+  "name": "Form & Settings Hygiene",
+  "summary": "Calibrated validation, save states, and destructive confirmation rules for app settings.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "rules": [
+    "Pair every form input with a persistent visible label above the field; never rely on placeholders.",
+    "Render inline field errors beneath the invalid control linked via aria-describedby and role=alert.",
+    "Disable submit buttons while saving or pristine, and show clear non-blocking status feedback.",
+    "Require an explicit confirmation dialog naming the affected resource before destructive deletions.",
+    "Group related settings into calm hairline-separated sections instead of stacked nested cards.",
+    "Preserve user input values on validation failure and move focus to the first invalid field."
+  ]
+}
