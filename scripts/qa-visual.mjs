@@ -182,10 +182,12 @@ async function main() {
       await dialog.waitFor({ state: 'visible' });
       await checkNoOverflow(page, 'export-modal-375');
 
-      // Switch all 4 tabs
+      // Switch all 4 tabs and verify V1.5 Kit JSON action is visible
       for (const tabLabel of ['DESIGN.md', 'tokens.css', 'Install', 'SKILL.md']) {
         await dialog.getByRole('tab', { name: tabLabel }).click();
       }
+      await dialog.getByRole('button', { name: 'Kit JSON' }).waitFor({ state: 'visible' });
+      await checkNoOverflow(page, 'export-modal-375-tabs');
       await page.screenshot({ path: join(OUT_DIR, 'export-375.png'), animations: 'disabled' });
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
@@ -275,6 +277,30 @@ async function main() {
         (await page.getByText('Imported · globals.css').count()) === 0,
         'Selecting built-in palette must clear Imported mode'
       );
+
+      // Verify V1.5 Domain add-on picker compiles into ExportModal SKILL.md (<= 100 lines)
+      await page.getByRole('tab', { name: 'Rules' }).click();
+      const addonTrigger = page.getByTestId('addon-picker-trigger');
+      await addonTrigger.waitFor({ state: 'visible' });
+      await addonTrigger.click();
+      await page.getByRole('menuitem', { name: /Data Table Ergonomics/i }).click();
+      assert(
+        ((await addonTrigger.textContent()) ?? '').includes('Data Table Ergonomics'),
+        'Domain add-on trigger must show selected add-on name'
+      );
+      await page.getByRole('button', { name: /Export SKILL\.md/i }).click();
+      const addonExportDialog = page.getByRole('dialog', { name: 'Export design taste' });
+      await addonExportDialog.waitFor({ state: 'visible' });
+      const skillText = (await addonExportDialog.locator('pre').textContent()) ?? '';
+      assert(
+        skillText.includes('Data Table Ergonomics'),
+        'Compiled SKILL.md must include selected domain add-on rules'
+      );
+      const skillLines = skillText.split('\n').length;
+      assert(skillLines <= 100, `Compiled SKILL.md with add-on must be <= 100 lines, got ${skillLines}`);
+      await addonExportDialog.getByRole('button', { name: 'Kit JSON' }).waitFor({ state: 'visible' });
+      await page.keyboard.press('Escape');
+      await addonExportDialog.waitFor({ state: 'hidden' });
 
       // Verify all 6 kits load cleanly with 0px overflow
       for (const slug of KIT_SLUGS) {
