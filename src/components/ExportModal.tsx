@@ -335,12 +335,12 @@ export function ExportModal({
         )}
 
         {/* Footer: Wrapping Secondary Group Left + Crisp Short Primary Copy Right */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#efefec] bg-white px-4 py-3 sm:px-5">
+        <div className="flex flex-col gap-2.5 border-t border-[#efefec] bg-white px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={handleDownloadZip}
-              className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+              className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2.5 text-[12px] font-medium text-[#18181b] hover:bg-[#f5f5f4] sm:px-3 sm:text-[12.5px] cursor-pointer"
             >
               <Download className="h-3.5 w-3.5 text-[#6e6e73]" />
               <span>Download .zip</span>
@@ -348,7 +348,7 @@ export function ExportModal({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+              className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2.5 text-[12px] font-medium text-[#18181b] hover:bg-[#f5f5f4] sm:px-3 sm:text-[12.5px] cursor-pointer"
             >
               <Link2 className="h-3.5 w-3.5 text-[#6e6e73]" />
               <span>Copy Link</span>
@@ -357,7 +357,7 @@ export function ExportModal({
               type="button"
               onClick={handleExportKitJson}
               title="Download canonical formue/v1 kit JSON for PR submission"
-              className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+              className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2.5 text-[12px] font-medium text-[#18181b] hover:bg-[#f5f5f4] sm:px-3 sm:text-[12.5px] cursor-pointer"
             >
               <FileJson2 className="h-3.5 w-3.5 text-[#6e6e73]" />
               <span>Kit JSON</span>
@@ -369,7 +369,7 @@ export function ExportModal({
                   onClose();
                   onPublishKit();
                 }}
-                className="pressable inline-flex h-9 items-center rounded-lg px-2.5 text-[12.5px] font-medium text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
+                className="pressable inline-flex h-9 items-center rounded-lg px-2 text-[12px] font-medium text-[#6e6e73] hover:text-[#18181b] sm:px-2.5 sm:text-[12.5px] cursor-pointer"
               >
                 Publish kit →
               </button>
@@ -379,7 +379,7 @@ export function ExportModal({
           <button
             type="button"
             onClick={handleCopy}
-            className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+            className="pressable inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white hover:bg-[#27272a] sm:w-auto cursor-pointer"
           >
             {copied ? (
               <span className="disclosure-enter inline-flex items-center gap-1.5">
