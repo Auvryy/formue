@@ -184,7 +184,10 @@ export function FlutedGlassCanvas({
       }) ||
       (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
 
-    if (!gl) return;
+    if (!gl) {
+      canvas.setAttribute('data-webgl', 'fallback');
+      return;
+    }
 
     const compile = (type: number, src: string) => {
       const shader = gl.createShader(type);
@@ -226,39 +229,15 @@ export function FlutedGlassCanvas({
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mouseTarget = { x: 0.5, y: 0.5 };
     const mouseCurrent = { x: 0.5, y: 0.5 };
+    let staticRenderCount = 0;
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, Math.floor(rect.width * dpr));
-      const h = Math.max(1, Math.floor(rect.height * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      gl.viewport(0, 0, w, h);
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      mouseTarget.x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      mouseTarget.y = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
-    };
-
-    resize();
-    window.addEventListener('resize', resize);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    canvas.setAttribute('data-webgl', 'ready');
 
     let rafId = 0;
     let visible = true;
     const start = performance.now();
 
-    const render = (now: number) => {
-      if (!visible) {
-        rafId = 0;
-        return;
-      }
+    const drawFrame = (now: number) => {
       const elapsed = reducedMotion ? 2.4 : (now - start) * 0.001 + 2.2;
       mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.05;
       mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.05;
@@ -278,15 +257,66 @@ export function FlutedGlassCanvas({
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
+      if (reducedMotion) {
+        staticRenderCount += 1;
+        canvas.setAttribute('data-static-renders', String(staticRenderCount));
+      }
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.floor(rect.width * dpr));
+      const h = Math.max(1, Math.floor(rect.height * dpr));
+      const changed = canvas.width !== w || canvas.height !== h;
+      if (changed) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+      if (reducedMotion && changed && staticRenderCount > 0) {
+        drawFrame(0);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      mouseTarget.x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      mouseTarget.y = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
+    };
+
+    const render = (now: number) => {
+      if (!visible || document.hidden) {
+        rafId = 0;
+        return;
+      }
+      drawFrame(now);
       if (!reducedMotion) {
         rafId = window.requestAnimationFrame(render);
       }
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (visible && !rafId && !reducedMotion) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && !rafId && !reducedMotion) {
+        if (visible && !document.hidden && !rafId && !reducedMotion) {
           rafId = window.requestAnimationFrame(render);
         }
       },
@@ -294,13 +324,18 @@ export function FlutedGlassCanvas({
     );
     io.observe(canvas);
 
-    rafId = window.requestAnimationFrame(render);
+    if (reducedMotion) {
+      drawFrame(0);
+    } else {
+      rafId = window.requestAnimationFrame(render);
+    }
 
     return () => {
       io.disconnect();
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
       gl.deleteShader(vs);

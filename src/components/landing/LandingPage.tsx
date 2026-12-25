@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import type { TasteKitV1 } from '../../core/schema';
+import { LANDING_FLAGSHIP_KITS } from '../../registry/loadKits';
+import { KitCard } from '../KitCard';
 import { AntiTasteWipe } from './AntiTasteWipe';
 import { AsciiSpecCompile } from './AsciiSpecCompile';
 import { FlutedGlassCanvas } from './FlutedGlassCanvas';
@@ -8,9 +11,17 @@ import { WorkbenchShowcase } from './WorkbenchShowcase';
 
 interface LandingPageProps {
   onOpenWorkbench: () => void;
+  onOpenKits: () => void;
+  onGrabKit: (kit: TasteKitV1) => void;
+  onCustomizeKit: (kit: TasteKitV1) => void;
 }
 
-export function LandingPage({ onOpenWorkbench }: LandingPageProps) {
+export function LandingPage({
+  onOpenWorkbench,
+  onOpenKits,
+  onGrabKit,
+  onCustomizeKit,
+}: LandingPageProps) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -50,21 +61,28 @@ export function LandingPage({ onOpenWorkbench }: LandingPageProps) {
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-[13.5px] font-medium text-[#525258]">
-            <a href="#showcase" className="transition-colors hover:text-[#18181b]">
+          <nav className="hidden md:flex items-center gap-7 text-[13.5px] font-medium text-[#63636b]">
+            <button
+              type="button"
+              onClick={onOpenKits}
+              className="hover:text-[#18181b] cursor-pointer"
+            >
+              Starter kits
+            </button>
+            <a href="#showcase" className="hover:text-[#18181b]">
               Sandbox
             </a>
-            <a href="#guardrails" className="transition-colors hover:text-[#18181b]">
+            <a href="#guardrails" className="hover:text-[#18181b]">
               Guardrails
             </a>
-            <a href="#specs" className="transition-colors hover:text-[#18181b]">
+            <a href="#specs" className="hover:text-[#18181b]">
               Output
             </a>
             <a
               href="https://github.com/Auvryy/formue"
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-[#18181b]"
+              className="hover:text-[#18181b]"
             >
               GitHub
             </a>
@@ -133,10 +151,10 @@ export function LandingPage({ onOpenWorkbench }: LandingPageProps) {
               <p className="max-w-xs text-[15px] leading-[1.65] text-[#45454b]">
                 Mix real application components, strict 4px/8px density, and explicit Anti-Taste bans inside a quiet live sandbox—then export a lean SKILL.md.
               </p>
-              <div className="font-code mt-5 flex items-center gap-4 text-[11.5px] text-[#63636a]">
+              <div className="font-code mt-5 flex items-center gap-4 text-[11.5px] text-[#63636b]">
                 <span>Zero login</span>
                 <span className="h-3 w-px bg-[#18181b]/15" />
-                <span>&lt; 150 lines</span>
+                <span>≤ 100 lines</span>
                 <span className="h-3 w-px bg-[#18181b]/15" />
                 <span>Tailwind v4</span>
               </div>
@@ -148,6 +166,42 @@ export function LandingPage({ onOpenWorkbench }: LandingPageProps) {
       {/* Section 2: Interactive Flat Workbench Overview Showcase */}
       <div className="relative z-10">
         <WorkbenchShowcase onOpenWorkbench={onOpenWorkbench} />
+
+        {/* Section 2.5: 3-Kit Flagship Starter Strip (Post-Showcase) */}
+        <section
+          id="starter-kits"
+          className="mx-auto w-full max-w-[1120px] border-t border-[#e5e5e1] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-wordmark text-[30px] font-medium leading-[1.1] tracking-[-0.025em] text-[#18181b] sm:text-[38px]">
+                Start from a calibrated kit.
+              </h2>
+              <p className="mt-2 max-w-lg text-[14.5px] leading-[1.6] text-[#63636b]">
+                Grab a WCAG-verified starter spec in one click, or open any kit in the workbench to dial your own rules.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenKits}
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#18181b] hover:text-[#63636b] cursor-pointer"
+            >
+              <span>Browse all 6 kits</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {LANDING_FLAGSHIP_KITS.map((kit) => (
+              <KitCard
+                key={kit.slug}
+                kit={kit}
+                onGrab={onGrabKit}
+                onCustomize={onCustomizeKit}
+              />
+            ))}
+          </div>
+        </section>
 
         {/* Section 3: Light-Mode Clip-Path Anti-Taste Wipe */}
         <AntiTasteWipe />
@@ -178,21 +232,28 @@ export function LandingPage({ onOpenWorkbench }: LandingPageProps) {
           </button>
         </div>
 
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[#eaeae6] pt-6 text-[12.5px] text-[#8a8a90]">
+        <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[#eaeae6] pt-6 text-[12.5px] text-[#6e6e73]">
           <span className="font-wordmark text-[16px] font-medium text-[#18181b]">formue</span>
           <div className="flex items-center gap-6">
+            <button
+              type="button"
+              onClick={onOpenKits}
+              className="hover:text-[#18181b] cursor-pointer"
+            >
+              Starter kits
+            </button>
             <a
               href="https://github.com/Auvryy/formue"
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-[#18181b]"
+              className="hover:text-[#18181b]"
             >
               GitHub
             </a>
             <button
               type="button"
               onClick={onOpenWorkbench}
-              className="transition-colors hover:text-[#18181b] cursor-pointer"
+              className="hover:text-[#18181b] cursor-pointer"
             >
               Workbench
             </button>
