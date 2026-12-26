@@ -371,6 +371,7 @@ export default function App() {
         onClose={handleCloseExport}
         config={activeExportConfig}
         kitName={activeExportKitName}
+        baseKit={grabbedExport ? null : activeKit}
         addon={activeExportAddon}
         isModified={!grabbedExport && isDirty}
         onPublishKit={() => {
