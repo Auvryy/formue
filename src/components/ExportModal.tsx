@@ -5,8 +5,11 @@ import {
   compileDesignMd,
   compileFormueTokensCss,
   compileInstallTargets,
+  compileShadcnTokensCss,
   compileSkillMd,
+  diffConfigFromKit,
   SKILL_MAX_LINES,
+  type InstallTarget,
 } from '../core/compilers';
 import {
   FORMUE_SCHEMA_VERSION,
@@ -22,6 +25,7 @@ interface ExportModalProps {
   onClose: () => void;
   config: TasteConfig;
   kitName?: string;
+  baseKit?: TasteKitV1 | null;
   addon?: DomainSkillAddonV1 | null;
   isModified?: boolean;
   onPublishKit?: () => void;
@@ -41,14 +45,15 @@ export function ExportModal({
   onClose,
   config,
   kitName,
+  baseKit = null,
   addon = null,
   isModified = false,
   onPublishKit,
 }: ExportModalProps) {
   const [tab, setTab] = useState<ExportTabId>('skill');
-  const [agentId, setAgentId] = useState<'claude-antigravity' | 'cursor-mdc' | 'codex-agents'>(
-    'claude-antigravity'
-  );
+  const [tokensFormat, setTokensFormat] = useState<'tailwind-v4' | 'shadcn'>('tailwind-v4');
+  const [showDiff, setShowDiff] = useState(false);
+  const [agentId, setAgentId] = useState<InstallTarget['id']>('claude-antigravity');
   const [copied, setCopied] = useState(false);
   const [linkNotice, setLinkNotice] = useState<string | null>(null);
   const [linkNoticeFading, setLinkNoticeFading] = useState(false);
@@ -62,6 +67,8 @@ export function ExportModal({
     if (open) {
       prevFocusRef.current = document.activeElement as HTMLElement | null;
       setTab('skill');
+      setTokensFormat('tailwind-v4');
+      setShowDiff(false);
       setCopied(false);
       setLinkNotice(null);
       setLinkNoticeFading(false);
@@ -99,6 +106,11 @@ export function ExportModal({
   const skill = useMemo(() => compileSkillMd(config, { kitName, addon }), [config, kitName, addon]);
   const design = useMemo(() => compileDesignMd(config, { kitName, addon }), [config, kitName, addon]);
   const tokensCss = useMemo(() => compileFormueTokensCss(config), [config]);
+  const shadcnCss = useMemo(() => compileShadcnTokensCss(config), [config]);
+  const diffs = useMemo(
+    () => (isModified && baseKit ? diffConfigFromKit(config, baseKit) : []),
+    [isModified, baseKit, config]
+  );
   const installTargets = useMemo(
     () => compileInstallTargets(config, { kitName, addon }),
     [config, kitName, addon]
@@ -116,14 +128,14 @@ export function ExportModal({
   const activeContent = (() => {
     if (tab === 'skill') return skill;
     if (tab === 'design') return design;
-    if (tab === 'tokens') return tokensCss;
+    if (tab === 'tokens') return tokensFormat === 'shadcn' ? shadcnCss : tokensCss;
     return activeTarget.content;
   })();
 
   const subBarFilename = (() => {
     if (tab === 'skill') return 'SKILL.md';
     if (tab === 'design') return 'DESIGN.md';
-    if (tab === 'tokens') return 'formue-tokens.css';
+    if (tab === 'tokens') return tokensFormat === 'shadcn' ? 'shadcn-tokens.css' : 'formue-tokens.css';
     return activeTarget.targetPath;
   })();
 
@@ -131,9 +143,8 @@ export function ExportModal({
     if (tab === 'skill') return `${skillLineCount} / ${SKILL_MAX_LINES} lines`;
     if (tab === 'design') return 'Light & Dark hex + WCAG 2.1';
     if (tab === 'tokens') {
-      return config.importedMode
-        ? 'Existing-App Mode · colors omitted'
-        : 'Tailwind v4 @theme inline';
+      if (config.importedMode) return 'Existing-App Mode · colors omitted';
+      return tokensFormat === 'shadcn' ? 'shadcn/ui :root & .dark' : 'Tailwind v4 @theme inline';
     }
     return activeTarget.alternatePath ? `or ${activeTarget.alternatePath}` : 'Non-destructive setup';
   })();
@@ -283,14 +294,73 @@ export function ExportModal({
 
         {/* 32px Quiet Metadata Sub-Bar */}
         <div className="flex min-h-[32px] flex-wrap items-center justify-between gap-2 border-b border-[#efefec] bg-[#fafaf9] px-4 py-1.5 sm:px-5">
-          <span className="font-code text-[11.5px] font-medium text-[#18181b]">
-            {subBarFilename}
-            {isModified && kitName ? (
-              <span className="ml-2 font-normal text-[#6e6e73]">· Customized from {kitName}</span>
-            ) : null}
-          </span>
-          <span className="font-code text-[11px] text-[#6e6e73]">{subBarMeta}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-code text-[11.5px] font-medium text-[#18181b]">
+              {subBarFilename}
+            </span>
+            {diffs.length > 0 && kitName && (
+              <button
+                type="button"
+                onClick={() => setShowDiff((v) => !v)}
+                aria-expanded={showDiff}
+                className="font-code rounded-md border border-[#e5e5e2] bg-white px-1.5 py-0.5 text-[10.5px] text-[#63636b] hover:text-[#18181b] cursor-pointer"
+              >
+                {diffs.length} {diffs.length === 1 ? 'change' : 'changes'} from {kitName}
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {tab === 'tokens' && (
+              <div className="inline-flex rounded-[7px] bg-[#efefec] p-0.5 text-[11px]">
+                {(
+                  [
+                    { id: 'tailwind-v4', label: 'Tailwind v4' },
+                    { id: 'shadcn', label: 'shadcn/ui' },
+                  ] as const
+                ).map((fmt) => (
+                  <button
+                    key={fmt.id}
+                    type="button"
+                    onClick={() => {
+                      setTokensFormat(fmt.id);
+                      setCopied(false);
+                    }}
+                    className={`rounded-[5px] px-2 py-0.5 font-medium cursor-pointer ${
+                      tokensFormat === fmt.id
+                        ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                        : 'text-[#6e6e73] hover:text-[#18181b]'
+                    }`}
+                  >
+                    {fmt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <span className="font-code text-[11px] text-[#6e6e73]">{subBarMeta}</span>
+          </div>
         </div>
+
+        {/* Optional Base-Kit Diff Breakdown */}
+        {showDiff && diffs.length > 0 && (
+          <div
+            data-testid="export-diff-panel"
+            className="disclosure-enter border-b border-[#efefec] bg-white px-4 py-2.5 sm:px-5"
+          >
+            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {diffs.map((d) => (
+                <div
+                  key={d.label}
+                  className="font-code flex items-center justify-between gap-2 rounded-md bg-[#fafaf9] px-2.5 py-1 text-[11px]"
+                >
+                  <span className="text-[#6e6e73]">{d.label}</span>
+                  <span className="truncate text-[#18181b]">
+                    {d.before} → {d.after}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Existing-App Mode explicit notice on tokens.css */}
         {tab === 'tokens' && config.importedMode && (
