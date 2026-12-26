@@ -201,6 +201,12 @@
   cursor: pointer;
 }
 
+.pv-btn-row[data-active='true'] {
+  background-color: var(--pv-accent);
+  color: var(--pv-accent-fg);
+  border-color: var(--pv-accent);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .pv-btn-primary:hover {
     background-color: color-mix(in oklab, var(--pv-accent) 88%, var(--pv-accent-fg));
