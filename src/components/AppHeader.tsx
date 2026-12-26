@@ -1,4 +1,4 @@
-import { ArrowUpRight, Menu, Search } from 'lucide-react';
+import { ArrowUpRight, Menu, Search, ShoppingBag } from 'lucide-react';
 import type { AppView } from '../core/routeCodec';
 
 export interface DemoUser {
@@ -9,6 +9,7 @@ export interface DemoUser {
 interface AppHeaderProps {
   activeView: AppView;
   user: DemoUser | null;
+  specBagCount?: number;
   onGoHome: () => void;
   onGoWorkbench: () => void;
   onGoKits: () => void;
@@ -16,6 +17,7 @@ interface AppHeaderProps {
   onGoAccount: () => void;
   onOpenAuth: () => void;
   onOpenCommandPalette?: () => void;
+  onOpenSpecBag?: () => void;
   onOpenExport?: () => void;
   onOpenMobileControls?: () => void;
 }
@@ -29,6 +31,7 @@ const NAV_ITEMS: ReadonlyArray<{ id: 'workbench' | 'kits' | 'submit'; label: str
 export function AppHeader({
   activeView,
   user,
+  specBagCount = 0,
   onGoHome,
   onGoWorkbench,
   onGoKits,
@@ -36,6 +39,7 @@ export function AppHeader({
   onGoAccount,
   onOpenAuth,
   onOpenCommandPalette,
+  onOpenSpecBag,
   onOpenExport,
   onOpenMobileControls,
 }: AppHeaderProps) {
@@ -143,6 +147,28 @@ export function AppHeader({
               className="pressable inline-flex h-8 items-center rounded-lg border border-[#e5e5e2] bg-white px-3 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
             >
               Sign in
+            </button>
+          )}
+
+          {activeView === 'workbench' && onOpenSpecBag && (
+            <button
+              type="button"
+              onClick={onOpenSpecBag}
+              data-testid="header-spec-bag-btn"
+              aria-label={`Open Spec Bag (${specBagCount} selected)`}
+              className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2.5 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+            >
+              <ShoppingBag className="h-3.5 w-3.5 text-[#6e6e73]" />
+              <span className="hidden sm:inline">Spec</span>
+              <span
+                className={`font-code inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10.5px] ${
+                  specBagCount > 0
+                    ? 'bg-[#18181b] text-white'
+                    : 'bg-[#f2f2f0] text-[#6e6e73]'
+                }`}
+              >
+                {specBagCount}
+              </span>
             </button>
           )}
 

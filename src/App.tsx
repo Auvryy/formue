@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { TasteConfig } from './presets';
 import type { CssImportResult } from './core/cssImport';
-import { kitToTasteConfig, type TasteKitV1 } from './core/schema';
+import { kitToTasteConfig, sanitizeSelectedBlocks, type TasteKitV1 } from './core/schema';
 import { decodeTasteToken, encodeTasteToken } from './core/urlCodec';
 import { AppHeader } from './components/AppHeader';
+import type { CanvasScreen } from './components/LiveCanvas';
 
 const AccountPage = lazy(() =>
   import('./components/AccountPage').then((m) => ({ default: m.AccountPage }))
@@ -37,6 +38,9 @@ const PrivacyPage = lazy(() =>
 );
 const SidebarControls = lazy(() =>
   import('./components/SidebarControls').then((m) => ({ default: m.SidebarControls }))
+);
+const SpecBagDrawer = lazy(() =>
+  import('./components/SpecBagDrawer').then((m) => ({ default: m.SpecBagDrawer }))
 );
 const SubmitPage = lazy(() =>
   import('./components/SubmitPage').then((m) => ({ default: m.SubmitPage }))
@@ -83,6 +87,8 @@ export default function App() {
     resetConfig,
     loadKit,
     applyAddon,
+    toggleBlock,
+    clearBlocks,
     undo,
     redo,
     canUndo,
@@ -95,6 +101,8 @@ export default function App() {
   const [savedTastes, setSavedTastes] = useState<SavedTasteEntry[]>(loadSavedTastes);
   const [authOpen, setAuthOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [specBagOpen, setSpecBagOpen] = useState(false);
+  const [canvasScreen, setCanvasScreen] = useState<CanvasScreen | undefined>(undefined);
   const [exportOpen, setExportOpen] = useState(false);
   const [cssImportOpen, setCssImportOpen] = useState(false);
   const [grabbedExport, setGrabbedExport] = useState<{
@@ -182,6 +190,8 @@ export default function App() {
       if (e.key === 'Escape') {
         if (commandOpen) {
           setCommandOpen(false);
+        } else if (specBagOpen) {
+          setSpecBagOpen(false);
         } else if (authOpen) {
           setAuthOpen(false);
         } else if (exportOpen) {
@@ -196,7 +206,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, commandOpen, authOpen, exportOpen, cssImportOpen, mobileOpen, undo, redo, setConfig]);
+  }, [view, commandOpen, specBagOpen, authOpen, exportOpen, cssImportOpen, mobileOpen, undo, redo, setConfig]);
 
   const handleGrabKit = (kit: TasteKitV1) => {
     setGrabbedExport({ config: kitToTasteConfig(kit), kitName: kit.name });
@@ -383,6 +393,7 @@ export default function App() {
           <AppHeader
             activeView="workbench"
             user={user}
+            specBagCount={sanitizeSelectedBlocks(config.selectedBlocks).length}
             onGoHome={goHome}
             onGoWorkbench={() => goWorkbench(activeKit?.slug ?? null)}
             onGoKits={goKits}
@@ -390,6 +401,7 @@ export default function App() {
             onGoAccount={goAccount}
             onOpenAuth={() => setAuthOpen(true)}
             onOpenCommandPalette={() => setCommandOpen(true)}
+            onOpenSpecBag={() => setSpecBagOpen(true)}
             onOpenExport={() => {
               setGrabbedExport(null);
               setExportOpen(true);
@@ -425,8 +437,11 @@ export default function App() {
 
             <LiveCanvas
               config={config}
+              initialScreen={canvasScreen}
               onToggleMode={(mode) => setConfig((prev) => ({ ...prev, previewMode: mode }))}
               onApplyColors={(colors) => setConfig((prev) => ({ ...prev, colors }))}
+              onToggleBlock={toggleBlock}
+              onOpenSpecBag={() => setSpecBagOpen(true)}
             />
           </div>
         </div>
@@ -466,6 +481,24 @@ export default function App() {
             open={cssImportOpen}
             onClose={() => setCssImportOpen(false)}
             onApply={handleApplyCssImport}
+          />
+        )}
+
+        {specBagOpen && (
+          <SpecBagDrawer
+            open={specBagOpen}
+            selectedBlocks={sanitizeSelectedBlocks(config.selectedBlocks)}
+            onClose={() => setSpecBagOpen(false)}
+            onRemoveBlock={toggleBlock}
+            onClearBlocks={clearBlocks}
+            onBrowseBlocks={() => {
+              setCanvasScreen('blocks');
+              goWorkbench(activeKit?.slug ?? null);
+            }}
+            onExportBundle={() => {
+              setGrabbedExport(null);
+              setExportOpen(true);
+            }}
           />
         )}
 
