@@ -1,10 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import type { TasteConfig } from './presets';
+import { BLOCK_VARIANTS, type TasteConfig } from './presets';
 import type { CssImportResult } from './core/cssImport';
 import { kitToTasteConfig, sanitizeSelectedBlocks, type TasteKitV1 } from './core/schema';
 import { decodeTasteToken, encodeTasteToken } from './core/urlCodec';
 import { AppHeader } from './components/AppHeader';
 import type { StudioMode } from './components/LiveCanvas';
+
+const ComponentLibraryRail = lazy(() =>
+  import('./components/ComponentLibraryRail').then((m) => ({ default: m.ComponentLibraryRail }))
+);
 
 const AccountPage = lazy(() =>
   import('./components/AccountPage').then((m) => ({ default: m.AccountPage }))
@@ -102,7 +106,11 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [specBagOpen, setSpecBagOpen] = useState(false);
-  const [requestedStudioMode, setRequestedStudioMode] = useState<StudioMode | undefined>(undefined);
+  const [studioMode, setStudioMode] = useState<StudioMode>('site');
+  const [activeBlockId, setActiveBlockId] = useState<string>(BLOCK_VARIANTS[0].id);
+  const [leftRailVisible, setLeftRailVisible] = useState(true);
+  const [rightRailVisible, setRightRailVisible] = useState(true);
+  const [libraryMobileOpen, setLibraryMobileOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [cssImportOpen, setCssImportOpen] = useState(false);
   const [grabbedExport, setGrabbedExport] = useState<{
@@ -199,6 +207,8 @@ export default function App() {
           setGrabbedExport(null);
         } else if (cssImportOpen) {
           setCssImportOpen(false);
+        } else if (libraryMobileOpen) {
+          setLibraryMobileOpen(false);
         } else if (mobileOpen) {
           setMobileOpen(false);
         }
@@ -206,7 +216,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, commandOpen, specBagOpen, authOpen, exportOpen, cssImportOpen, mobileOpen, undo, redo, setConfig]);
+  }, [view, commandOpen, specBagOpen, authOpen, exportOpen, cssImportOpen, libraryMobileOpen, mobileOpen, undo, redo, setConfig]);
 
   const handleGrabKit = (kit: TasteKitV1) => {
     setGrabbedExport({ config: kitToTasteConfig(kit), kitName: kit.name });
@@ -389,7 +399,7 @@ export default function App() {
       )}
 
       {view === 'workbench' && (
-        <div className="flex min-h-[100dvh] flex-col bg-[#f5f5f4] text-[#18181b]">
+        <div className="flex min-h-[100dvh] flex-col bg-[#f5f5f4] text-[#18181b] lg:h-[100dvh] lg:overflow-hidden">
           <AppHeader
             activeView="workbench"
             user={user}
@@ -406,10 +416,51 @@ export default function App() {
               setGrabbedExport(null);
               setExportOpen(true);
             }}
-            onOpenMobileControls={() => setMobileOpen(true)}
+            onOpenMobileControls={() => {
+              setLibraryMobileOpen(false);
+              setMobileOpen(true);
+            }}
           />
 
-          <div className="grid min-h-[calc(100dvh-52px)] flex-1 grid-cols-1 lg:grid-cols-[296px_minmax(0,1fr)]">
+          {/* 3-Pane Website Creator Studio: Left Component Library | Center Live Stage | Right Style Inspector */}
+          <div className="flex min-h-0 flex-1 overflow-hidden">
+            <ComponentLibraryRail
+              selectedBlocks={sanitizeSelectedBlocks(config.selectedBlocks)}
+              activeBlockId={activeBlockId}
+              studioMode={studioMode}
+              desktopVisible={leftRailVisible}
+              mobileOpen={libraryMobileOpen}
+              onPreviewBlock={(blockId) => {
+                setActiveBlockId(blockId);
+                setStudioMode('components');
+              }}
+              onToggleBlock={toggleBlock}
+              onOpenSpecBag={() => setSpecBagOpen(true)}
+              onCloseMobile={() => setLibraryMobileOpen(false)}
+            />
+
+            <LiveCanvas
+              config={config}
+              studioMode={studioMode}
+              activeBlockId={activeBlockId}
+              leftRailVisible={leftRailVisible}
+              rightRailVisible={rightRailVisible}
+              onChangeStudioMode={setStudioMode}
+              onSelectBlock={(blockId) => {
+                setActiveBlockId(blockId);
+                setStudioMode('components');
+              }}
+              onToggleLeftRail={() => setLeftRailVisible((v) => !v)}
+              onToggleRightRail={() => setRightRailVisible((v) => !v)}
+              onOpenLibraryMobile={() => {
+                setMobileOpen(false);
+                setLibraryMobileOpen(true);
+              }}
+              onToggleMode={(mode) => setConfig((prev) => ({ ...prev, previewMode: mode }))}
+              onApplyColors={(colors) => setConfig((prev) => ({ ...prev, colors }))}
+              onToggleBlock={toggleBlock}
+            />
+
             <SidebarControls
               config={config}
               activeKit={activeKit}
@@ -431,18 +482,9 @@ export default function App() {
               }}
               onOpenCssImport={() => setCssImportOpen(true)}
               onGoKits={goKits}
+              desktopVisible={rightRailVisible}
               mobileOpen={mobileOpen}
               onCloseMobile={() => setMobileOpen(false)}
-            />
-
-            <LiveCanvas
-              config={config}
-              requestedStudioMode={requestedStudioMode}
-              onStudioModeHandled={() => setRequestedStudioMode(undefined)}
-              onToggleMode={(mode) => setConfig((prev) => ({ ...prev, previewMode: mode }))}
-              onApplyColors={(colors) => setConfig((prev) => ({ ...prev, colors }))}
-              onToggleBlock={toggleBlock}
-              onOpenSpecBag={() => setSpecBagOpen(true)}
             />
           </div>
         </div>
@@ -493,7 +535,7 @@ export default function App() {
             onRemoveBlock={toggleBlock}
             onClearBlocks={clearBlocks}
             onBrowseBlocks={() => {
-              setRequestedStudioMode('components');
+              setStudioMode('components');
               goWorkbench(activeKit?.slug ?? null);
             }}
             onExportBundle={() => {

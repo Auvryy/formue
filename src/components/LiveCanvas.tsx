@@ -2,9 +2,12 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSPropertie
 import {
   Check,
   LayoutGrid,
-  Minus,
+  Maximize2,
+  Minimize2,
   Monitor,
   Moon,
+  PanelLeft,
+  PanelRight,
   Plus,
   Search,
   Settings,
@@ -23,7 +26,7 @@ import {
 } from '../presets';
 import { getReadableOn } from '../core/color';
 import { sanitizeSelectedBlocks } from '../core/schema';
-import { ArtboardStage, type ZoomSetting } from './ArtboardStage';
+import { ArtboardStage } from './ArtboardStage';
 import { WcagPopover } from './WcagPopover';
 
 const BlockCatalogView = lazy(() =>
@@ -34,12 +37,18 @@ export type StudioMode = 'site' | 'components';
 
 interface LiveCanvasProps {
   config: TasteConfig;
-  requestedStudioMode?: StudioMode;
-  onStudioModeHandled?: () => void;
+  studioMode: StudioMode;
+  activeBlockId: string;
+  leftRailVisible: boolean;
+  rightRailVisible: boolean;
+  onChangeStudioMode: (mode: StudioMode) => void;
+  onSelectBlock: (blockId: string) => void;
+  onToggleLeftRail: () => void;
+  onToggleRightRail: () => void;
+  onOpenLibraryMobile: () => void;
   onToggleMode: (mode: 'light' | 'dark') => void;
   onApplyColors: (colors: DualModeColors) => void;
   onToggleBlock: (blockId: string) => void;
-  onOpenSpecBag: () => void;
 }
 
 type SitePage = 'overview' | 'orders' | 'settings';
@@ -82,22 +91,24 @@ const ORDERS = [
   { name: 'Sora Studio', stage: 'Restock queued', amount: '$9,400', value: 9400, due: 'Mon', status: 'Paused' as const },
 ];
 
-const ZOOM_STEPS = [0.5, 0.65, 0.75, 0.85, 1, 1.15];
-
 export function LiveCanvas({
   config,
-  requestedStudioMode,
-  onStudioModeHandled,
+  studioMode,
+  activeBlockId,
+  leftRailVisible,
+  rightRailVisible,
+  onChangeStudioMode,
+  onSelectBlock,
+  onToggleLeftRail,
+  onToggleRightRail,
+  onOpenLibraryMobile,
   onToggleMode,
   onApplyColors,
   onToggleBlock,
-  onOpenSpecBag,
 }: LiveCanvasProps) {
-  const [studioMode, setStudioMode] = useState<StudioMode>('site');
   const [sitePage, setSitePage] = useState<SitePage>('overview');
   const [frameViewport, setFrameViewport] = useState<FrameViewport>('desktop');
-  const [zoom, setZoom] = useState<ZoomSetting>('fit');
-  const [effectiveScale, setEffectiveScale] = useState<number>(0.8);
+  const [fullscreen, setFullscreen] = useState(false);
   const [tableStatusFilter, setTableStatusFilter] = useState<TableStatusFilter>('All');
   const [tableSortDesc, setTableSortDesc] = useState(true);
   const [autoSave, setAutoSave] = useState(true);
@@ -118,11 +129,16 @@ export function LiveCanvas({
   const selectedSet = useMemo(() => new Set(selectedBlocks), [selectedBlocks]);
 
   useEffect(() => {
-    if (requestedStudioMode) {
-      setStudioMode(requestedStudioMode);
-      onStudioModeHandled?.();
-    }
-  }, [requestedStudioMode, onStudioModeHandled]);
+    if (!fullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [fullscreen]);
 
   const colors = config.colors[config.previewMode];
   const accentFg = getReadableOn(colors.accent);
@@ -271,148 +287,151 @@ export function LiveCanvas({
   const isIconRail = config.sidebar === 'compact-icon';
   const isTopbarOnly = config.sidebar === 'topbar-only';
   const isMobileFrame = frameViewport === 'mobile';
-  const artboardWidth = isMobileFrame ? 390 : 1280;
-
-  const stepZoom = (delta: -1 | 1) => {
-    const current = zoom === 'fit' ? effectiveScale : zoom;
-    if (delta > 0) {
-      const next = ZOOM_STEPS.find((s) => s > current + 0.02) ?? ZOOM_STEPS[ZOOM_STEPS.length - 1];
-      setZoom(next);
-    } else {
-      const reversed = [...ZOOM_STEPS].reverse();
-      const next = reversed.find((s) => s < current - 0.02) ?? ZOOM_STEPS[0];
-      setZoom(next);
-    }
-  };
 
   const hasTopBanner = selectedSet.has('overlays-feedback:top-banner');
   const hasInlineAlert = selectedSet.has('overlays-feedback:inline-alert');
   const hasEditorialFooter = selectedSet.has('headers-footers:editorial-footer');
   const hasStatusBar = selectedSet.has('headers-footers:app-status-bar');
   const hasPricingBlock = selectedBlocks.some((id) => id.startsWith('pricing:'));
+  const hasChipBar = selectedSet.has('search-toolbar:active-chip-bar');
+  const hasSaasCards = selectedSet.has('product-card:saas-catalog');
+  const hasHorizontalRows = selectedSet.has('product-card:horizontal-row');
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col">
-      {/* Clean 2-Mode Studio Tool Sub-Toolbar (Zero Duplicate Navigation) */}
-      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[#e7e7e4] bg-[#fafaf9] px-3 sm:px-5">
-        {/* Left: Formue Studio Mode Switcher (Site Preview vs Component Catalog) */}
-        <div
-          role="tablist"
-          aria-label="Studio workspace mode"
-          className="inline-flex items-center rounded-[9px] bg-[#efefec] p-0.5"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={studioMode === 'site'}
-            onClick={() => setStudioMode('site')}
-            className={`rounded-[7px] px-2.5 py-1 text-[12px] sm:px-3 sm:text-[12.5px] font-medium cursor-pointer ${
-              studioMode === 'site'
-                ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                : 'text-[#6e6e73] hover:text-[#18181b]'
-            }`}
+    <main
+      className={
+        fullscreen
+          ? 'fixed inset-0 z-50 flex min-w-0 flex-col bg-[#efefec]'
+          : 'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden'
+      }
+    >
+      {/* Clean Sticky Studio Sub-Toolbar (DesignPrompts / Website Creator style) */}
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[#e7e7e4] bg-[#fafaf9] px-2.5 sm:px-4">
+        {/* Left: Library Rail Toggle + Studio Mode Switcher (Site Preview vs 1-Component View) */}
+        <div className="flex min-w-0 items-center gap-1.5">
+          {!fullscreen && (
+            <>
+              <button
+                type="button"
+                onClick={onOpenLibraryMobile}
+                aria-label="Open component library"
+                data-testid="mobile-open-library-btn"
+                className="pressable inline-flex lg:hidden h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2 text-[12px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+              >
+                <LayoutGrid className="h-3.5 w-3.5 text-[#6e6e73]" />
+                <span>Library</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onToggleLeftRail}
+                aria-pressed={leftRailVisible}
+                aria-label={leftRailVisible ? 'Hide component library' : 'Show component library'}
+                title={leftRailVisible ? 'Hide component library' : 'Show component library'}
+                className={`pressable hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer ${
+                  leftRailVisible
+                    ? 'border-[#e5e5e2] bg-white text-[#18181b] hover:bg-[#f5f5f4]'
+                    : 'border-transparent bg-transparent text-[#6e6e73] hover:bg-[#efefec] hover:text-[#18181b]'
+                }`}
+              >
+                <PanelLeft className="h-4 w-4" />
+              </button>
+            </>
+          )}
+
+          <div
+            role="tablist"
+            aria-label="Studio workspace mode"
+            className="inline-flex items-center rounded-[9px] bg-[#efefec] p-0.5"
           >
-            Site Preview
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={studioMode === 'components'}
-            onClick={() => setStudioMode('components')}
-            className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] sm:px-3 sm:text-[12.5px] font-medium cursor-pointer ${
-              studioMode === 'components'
-                ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                : 'text-[#6e6e73] hover:text-[#18181b]'
-            }`}
-          >
-            <span>Components</span>
-            {selectedBlocks.length > 0 && (
-              <span className="font-code rounded-full bg-[#18181b] px-1.5 text-[10px] leading-[15px] text-white">
-                {selectedBlocks.length}
-              </span>
-            )}
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={studioMode === 'site'}
+              onClick={() => onChangeStudioMode('site')}
+              className={`rounded-[7px] px-2.5 py-1 text-[12px] sm:text-[12.5px] font-medium cursor-pointer ${
+                studioMode === 'site'
+                  ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                  : 'text-[#6e6e73] hover:text-[#18181b]'
+              }`}
+            >
+              Site Preview
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={studioMode === 'components'}
+              onClick={() => onChangeStudioMode('components')}
+              className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] sm:text-[12.5px] font-medium cursor-pointer ${
+                studioMode === 'components'
+                  ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                  : 'text-[#6e6e73] hover:text-[#18181b]'
+              }`}
+            >
+              <span>Component</span>
+              {selectedBlocks.length > 0 && (
+                <span className="font-code rounded-full bg-[#18181b] px-1.5 text-[10px] leading-[15px] text-white">
+                  {selectedBlocks.length}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Center: Viewport Width + Bounded Artboard Zoom Controls (Site Preview only) */}
-        {studioMode === 'site' && (
-          <div className="hidden md:flex items-center gap-2">
-            <div
-              aria-label="Preview viewport width"
-              className="inline-flex items-center rounded-[9px] bg-[#efefec] p-0.5"
-            >
-              <button
-                type="button"
-                aria-pressed={!isMobileFrame}
-                onClick={() => {
-                  setFrameViewport('desktop');
-                  setZoom('fit');
-                }}
-                title="Desktop 1280px artboard"
-                className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
-                  !isMobileFrame
-                    ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                    : 'text-[#6e6e73] hover:text-[#18181b]'
-                }`}
-              >
-                <Monitor className="h-3.5 w-3.5" />
-                <span>Desktop</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={isMobileFrame}
-                onClick={() => {
-                  setFrameViewport('mobile');
-                  setZoom(1);
-                }}
-                title="Mobile 390px artboard"
-                className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
-                  isMobileFrame
-                    ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                    : 'text-[#6e6e73] hover:text-[#18181b]'
-                }`}
-              >
-                <Smartphone className="h-3.5 w-3.5" />
-                <span>Mobile</span>
-              </button>
-            </div>
-
-            <div
-              aria-label="Artboard zoom controls"
-              className="inline-flex items-center rounded-[9px] border border-[#e5e5e2] bg-white p-0.5"
-            >
-              <button
-                type="button"
-                aria-label="Zoom out artboard"
-                onClick={() => stepZoom(-1)}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-[6px] text-[#6e6e73] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
-              >
-                <Minus className="h-3 w-3" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setZoom(zoom === 'fit' ? 1 : 'fit')}
-                title="Toggle Fit vs 100% zoom"
-                className="font-code px-2 text-[11px] font-medium text-[#18181b] hover:text-[#63636b] cursor-pointer"
-              >
-                {zoom === 'fit'
-                  ? `Fit ${Math.round(effectiveScale * 100)}%`
-                  : `${Math.round(zoom * 100)}%`}
-              </button>
-              <button
-                type="button"
-                aria-label="Zoom in artboard"
-                onClick={() => stepZoom(1)}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-[6px] text-[#6e6e73] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
-              >
-                <Plus className="h-3 w-3" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Right: WCAG Popover + Preview Light/Dark Switch */}
+        {/* Right: Desktop/Mobile + Fullscreen + WCAG + Light/Dark + Style Rail Toggle */}
         <div className="flex shrink-0 items-center gap-1.5">
+          {studioMode === 'site' && (
+            <div className="hidden md:flex items-center gap-1.5">
+              <div
+                aria-label="Preview viewport width"
+                className="inline-flex items-center rounded-[9px] bg-[#efefec] p-0.5"
+              >
+                <button
+                  type="button"
+                  aria-pressed={!isMobileFrame}
+                  onClick={() => setFrameViewport('desktop')}
+                  title="Desktop preview (fit to frame)"
+                  className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+                    !isMobileFrame
+                      ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                      : 'text-[#6e6e73] hover:text-[#18181b]'
+                  }`}
+                >
+                  <Monitor className="h-3.5 w-3.5" />
+                  <span>Desktop</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={isMobileFrame}
+                  onClick={() => setFrameViewport('mobile')}
+                  title="Mobile 360px preview (Poco C85)"
+                  className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+                    isMobileFrame
+                      ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                      : 'text-[#6e6e73] hover:text-[#18181b]'
+                  }`}
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  <span>Mobile</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                aria-label={fullscreen ? 'Exit fullscreen preview' : 'Expand fullscreen preview'}
+                title={fullscreen ? 'Exit fullscreen (Esc)' : 'Expand preview'}
+                onClick={() => setFullscreen((v) => !v)}
+                className="pressable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e5e2] bg-white text-[#6e6e73] hover:bg-[#f5f5f4] hover:text-[#18181b] cursor-pointer"
+              >
+                {fullscreen ? (
+                  <Minimize2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Maximize2 className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
+          )}
+
           <WcagPopover colors={config.colors} onApplyColors={onApplyColors} />
 
           <button
@@ -423,50 +442,69 @@ export function LiveCanvas({
                 : 'Switch preview to light mode'
             }
             onClick={() => onToggleMode(config.previewMode === 'light' ? 'dark' : 'light')}
-            className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2.5 text-[12px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+            className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2 text-[12px] font-medium text-[#18181b] hover:bg-[#f5f5f4] sm:px-2.5 cursor-pointer"
           >
             {config.previewMode === 'light' ? (
               <Sun className="h-3.5 w-3.5 text-[#6e6e73]" />
             ) : (
               <Moon className="h-3.5 w-3.5 text-[#6e6e73]" />
             )}
-            <span className="hidden sm:inline">
-              {config.previewMode === 'light' ? 'Light preview' : 'Dark preview'}
+            <span className="hidden xl:inline">
+              {config.previewMode === 'light' ? 'Light' : 'Dark'}
             </span>
           </button>
+
+          {!fullscreen && (
+            <button
+              type="button"
+              onClick={onToggleRightRail}
+              aria-pressed={rightRailVisible}
+              aria-label={rightRailVisible ? 'Hide style controls' : 'Show style controls'}
+              title={rightRailVisible ? 'Hide style controls' : 'Show style controls'}
+              className={`pressable hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer ${
+                rightRailVisible
+                  ? 'border-[#e5e5e2] bg-white text-[#18181b] hover:bg-[#f5f5f4]'
+                  : 'border-transparent bg-transparent text-[#6e6e73] hover:bg-[#efefec] hover:text-[#18181b]'
+              }`}
+            >
+              <PanelRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Mode A: Dedicated Full-Width Component Catalog Studio */}
+      {/* Mode A: Focused Single-Component Specimen Stage */}
       {studioMode === 'components' ? (
         <Suspense
           fallback={
-            <div className="flex flex-1 items-center justify-center bg-[#f5f5f4] text-[13px] text-[#6e6e73]">
-              Loading component catalog…
+            <div className="flex flex-1 items-center justify-center bg-[#efefec] text-[13px] text-[#6e6e73]">
+              Loading component…
             </div>
           }
         >
           <BlockCatalogView
             config={config}
             pvVars={pvVars}
+            activeBlockId={activeBlockId}
             selectedBlocks={selectedBlocks}
+            onSelectBlock={onSelectBlock}
             onToggleBlock={onToggleBlock}
-            onOpenSpecBag={onOpenSpecBag}
+            onOpenLibraryMobile={onOpenLibraryMobile}
           />
         </Suspense>
       ) : (
-        /* Mode B: Bounded Zoomable Full-Size Website Artboard */
+        /* Mode B: Clean Framed Fit-to-Width Website Viewport */
         <ArtboardStage
-          artboardWidth={artboardWidth}
-          label={isMobileFrame ? 'Mobile · 390px' : 'Desktop · 1280px'}
-          zoom={zoom}
-          onScaleChange={setEffectiveScale}
+          mode={frameViewport}
+          desktopWidth={1280}
+          mobileWidth={360}
+          frameBg={colors.bg}
         >
           <div
             style={pvVars}
             data-pv-card={config.card}
             data-pv-table={config.table}
-            className="pv-root relative flex flex-col overflow-hidden rounded-[18px]"
+            className="pv-root relative flex flex-col overflow-hidden rounded-xl md:rounded-none md:border-0 md:shadow-none"
           >
             {/* Optional Spec-Bag Live Announcement Banner */}
             {hasTopBanner && (
@@ -554,15 +592,15 @@ export function LiveCanvas({
               {/* Simulated Website Main Content Area */}
               <div className="flex min-w-0 flex-1 flex-col">
                 {(isTopbarOnly || isMobileFrame) && (
-                  <div className="pv-topbar flex h-13 items-center justify-between px-5">
-                    <div className="flex items-center gap-6">
-                      <div className="flex items-center gap-2">
+                  <div className="pv-topbar flex h-12 sm:h-13 items-center justify-between gap-2 px-3 sm:px-5">
+                    <div className="flex min-w-0 items-center gap-2.5 sm:gap-6">
+                      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                         <span className="pv-brand-mark flex h-6 w-6 items-center justify-center text-[11px] font-semibold">
                           A
                         </span>
-                        <span className="text-[14px] font-semibold">Atelier</span>
+                        <span className="text-[13.5px] sm:text-[14px] font-semibold">Atelier</span>
                       </div>
-                      <nav aria-label="Simulated app top navigation" className="flex items-center gap-1">
+                      <nav aria-label="Simulated app top navigation" className="flex items-center gap-0.5 sm:gap-1">
                         {siteNavItems.map((item) => {
                           const active = sitePage === item.id;
                           return (
@@ -571,7 +609,7 @@ export function LiveCanvas({
                               type="button"
                               data-active={active}
                               onClick={() => setSitePage(item.id)}
-                              className="pv-nav-item px-2.5 py-1.5 text-[12.5px] cursor-pointer"
+                              className="pv-nav-item px-2 py-1 text-[12px] sm:px-2.5 sm:py-1.5 sm:text-[12.5px] cursor-pointer"
                             >
                               {item.label}
                             </button>
@@ -580,21 +618,21 @@ export function LiveCanvas({
                       </nav>
                     </div>
                     {!isMobileFrame && (
-                      <span className="pv-muted-text text-[12px]">Rose Li</span>
+                      <span className="pv-muted-text hidden sm:inline text-[12px]">Rose Li</span>
                     )}
                   </div>
                 )}
 
                 {/* Compact mobile in-app nav bar when host viewport is <768px & sidebar is hidden */}
                 {!isTopbarOnly && !isMobileFrame && (
-                  <div className="pv-topbar flex md:hidden h-12 items-center justify-between px-4">
-                    <div className="flex items-center gap-2">
+                  <div className="pv-topbar flex md:hidden h-12 items-center justify-between gap-2 px-3">
+                    <div className="flex shrink-0 items-center gap-1.5">
                       <span className="pv-brand-mark flex h-5 w-5 items-center justify-center text-[10px] font-semibold">
                         A
                       </span>
                       <span className="text-[13px] font-semibold">Atelier</span>
                     </div>
-                    <nav aria-label="Simulated mobile app navigation" className="flex items-center gap-1">
+                    <nav aria-label="Simulated mobile app navigation" className="flex items-center gap-0.5">
                       {siteNavItems.map((item) => {
                         const active = sitePage === item.id;
                         return (
@@ -603,7 +641,7 @@ export function LiveCanvas({
                             type="button"
                             data-active={active}
                             onClick={() => setSitePage(item.id)}
-                            className="pv-nav-item px-2 py-1 text-[12px] cursor-pointer"
+                            className="pv-nav-item px-2 py-1 text-[11.5px] cursor-pointer"
                           >
                             {item.label}
                           </button>
@@ -690,8 +728,17 @@ export function LiveCanvas({
                         </div>
                       </div>
 
+                      {/* Optional Spec-Bag Active Filter Chip Bar */}
+                      {hasChipBar && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+                          <span className="pv-badge">Status: In stock</span>
+                          <span className="pv-badge">Region: EU &amp; US</span>
+                          <span className="pv-badge">Fulfillment: Express</span>
+                        </div>
+                      )}
+
                       {/* 3-Column KPI Strip */}
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div className={`grid grid-cols-1 gap-4 ${isMobileFrame ? '' : 'sm:grid-cols-3'}`}>
                         <div className="pv-card pv-card-compact">
                           <div className="pv-muted-text text-[12px] font-medium">Monthly Revenue</div>
                           <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -723,17 +770,51 @@ export function LiveCanvas({
 
                       {/* Featured Catalog Section with Real Editorial Photography */}
                       <div>
-                        <div className="mb-3 flex items-center justify-between">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                           <h2 className="text-[14px] font-medium">Featured Catalog Objects</h2>
                           <button
                             type="button"
-                            onClick={() => setStudioMode('components')}
+                            onClick={() => onChangeStudioMode('components')}
                             className="pv-muted-text text-[12.5px] font-medium cursor-pointer"
                           >
-                            Explore component styles →
+                            Inspect component →
                           </button>
                         </div>
 
+                        {hasHorizontalRows && !hasSaasCards ? (
+                          <div className="space-y-3">
+                            {FEATURED_ITEMS.map((item) => (
+                              <div
+                                key={item.id}
+                                className="pv-card pv-card-compact flex flex-wrap items-center justify-between gap-3"
+                              >
+                                <div className="flex min-w-0 items-center gap-3">
+                                  <div className="pv-block-media h-14 w-16 shrink-0 overflow-hidden">
+                                    <img
+                                      src={item.image}
+                                      alt={item.alt}
+                                      className="h-full w-full object-cover"
+                                    />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="truncate text-[14px] font-medium">{item.title}</div>
+                                    <div className="pv-muted-text truncate text-[12px]">{item.subtitle}</div>
+                                  </div>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-3">
+                                  <span className="pv-mono text-[13.5px] font-medium">{item.price}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => showToast(`Added ${item.title} to draft order.`)}
+                                    className="pv-btn-row pressable"
+                                  >
+                                    Add to order
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
                         <div
                           className={`grid grid-cols-1 gap-5 ${
                             isMobileFrame ? '' : 'sm:grid-cols-3'
@@ -758,18 +839,21 @@ export function LiveCanvas({
                                 </div>
                               </div>
                               <div className="pv-divider-top flex items-center justify-between pt-2.5">
-                                <span className="pv-muted-text text-[12px]">In stock</span>
+                                <span className="pv-muted-text text-[12px]">
+                                  {hasSaasCards ? 'Module · Ready' : 'In stock'}
+                                </span>
                                 <button
                                   type="button"
                                   onClick={() => showToast(`Added ${item.title} to draft order.`)}
                                   className="pv-btn-row pressable"
                                 >
-                                  Add to order
+                                  {hasSaasCards ? 'Enable' : 'Add to order'}
                                 </button>
                               </div>
                             </div>
                           ))}
                         </div>
+                        )}
                       </div>
 
                       {/* Asymmetric Lower Section: Recent Orders + Activity Feed */}
