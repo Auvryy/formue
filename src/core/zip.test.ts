@@ -10,9 +10,11 @@ describe('fflate zip bundle with real unzip UTF-8 verification', () => {
   it('produces a valid zip archive verified by system unzip with multi-byte UTF-8', () => {
     const cfg = structuredClone(DEFAULT_CONFIG);
     cfg.activeKitSlug = 'monochrome-studio';
-    cfg.customBans = ['Enforce ≤ 100 lines — crisp typography (⌘E shortcut)'];
+    cfg.customBans = ['Enforce ≤ 100 lines — crisp typography (Ctrl+E shortcut)'];
+    cfg.selectedBlocks = ['product-card:editorial-portrait', 'headers-footers:editorial-footer'];
 
     const expected = buildTasteBundleFiles(cfg, { kitName: 'Monochrome Studio — V1' });
+    expect(expected['COMPONENTS.md']).toContain('Editorial Portrait Card');
     const zipBytes = buildTasteBundleZip(cfg, { kitName: 'Monochrome Studio — V1' });
     expect(zipBytes.byteLength).toBeGreaterThan(500);
 
