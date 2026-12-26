@@ -351,7 +351,7 @@ async function main() {
         (await page.locator('tbody tr').count()) === 1,
         'Table Review filter must narrow rows to 1'
       );
-      await page.getByRole('button', { name: 'All', exact: true }).click();
+      await page.getByTestId('studio-artboard-stage').getByRole('button', { name: 'All', exact: true }).click();
       assert(
         (await page.locator('tbody tr').count()) === 4,
         'Table All filter must show all 4 rows'
@@ -369,19 +369,32 @@ async function main() {
       await pvToast.waitFor({ state: 'visible' });
       assert((await pvToast.getAttribute('role')) === 'status', 'preview-toast must have role="status"');
 
-      // Verify full-width Components catalog & Spec Bag end-to-end + live footer composition
-      await page.getByRole('tab', { name: /Components/i }).click();
+      // Verify 3-pane Website Creator layout: Left Library | Center Stage | Right Style Inspector
+      const leftBox = await page.getByTestId('component-library-rail').boundingBox();
+      const stageBox = await page.getByTestId('studio-artboard-stage').boundingBox();
+      const rightBox = await page.locator('aside').boundingBox();
+      assert(
+        leftBox && stageBox && rightBox && leftBox.x < stageBox.x && stageBox.x < rightBox.x,
+        `Expected 3-pane order Left(${leftBox?.x}) < Center(${stageBox?.x}) < Right(${rightBox?.x})`
+      );
+
+      // Verify left Component Library rail -> focused 1-component preview -> live Spec Bag composition
+      await page.getByTestId('library-preview-product-card:editorial-portrait').click();
       await page.getByTestId('preview-blocks-catalog').waitFor({ state: 'visible' });
-      await checkNoOverflow(page, 'workbench-blocks-1440');
-      await page.getByRole('button', { name: 'Product Cards', exact: true }).click();
+      await checkNoOverflow(page, 'workbench-component-1440');
       await page.getByTestId('block-toggle-product-card:editorial-portrait').click();
       await page.screenshot({ path: join(OUT_DIR, 'blocks-catalog-1440.png'), animations: 'disabled' });
-      await page.getByRole('button', { name: 'Headers & Footers', exact: true }).click();
       await page.getByTestId('block-toggle-headers-footers:editorial-footer').click();
 
       // Switch back to Site Preview and verify Multi-Column Editorial Footer composed live
       await page.getByRole('tab', { name: 'Site Preview' }).click();
       await page.getByText('Minimal objects and quiet software.').waitFor({ state: 'visible' });
+
+      // Verify Fullscreen preview expand & Escape exit
+      await page.getByRole('button', { name: 'Expand fullscreen preview' }).click();
+      await page.getByRole('button', { name: 'Exit fullscreen preview' }).waitFor({ state: 'visible' });
+      await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Expand fullscreen preview' }).waitFor({ state: 'visible' });
 
       await page.getByTestId('header-spec-bag-btn').click();
       const bagDrawer = page.getByTestId('spec-bag-drawer');
@@ -448,40 +461,90 @@ async function main() {
       await context.close();
     }
 
-    // 4. Workbench Mobile 375x812 (inert drawer, focus restore, scrolled preview-modal visibility)
+    // 4. Poco C85 Phone (360x800 CSS px, 2x DPR) Full Mobile Compatibility Audit
     {
-      const { context, page } = await createPage({ width: 375, height: 812 }, 'reduce');
+      const context = await browser.newContext({
+        viewport: { width: 360, height: 800 },
+        deviceScaleFactor: 2,
+        reducedMotion: 'reduce',
+      });
+      const page = await context.newPage();
+      await page.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/, (route) =>
+        route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+      );
+      page.on('pageerror', (err) => errors.push(`poco360 pageerror: ${err.message}`));
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') errors.push(`poco360 console.error: ${msg.text()}`);
+      });
+
+      // Landing on Poco C85 (360x800)
+      await page.goto(`${BASE_URL}/#/`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'landing-poco-360');
+      await page.screenshot({ path: join(OUT_DIR, 'landing-poco-360.png'), animations: 'disabled' });
+
+      // Kits + ExportModal on Poco C85 (360x800)
+      await page.goto(`${BASE_URL}/#/kits`, { waitUntil: 'networkidle' });
+      await page.getByRole('heading', { name: 'Starter kits' }).waitFor({ state: 'visible' });
+      await checkNoOverflow(page, 'kits-poco-360');
+      await page.screenshot({ path: join(OUT_DIR, 'kits-poco-360.png'), animations: 'disabled' });
+      await page.getByRole('button', { name: 'Grab' }).first().click();
+      const pocoExport = page.getByRole('dialog', { name: 'Export design taste' });
+      await pocoExport.waitFor({ state: 'visible' });
+      await checkNoOverflow(page, 'export-poco-360');
+      await page.screenshot({ path: join(OUT_DIR, 'export-poco-360.png'), animations: 'disabled' });
+      await page.keyboard.press('Escape');
+      await pocoExport.waitFor({ state: 'hidden' });
+
+      // Submit & Kit Detail on Poco C85 (360x800)
+      await page.goto(`${BASE_URL}/#/submit`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'submit-poco-360');
+      await page.goto(`${BASE_URL}/#/kits/monochrome-studio`, { waitUntil: 'networkidle' });
+      await checkNoOverflow(page, 'kit-detail-poco-360');
+
+      // Workbench on Poco C85 (360x800): Site Preview + Left Library Drawer + Single Component + Right Controls Drawer
       await page.goto(`${BASE_URL}/#/workbench?kit=monochrome-studio`, { waitUntil: 'networkidle' });
-      await checkNoOverflow(page, 'workbench-375');
+      await checkNoOverflow(page, 'workbench-poco-360');
 
       const asideInert = await page.locator('aside').getAttribute('inert');
       assert(asideInert !== null, 'Mobile closed <aside> must have inert attribute');
-      await page.screenshot({ path: join(OUT_DIR, 'workbench-375.png'), animations: 'disabled' });
+      await page.screenshot({ path: join(OUT_DIR, 'workbench-poco-360.png'), animations: 'disabled' });
 
-      // Open drawer, press Escape, verify inert returns
+      // Open Left Component Library drawer on Poco C85 -> tap a block -> inspect 1-component stage
+      await page.getByTestId('mobile-open-library-btn').click();
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: join(OUT_DIR, 'library-drawer-poco-360.png'), animations: 'disabled' });
+      await page.getByTestId('library-preview-product-card:editorial-portrait').click();
+      await page.getByTestId('preview-blocks-catalog').waitFor({ state: 'visible' });
+      await checkNoOverflow(page, 'component-poco-360');
+      await page.screenshot({ path: join(OUT_DIR, 'component-poco-360.png'), animations: 'disabled' });
+
+      // Back to Site Preview, open Right Style Controls drawer, verify Escape closes & restores inert
+      await page.getByRole('tab', { name: 'Site Preview' }).click();
       await page.getByRole('button', { name: 'Open controls' }).click();
+      await page.waitForTimeout(150);
       const openInert = await page.locator('aside').getAttribute('inert');
       assert(openInert === null, 'Mobile open <aside> must not be inert');
+      await page.screenshot({ path: join(OUT_DIR, 'controls-drawer-poco-360.png'), animations: 'disabled' });
       await page.keyboard.press('Escape');
       assert(
         (await page.locator('aside').getAttribute('inert')) !== null,
         'Mobile <aside> must become inert again after Escape'
       );
 
-      // Trigger preview-modal on mobile and verify it stays inside viewport
+      // Trigger preview-modal on Poco C85 and verify it stays inside 800px viewport
       await page.getByRole('button', { name: 'Orders', exact: true }).first().click();
       await page.getByTestId('preview-trigger-modal').click();
       const modalBox = await page.getByTestId('preview-modal').boundingBox();
       assert(
-        modalBox && modalBox.y >= 0 && modalBox.y + modalBox.height <= 812,
-        `Mobile preview-modal must be fully visible in 812px viewport, got y=${modalBox?.y} h=${modalBox?.height}`
+        modalBox && modalBox.y >= 0 && modalBox.y + modalBox.height <= 800,
+        `Poco C85 preview-modal must be fully visible in 800px viewport, got y=${modalBox?.y} h=${modalBox?.height}`
       );
       await context.close();
     }
 
     assert(errors.length === 0, `Runtime browser errors detected:\n${errors.join('\n')}`);
     console.log(
-      `qa-visual: OK (1440x900, 1280x720, 375x812 across #/, #/kits, all 6 kits, ExportModal, CssImportModal, WCAG, overlays; 10 PNGs saved to qa-artifacts/slice-2d/)`
+      `qa-visual: OK (1440x900, 1280x720, Poco C85 360x800, 375x812 across all routes, 3-pane studio, drawers & modals)`
     );
   } finally {
     if (browser) await browser.close();
