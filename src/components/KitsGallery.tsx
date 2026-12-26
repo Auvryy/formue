@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight, Check, Search } from 'lucide-react';
 import type { TasteKitV1 } from '../core/schema';
+import { DOMAIN_ADDONS } from '../registry/loadAddons';
 import { STARTER_KITS } from '../registry/loadKits';
 import { fetchCommunityKits, IS_V2_API_ENABLED, type CommunityKitItem } from '../utils/api';
 import { AppHeader, type DemoUser } from './AppHeader';
@@ -19,9 +20,10 @@ interface KitsGalleryProps {
   onInspectKit: (kit: TasteKitV1) => void;
   onGrabKit: (kit: TasteKitV1) => void;
   onCustomizeKit: (kit: TasteKitV1) => void;
+  onApplyAddon: (addonSlug: string) => void;
 }
 
-type DirectoryTab = 'curated' | 'community';
+type DirectoryTab = 'curated' | 'addons' | 'community';
 type ModeFilter = 'all' | 'light' | 'dark';
 
 export function KitsGallery({
@@ -36,6 +38,7 @@ export function KitsGallery({
   onInspectKit,
   onGrabKit,
   onCustomizeKit,
+  onApplyAddon,
 }: KitsGalleryProps) {
   const [directoryTab, setDirectoryTab] = useState<DirectoryTab>('curated');
   const [modeFilter, setModeFilter] = useState<ModeFilter>('all');
@@ -124,6 +127,19 @@ export function KitsGallery({
             <button
               type="button"
               role="tab"
+              aria-selected={directoryTab === 'addons'}
+              onClick={() => setDirectoryTab('addons')}
+              className={`rounded-[8px] px-3 py-1.5 text-[13px] font-medium cursor-pointer ${
+                directoryTab === 'addons'
+                  ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                  : 'text-[#6e6e73] hover:text-[#18181b]'
+              }`}
+            >
+              Add-ons ({DOMAIN_ADDONS.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={directoryTab === 'community'}
               onClick={() => setDirectoryTab('community')}
               className={`rounded-[8px] px-3 py-1.5 text-[13px] font-medium cursor-pointer ${
@@ -204,6 +220,48 @@ export function KitsGallery({
               </button>
             </div>
           )
+        ) : directoryTab === 'addons' ? (
+          <section
+            aria-label="Official domain add-ons"
+            className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3"
+          >
+            {DOMAIN_ADDONS.map((addon) => (
+              <div
+                key={addon.slug}
+                className="flex flex-col justify-between rounded-2xl border border-[#e7e7e4] bg-white p-6"
+              >
+                <div>
+                  <div className="font-code flex items-center justify-between text-[11px] text-[#6e6e73]">
+                    <span>{addon.schema}</span>
+                    <span>{addon.rules.length} rules · {addon.license}</span>
+                  </div>
+                  <h2 className="mt-2.5 text-[16px] font-medium tracking-[-0.01em] text-[#18181b]">
+                    {addon.name}
+                  </h2>
+                  <p className="mt-1 text-[13px] leading-[1.55] text-[#63636b]">{addon.summary}</p>
+                  <ul className="mt-4 space-y-2 border-t border-[#efefec] pt-4 text-[12.5px] leading-[1.5] text-[#18181b]">
+                    {addon.rules.map((rule) => (
+                      <li key={rule} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6e6e73]" />
+                        <span>{rule}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-5 border-t border-[#efefec] pt-4">
+                  <button
+                    type="button"
+                    onClick={() => onApplyAddon(addon.slug)}
+                    className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#18181b] px-3.5 text-[12.5px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+                  >
+                    <span>Use in workbench</span>
+                    <ArrowRight className="h-3.5 w-3.5 opacity-80" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </section>
         ) : communityKits.length > 0 ? (
           <section
             aria-label="Community starter kits"

@@ -65,6 +65,7 @@ describe('urlCodec & routeCodec', () => {
     expect(parseHashRoute('')).toEqual({
       view: 'landing',
       kitSlug: null,
+      addonSlug: null,
       creatorHandle: null,
       token: null,
       isLegacy: false,
@@ -72,6 +73,7 @@ describe('urlCodec & routeCodec', () => {
     expect(parseHashRoute('#/kits')).toEqual({
       view: 'kits',
       kitSlug: null,
+      addonSlug: null,
       creatorHandle: null,
       token: null,
       isLegacy: false,
@@ -79,6 +81,7 @@ describe('urlCodec & routeCodec', () => {
     expect(parseHashRoute('#/kits/monochrome-studio')).toEqual({
       view: 'kit-detail',
       kitSlug: 'monochrome-studio',
+      addonSlug: null,
       creatorHandle: null,
       token: null,
       isLegacy: false,
@@ -86,6 +89,7 @@ describe('urlCodec & routeCodec', () => {
     expect(parseHashRoute('#/u/auvryy')).toEqual({
       view: 'creator',
       kitSlug: null,
+      addonSlug: null,
       creatorHandle: 'auvryy',
       token: null,
       isLegacy: false,
@@ -100,9 +104,10 @@ describe('urlCodec & routeCodec', () => {
     expect(formatHashRoute({ view: 'submit' })).toBe('#/submit');
     expect(formatHashRoute({ view: 'account' })).toBe('#/account');
     expect(formatHashRoute({ view: 'privacy' })).toBe('#/privacy');
-    expect(parseHashRoute('#/workbench?kit=anodized-ops')).toEqual({
+    expect(parseHashRoute('#/workbench?kit=anodized-ops&addon=data-table-ergonomics')).toEqual({
       view: 'workbench',
       kitSlug: 'anodized-ops',
+      addonSlug: 'data-table-ergonomics',
       creatorHandle: null,
       token: null,
       isLegacy: false,
@@ -110,6 +115,7 @@ describe('urlCodec & routeCodec', () => {
     expect(parseHashRoute('#workbench')).toEqual({
       view: 'workbench',
       kitSlug: null,
+      addonSlug: null,
       creatorHandle: null,
       token: null,
       isLegacy: true,
@@ -117,6 +123,7 @@ describe('urlCodec & routeCodec', () => {
     expect(parseHashRoute('#t=abc123')).toEqual({
       view: 'workbench',
       kitSlug: null,
+      addonSlug: null,
       creatorHandle: null,
       token: 'abc123',
       isLegacy: true,

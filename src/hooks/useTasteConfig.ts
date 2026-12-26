@@ -8,6 +8,7 @@ import {
   type TasteKitV1,
 } from '../core/schema';
 import { decodeTasteToken, encodeTasteToken } from '../core/urlCodec';
+import { getDomainAddon } from '../registry/loadAddons';
 import { getStarterKit, STARTER_KITS } from '../registry/loadKits';
 
 const LOCAL_CUSTOM_BANS_KEY = 'formue:customBans';
@@ -47,13 +48,30 @@ function resolveInitialConfig(): TasteConfig {
   const localBans = readLocalCustomBans();
   if (typeof window !== 'undefined') {
     const parsed = parseHashRoute(window.location.hash);
+    const validAddon =
+      parsed.addonSlug && getDomainAddon(parsed.addonSlug) ? parsed.addonSlug : null;
     if (parsed.token) {
       const decoded = decodeTasteToken(parsed.token);
-      if (decoded) return { ...decoded, customBans: localBans };
+      if (decoded) {
+        return {
+          ...decoded,
+          customBans: localBans,
+          ...(validAddon ? { activeAddonSlug: validAddon } : {}),
+        };
+      }
     }
     if (parsed.kitSlug) {
       const kit = getStarterKit(parsed.kitSlug);
-      if (kit) return { ...kitToTasteConfig(kit), customBans: localBans };
+      if (kit) {
+        return {
+          ...kitToTasteConfig(kit),
+          customBans: localBans,
+          activeAddonSlug: validAddon,
+        };
+      }
+    }
+    if (validAddon) {
+      return { ...getDefaultBaseConfig(), customBans: localBans, activeAddonSlug: validAddon };
     }
   }
   return { ...getDefaultBaseConfig(), customBans: localBans };
@@ -105,18 +123,32 @@ export function useTasteConfig(syncToUrl = true) {
     const onHashChange = () => {
       const parsed = parseHashRoute(window.location.hash);
       if (parsed.view !== 'workbench') return;
+      const validAddon =
+        parsed.addonSlug && getDomainAddon(parsed.addonSlug) ? parsed.addonSlug : null;
       if (parsed.token) {
         const decoded = decodeTasteToken(parsed.token);
         if (decoded) {
-          setConfig((prev) => ({ ...decoded, customBans: prev.customBans }));
+          setConfig((prev) => ({
+            ...decoded,
+            customBans: prev.customBans,
+            ...(validAddon ? { activeAddonSlug: validAddon } : {}),
+          }));
         }
         return;
       }
       if (parsed.kitSlug) {
         const kit = getStarterKit(parsed.kitSlug);
         if (kit) {
-          setConfig((prev) => ({ ...kitToTasteConfig(kit), customBans: prev.customBans }));
+          setConfig((prev) => ({
+            ...kitToTasteConfig(kit),
+            customBans: prev.customBans,
+            activeAddonSlug: validAddon,
+          }));
         }
+        return;
+      }
+      if (validAddon) {
+        setConfig((prev) => ({ ...prev, activeAddonSlug: validAddon }));
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -128,6 +160,11 @@ export function useTasteConfig(syncToUrl = true) {
       ...kitToTasteConfig(kit),
       customBans: prev.customBans,
     }));
+  }, []);
+
+  const applyAddon = useCallback((addonSlug: string | null) => {
+    const valid = addonSlug && getDomainAddon(addonSlug) ? addonSlug : null;
+    setConfig((prev) => ({ ...prev, activeAddonSlug: valid }));
   }, []);
 
   const activeKit = useMemo(
@@ -145,5 +182,5 @@ export function useTasteConfig(syncToUrl = true) {
     setConfig({ ...baseline, customBans: [] });
   }, [activeKit]);
 
-  return { config, setConfig, resetConfig, loadKit, activeKit, isDirty };
+  return { config, setConfig, resetConfig, loadKit, applyAddon, activeKit, isDirty };
 }

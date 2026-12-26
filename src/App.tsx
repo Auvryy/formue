@@ -43,9 +43,8 @@ export default function App() {
     goPrivacy,
     goWorkbench,
   } = useHashRouter();
-  const { config, setConfig, resetConfig, loadKit, activeKit, isDirty } = useTasteConfig(
-    view === 'workbench'
-  );
+  const { config, setConfig, resetConfig, loadKit, applyAddon, activeKit, isDirty } =
+    useTasteConfig(view === 'workbench');
 
   const [user, setUser] = useState<LiveUser | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
@@ -122,6 +121,11 @@ export default function App() {
     goWorkbench(kit.slug);
   };
 
+  const handleApplyAddon = (addonSlug: string) => {
+    applyAddon(addonSlug);
+    goWorkbench(activeKit?.slug ?? null);
+  };
+
   const handleApplyCssImport = (result: CssImportResult) => {
     setConfig((prev) => applyImportedCssToConfig(prev, result));
   };
@@ -190,6 +194,7 @@ export default function App() {
           onInspectKit={(kit) => goKitDetail(kit.slug)}
           onGrabKit={handleGrabKit}
           onCustomizeKit={handleCustomizeKit}
+          onApplyAddon={handleApplyAddon}
         />
       )}
 
