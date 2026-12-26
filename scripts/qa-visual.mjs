@@ -374,6 +374,39 @@ async function main() {
       await checkNoOverflow(page, 'workbench-tokens-1440');
       await page.screenshot({ path: join(OUT_DIR, 'tokens-specimen-1440.png'), animations: 'disabled' });
 
+      // Verify Blocks catalog & Spec Bag end-to-end (Add 2 blocks -> Spec Bag -> Export SKILL.md + COMPONENTS.md)
+      await page.getByRole('tab', { name: /Blocks/i }).click();
+      await page.getByTestId('preview-blocks-catalog').waitFor({ state: 'visible' });
+      await checkNoOverflow(page, 'workbench-blocks-1440');
+      await page.getByTestId('block-toggle-product-card:editorial-portrait').click();
+      await page.getByTestId('block-toggle-headers-footers:editorial-footer').click();
+      await page.screenshot({ path: join(OUT_DIR, 'blocks-catalog-1440.png'), animations: 'disabled' });
+
+      await page.getByTestId('header-spec-bag-btn').click();
+      const bagDrawer = page.getByTestId('spec-bag-drawer');
+      await bagDrawer.waitFor({ state: 'visible' });
+      await bagDrawer.getByText('Editorial Portrait Card').waitFor({ state: 'visible' });
+      await bagDrawer.getByText('Multi-Column Editorial Footer').waitFor({ state: 'visible' });
+      await page.screenshot({ path: join(OUT_DIR, 'spec-bag-1440.png'), animations: 'disabled' });
+
+      await bagDrawer.getByRole('button', { name: /Export Spec/i }).click();
+      const bagExport = page.getByRole('dialog', { name: 'Export design taste' });
+      await bagExport.waitFor({ state: 'visible' });
+      const bagSkill = (await bagExport.locator('pre').textContent()) ?? '';
+      assert(
+        bagSkill.includes('## 5. Selected UI Blocks') && bagSkill.includes('Editorial Portrait Card'),
+        'Compiled SKILL.md must include Spec Bag blocks'
+      );
+      await bagExport.getByRole('tab', { name: 'DESIGN.md' }).click();
+      await bagExport.getByRole('button', { name: /COMPONENTS\.md \(2\)/i }).click();
+      const compText = (await bagExport.locator('pre').textContent()) ?? '';
+      assert(
+        compText.includes('Multi-Column Editorial Footer'),
+        'COMPONENTS.md view must list selected Spec Bag blocks'
+      );
+      await page.keyboard.press('Escape');
+      await bagExport.waitFor({ state: 'hidden' });
+
       // Verify Undo / Redo buttons respond to state changes
       const undoBtn = page.getByRole('button', { name: 'Undo change' });
       const redoBtn = page.getByRole('button', { name: 'Redo change' });
