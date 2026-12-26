@@ -34,11 +34,13 @@ type CanvasScreen = 'overview' | 'table' | 'settings' | 'components';
 type FrameViewport = 'desktop' | 'mobile';
 
 const ITEMS = [
-  { name: 'Nordic Pay', stage: 'Contract review', amount: '$24,000', due: 'Today', status: 'Active' },
-  { name: 'Linear Ops', stage: 'Proposal sent', amount: '$18,500', due: 'Thu', status: 'Active' },
-  { name: 'Kestrel Cloud', stage: 'Security audit', amount: '$14,200', due: 'Fri', status: 'Review' },
-  { name: 'Sora Studio', stage: 'Renewal queued', amount: '$9,400', due: 'Mon', status: 'Paused' },
+  { name: 'Nordic Pay', stage: 'Contract review', amount: '$24,000', value: 24000, due: 'Today', status: 'Active' as const },
+  { name: 'Linear Ops', stage: 'Proposal sent', amount: '$18,500', value: 18500, due: 'Thu', status: 'Active' as const },
+  { name: 'Kestrel Cloud', stage: 'Security audit', amount: '$14,200', value: 14200, due: 'Fri', status: 'Review' as const },
+  { name: 'Sora Studio', stage: 'Renewal queued', amount: '$9,400', value: 9400, due: 'Mon', status: 'Paused' as const },
 ];
+
+type TableStatusFilter = 'All' | 'Active' | 'Review' | 'Paused';
 
 export function LiveCanvas({
   config,
@@ -47,6 +49,8 @@ export function LiveCanvas({
 }: LiveCanvasProps) {
   const [screen, setScreen] = useState<CanvasScreen>('overview');
   const [frameViewport, setFrameViewport] = useState<FrameViewport>('desktop');
+  const [tableStatusFilter, setTableStatusFilter] = useState<TableStatusFilter>('All');
+  const [tableSortDesc, setTableSortDesc] = useState(true);
   const [autoSave, setAutoSave] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(true);
   const [archiveTarget, setArchiveTarget] = useState<string | null>(null);
@@ -193,6 +197,14 @@ export function LiveCanvas({
     { id: 'settings', label: 'Settings', icon: Settings },
     { id: 'components', label: 'Tokens', icon: SlidersHorizontal },
   ];
+
+  const filteredTableItems = useMemo(() => {
+    const rows =
+      tableStatusFilter === 'All'
+        ? ITEMS
+        : ITEMS.filter((item) => item.status === tableStatusFilter);
+    return [...rows].sort((a, b) => (tableSortDesc ? b.value - a.value : a.value - b.value));
+  }, [tableStatusFilter, tableSortDesc]);
 
   const isIconRail = config.sidebar === 'compact-icon';
   const isTopbarOnly = config.sidebar === 'topbar-only';
@@ -505,11 +517,27 @@ export function LiveCanvas({
 
                 {screen === 'table' && (
                   <div className="pv-stack">
-                    <div>
-                      <h1 className="pv-heading text-[22px] font-semibold">Accounts</h1>
-                      <p className="pv-muted-text mt-1 text-[13.5px]">
-                        Live preview of your selected table style and spacing density.
-                      </p>
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div>
+                        <h1 className="pv-heading text-[22px] font-semibold">Accounts</h1>
+                        <p className="pv-muted-text mt-1 text-[13.5px]">
+                          Live preview of your selected table style, filtering, and tabular sorting.
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter accounts by status">
+                        {(['All', 'Active', 'Review', 'Paused'] as const).map((status) => (
+                          <button
+                            key={status}
+                            type="button"
+                            data-active={tableStatusFilter === status ? 'true' : 'false'}
+                            onClick={() => setTableStatusFilter(status)}
+                            className="pv-btn-row pressable"
+                          >
+                            {status}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     <div className="pv-table-wrap">
@@ -517,17 +545,41 @@ export function LiveCanvas({
                         <thead>
                           <tr>
                             <th>Account</th>
-                            <th>Stage</th>
-                            <th>Value</th>
+                            <th>Status</th>
+                            <th>
+                              <button
+                                type="button"
+                                onClick={() => setTableSortDesc((v) => !v)}
+                                className="inline-flex items-center gap-1 font-medium cursor-pointer"
+                              >
+                                <span>Value</span>
+                                <span aria-hidden="true">{tableSortDesc ? '↓' : '↑'}</span>
+                              </button>
+                            </th>
                             <th>Due</th>
                             <th className="text-right">Action</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {ITEMS.map((item, idx) => (
+                          {filteredTableItems.map((item, idx) => (
                             <tr key={item.name}>
-                              <td className="font-medium">{item.name}</td>
-                              <td className="pv-muted-text">{item.stage}</td>
+                              <td className="font-medium">
+                                <div>{item.name}</div>
+                                <div className="pv-muted-text text-[11.5px] font-normal">{item.stage}</div>
+                              </td>
+                              <td>
+                                <span
+                                  className={`pv-badge ${
+                                    item.status === 'Active'
+                                      ? 'pv-badge-success'
+                                      : item.status === 'Review'
+                                        ? 'pv-badge-warning'
+                                        : ''
+                                  }`}
+                                >
+                                  {item.status}
+                                </span>
+                              </td>
                               <td className="pv-mono">{item.amount}</td>
                               <td className="pv-muted-text">{item.due}</td>
                               <td className="text-right">
