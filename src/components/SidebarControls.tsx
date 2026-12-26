@@ -409,7 +409,7 @@ export function SidebarControls({
               type="button"
               disabled={!canUndo}
               onClick={onUndo}
-              title="Undo (⌘Z)"
+              title="Undo (Ctrl+Z)"
               aria-label="Undo change"
               className="pressable inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
             >
@@ -420,7 +420,7 @@ export function SidebarControls({
               type="button"
               disabled={!canRedo}
               onClick={onRedo}
-              title="Redo (⇧⌘Z)"
+              title="Redo (Ctrl+Shift+Z)"
               aria-label="Redo change"
               className="pressable inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
             >
@@ -1113,7 +1113,7 @@ export function SidebarControls({
           >
             <span>Export SKILL.md</span>
             <span className="inline-flex items-center gap-1.5">
-              <kbd className="font-code text-[11px] font-normal text-white/75">⌘E</kbd>
+              <kbd className="font-code text-[11px] font-normal text-white/75">Ctrl+E</kbd>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
             </span>
           </button>

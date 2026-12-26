@@ -114,7 +114,7 @@ export function AppHeader({
               className="pressable hidden sm:inline-flex h-8 items-center gap-2 rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-2.5 text-[12px] text-[#6e6e73] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
             >
               <Search className="h-3.5 w-3.5" />
-              <kbd className="font-code text-[10.5px]">⌘K</kbd>
+              <kbd className="font-code text-[10.5px]">Ctrl+K</kbd>
             </button>
           )}
           {user ? (
@@ -154,7 +154,7 @@ export function AppHeader({
             >
               <span>Export</span>
               <kbd className="font-code hidden sm:inline text-[10.5px] font-normal text-white/75">
-                ⌘E
+                Ctrl+E
               </kbd>
             </button>
           ) : (

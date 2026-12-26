@@ -70,7 +70,7 @@ export function CommandPalette({
         id: 'action-export',
         group: 'Actions',
         label: 'Export SKILL.md, DESIGN.md & tokens.css',
-        meta: '⌘E',
+        meta: 'Ctrl+E',
         keywords: 'export skill design tokens css zip download copy',
         run: () => {
           onClose();
@@ -81,7 +81,7 @@ export function CommandPalette({
         id: 'action-toggle-mode',
         group: 'Actions',
         label: previewMode === 'dark' ? 'Switch preview to Light mode' : 'Switch preview to Dark mode',
-        meta: previewMode === 'dark' ? 'Light' : 'Dark',
+        meta: 'Alt+D',
         keywords: 'theme light dark mode toggle preview',
         run: () => {
           onClose();
