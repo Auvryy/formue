@@ -1,0 +1,57 @@
+{
+  "schema": "formue/v1",
+  "slug": "slate-console",
+  "name": "Slate Console",
+  "summary": "High-density dark observability console with icon rail, crisp 1px cards, zebra tables, and sharp controls.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "compact-icon",
+    "card": "crisp-border",
+    "table": "zebra-striped",
+    "control": "sharp",
+    "density": "compact",
+    "fontPairing": "swiss-grotesque",
+    "paletteId": "nordic-cobalt",
+    "defaultPreviewMode": "dark",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-glassmorphism",
+      "no-centered-dashboards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#1E40AF",
+        "bg": "#F5F7FA",
+        "surface": "#FFFFFF",
+        "muted": "#EBF0F6",
+        "border": "#D6DFE9",
+        "text": "#111827",
+        "textMuted": "#4B5563",
+        "success": "#15803D",
+        "warning": "#B45309",
+        "danger": "#B91C1C"
+      },
+      "dark": {
+        "accent": "#38BDF8",
+        "bg": "#0D1117",
+        "surface": "#141A23",
+        "muted": "#1B2330",
+        "border": "#2A3648",
+        "text": "#F1F5F9",
+        "textMuted": "#94A3B8",
+        "success": "#34D399",
+        "warning": "#FBBF24",
+        "danger": "#F87171"
+      }
+    }
+  }
+}

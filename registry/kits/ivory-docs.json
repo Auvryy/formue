@@ -1,0 +1,56 @@
+{
+  "schema": "formue/v1",
+  "slug": "ivory-docs",
+  "name": "Ivory Docs",
+  "summary": "Spacious technical documentation and API portal with flush navigation, frameless hairlines, and Plex type.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "flush-left",
+    "card": "minimal-hairline",
+    "table": "bordered-grid",
+    "control": "subtle",
+    "density": "spacious",
+    "fontPairing": "technical-plex",
+    "paletteId": "paper-pine",
+    "defaultPreviewMode": "light",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-glassmorphism"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#166534",
+        "bg": "#F9F8F5",
+        "surface": "#FFFFFF",
+        "muted": "#F1EFE9",
+        "border": "#E3E0D7",
+        "text": "#1A1D1A",
+        "textMuted": "#59605A",
+        "success": "#15803D",
+        "warning": "#B45309",
+        "danger": "#B91C1C"
+      },
+      "dark": {
+        "accent": "#4ADE80",
+        "bg": "#111512",
+        "surface": "#181E1A",
+        "muted": "#202822",
+        "border": "#2E3A32",
+        "text": "#F2F5F2",
+        "textMuted": "#97A59B",
+        "success": "#4ADE80",
+        "warning": "#FBBF24",
+        "danger": "#F87171"
+      }
+    }
+  }
+}

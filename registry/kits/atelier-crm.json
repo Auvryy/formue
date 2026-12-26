@@ -1,0 +1,56 @@
+{
+  "schema": "formue/v1",
+  "slug": "atelier-crm",
+  "name": "Atelier CRM",
+  "summary": "Warm editorial client pipeline with floating rail, soft elevation, card rows, and terracotta ink accents.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "floating-rail",
+    "card": "soft-elevated",
+    "table": "card-row",
+    "control": "rounded",
+    "density": "spacious",
+    "fontPairing": "editorial-software",
+    "paletteId": "umber-ochre",
+    "defaultPreviewMode": "light",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-unlabeled-icons"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#9A3412",
+        "bg": "#FAF7F2",
+        "surface": "#FFFFFF",
+        "muted": "#F2ECE3",
+        "border": "#E5DCCE",
+        "text": "#231E1A",
+        "textMuted": "#695E54",
+        "success": "#15803D",
+        "warning": "#B45309",
+        "danger": "#B91C1C"
+      },
+      "dark": {
+        "accent": "#FDBA74",
+        "bg": "#151210",
+        "surface": "#1E1A17",
+        "muted": "#27221E",
+        "border": "#38312B",
+        "text": "#F5F0EA",
+        "textMuted": "#ACA095",
+        "success": "#4ADE80",
+        "warning": "#F59E0B",
+        "danger": "#F87171"
+      }
+    }
+  }
+}
