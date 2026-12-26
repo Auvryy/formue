@@ -317,10 +317,20 @@ async function main() {
       await page.keyboard.press('Escape');
       await addonExportDialog.waitFor({ state: 'hidden' });
 
-      // Verify Cmd+K quick command palette opens, filters, and jumps to Ivory Docs
+      // Verify local Saved Preset creation in Kit Switcher & Ctrl+K palette
+      await page.getByRole('button', { name: /^Kit / }).click();
+      const saveInput = page.locator('#formue-save-preset-input');
+      await saveInput.waitFor({ state: 'visible' });
+      await saveInput.fill('Client Dashboard');
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await page.getByText('Client Dashboard').waitFor({ state: 'visible' });
+      await page.keyboard.press('Escape');
+
+      // Verify Ctrl+K quick command palette opens, shows saved preset, filters, and jumps to Ivory Docs
       await page.keyboard.press('Control+k');
       const cmdDialog = page.getByRole('dialog', { name: 'Quick command palette' });
       await cmdDialog.waitFor({ state: 'visible' });
+      await cmdDialog.getByText('Client Dashboard').waitFor({ state: 'visible' });
       await page.screenshot({ path: join(OUT_DIR, 'command-palette-1440.png'), animations: 'disabled' });
       await cmdDialog.locator('input').fill('ivory');
       await page.keyboard.press('Enter');
