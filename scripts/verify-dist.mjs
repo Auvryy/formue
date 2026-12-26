@@ -119,12 +119,21 @@ for (const file of trackedFiles) {
   }
 }
 
-// 3. Check dist/ for leaked local artifacts or QA PNGs
+// 3. Check dist/ for leaked local artifacts, QA PNGs, and JS chunk size budget (<450 KB)
+const MAX_JS_CHUNK_BYTES = 450 * 1024;
 for (const full of walkFiles(DIST_DIR)) {
   const rel = relative(DIST_DIR, full).replace(/\\/g, '/');
   for (const forbidden of FORBIDDEN_TRACKED_PREFIXES) {
     if (rel === forbidden || rel.startsWith(forbidden)) {
       errors.push(`Forbidden local-only artifact leaked into dist/: ${rel}`);
+    }
+  }
+  if (rel.startsWith('assets/') && rel.endsWith('.js')) {
+    const size = statSync(full).size;
+    if (size > MAX_JS_CHUNK_BYTES) {
+      errors.push(
+        `JS chunk ${rel} is ${(size / 1024).toFixed(1)} kB (exceeds 450 kB performance budget)`
+      );
     }
   }
 }
