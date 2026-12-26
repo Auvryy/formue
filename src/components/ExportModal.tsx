@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, FileJson2, Link2, X } from 'lucide-react';
 import type { TasteConfig } from '../presets';
 import {
+  compileComponentsMd,
   compileDesignMd,
   compileFormueTokensCss,
   compileInstallTargets,
@@ -14,6 +15,7 @@ import {
 import {
   FORMUE_SCHEMA_VERSION,
   getEffectiveBannedRuleIds,
+  sanitizeSelectedBlocks,
   type DomainSkillAddonV1,
   type TasteKitV1,
 } from '../core/schema';
@@ -51,6 +53,7 @@ export function ExportModal({
   onPublishKit,
 }: ExportModalProps) {
   const [tab, setTab] = useState<ExportTabId>('skill');
+  const [designFormat, setDesignFormat] = useState<'design' | 'components'>('design');
   const [tokensFormat, setTokensFormat] = useState<'tailwind-v4' | 'shadcn'>('tailwind-v4');
   const [showDiff, setShowDiff] = useState(false);
   const [agentId, setAgentId] = useState<InstallTarget['id']>('claude-antigravity');
@@ -67,6 +70,7 @@ export function ExportModal({
     if (open) {
       prevFocusRef.current = document.activeElement as HTMLElement | null;
       setTab('skill');
+      setDesignFormat('design');
       setTokensFormat('tailwind-v4');
       setShowDiff(false);
       setCopied(false);
@@ -105,6 +109,14 @@ export function ExportModal({
 
   const skill = useMemo(() => compileSkillMd(config, { kitName, addon }), [config, kitName, addon]);
   const design = useMemo(() => compileDesignMd(config, { kitName, addon }), [config, kitName, addon]);
+  const componentsMd = useMemo(
+    () => compileComponentsMd(config, { kitName, addon }),
+    [config, kitName, addon]
+  );
+  const selectedBlockCount = useMemo(
+    () => sanitizeSelectedBlocks(config.selectedBlocks).length,
+    [config.selectedBlocks]
+  );
   const tokensCss = useMemo(() => compileFormueTokensCss(config), [config]);
   const shadcnCss = useMemo(() => compileShadcnTokensCss(config), [config]);
   const diffs = useMemo(
@@ -127,21 +139,25 @@ export function ExportModal({
 
   const activeContent = (() => {
     if (tab === 'skill') return skill;
-    if (tab === 'design') return design;
+    if (tab === 'design') return designFormat === 'components' ? componentsMd : design;
     if (tab === 'tokens') return tokensFormat === 'shadcn' ? shadcnCss : tokensCss;
     return activeTarget.content;
   })();
 
   const subBarFilename = (() => {
     if (tab === 'skill') return 'SKILL.md';
-    if (tab === 'design') return 'DESIGN.md';
+    if (tab === 'design') return designFormat === 'components' ? 'COMPONENTS.md' : 'DESIGN.md';
     if (tab === 'tokens') return tokensFormat === 'shadcn' ? 'shadcn-tokens.css' : 'formue-tokens.css';
     return activeTarget.targetPath;
   })();
 
   const subBarMeta = (() => {
     if (tab === 'skill') return `${skillLineCount} / ${SKILL_MAX_LINES} lines`;
-    if (tab === 'design') return 'Light & Dark hex + WCAG 2.1';
+    if (tab === 'design') {
+      return designFormat === 'components'
+        ? `${selectedBlockCount} selected block(s)`
+        : 'Light & Dark hex + WCAG 2.1';
+    }
     if (tab === 'tokens') {
       if (config.importedMode) return 'Existing-App Mode · colors omitted';
       return tokensFormat === 'shadcn' ? 'shadcn/ui :root & .dark' : 'Tailwind v4 @theme inline';
@@ -310,6 +326,32 @@ export function ExportModal({
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {tab === 'design' && selectedBlockCount > 0 && (
+              <div className="inline-flex rounded-[7px] bg-[#efefec] p-0.5 text-[11px]">
+                {(
+                  [
+                    { id: 'design', label: 'DESIGN.md' },
+                    { id: 'components', label: `COMPONENTS.md (${selectedBlockCount})` },
+                  ] as const
+                ).map((fmt) => (
+                  <button
+                    key={fmt.id}
+                    type="button"
+                    onClick={() => {
+                      setDesignFormat(fmt.id);
+                      setCopied(false);
+                    }}
+                    className={`rounded-[5px] px-2 py-0.5 font-medium cursor-pointer ${
+                      designFormat === fmt.id
+                        ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
+                        : 'text-[#6e6e73] hover:text-[#18181b]'
+                    }`}
+                  >
+                    {fmt.label}
+                  </button>
+                ))}
+              </div>
+            )}
             {tab === 'tokens' && (
               <div className="inline-flex rounded-[7px] bg-[#efefec] p-0.5 text-[11px]">
                 {(
