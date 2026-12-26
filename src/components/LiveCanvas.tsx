@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
+  ArrowRight,
   Check,
   LayoutGrid,
   Monitor,
@@ -7,6 +8,7 @@ import {
   Plus,
   Search,
   Settings,
+  ShoppingBag,
   SlidersHorizontal,
   Smartphone,
   Sun,
@@ -14,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  BLOCK_VARIANTS,
   getCardPreset,
   getControlPreset,
   getDensityPreset,
@@ -22,15 +25,23 @@ import {
   type TasteConfig,
 } from '../presets';
 import { getReadableOn } from '../core/color';
+import { sanitizeSelectedBlocks } from '../core/schema';
 import { WcagPopover } from './WcagPopover';
+
+const BlockCatalogView = lazy(() =>
+  import('./BlockCatalogView').then((m) => ({ default: m.BlockCatalogView }))
+);
 
 interface LiveCanvasProps {
   config: TasteConfig;
+  initialScreen?: CanvasScreen;
   onToggleMode: (mode: 'light' | 'dark') => void;
   onApplyColors: (colors: DualModeColors) => void;
+  onToggleBlock: (blockId: string) => void;
+  onOpenSpecBag: () => void;
 }
 
-type CanvasScreen = 'overview' | 'table' | 'settings' | 'components';
+export type CanvasScreen = 'overview' | 'table' | 'settings' | 'components' | 'blocks';
 type FrameViewport = 'desktop' | 'mobile';
 
 const ITEMS = [
@@ -44,10 +55,21 @@ type TableStatusFilter = 'All' | 'Active' | 'Review' | 'Paused';
 
 export function LiveCanvas({
   config,
+  initialScreen,
   onToggleMode,
   onApplyColors,
+  onToggleBlock,
+  onOpenSpecBag,
 }: LiveCanvasProps) {
-  const [screen, setScreen] = useState<CanvasScreen>('overview');
+  const [screen, setScreen] = useState<CanvasScreen>(initialScreen ?? 'overview');
+  const selectedBlocks = useMemo(
+    () => sanitizeSelectedBlocks(config.selectedBlocks),
+    [config.selectedBlocks]
+  );
+
+  useEffect(() => {
+    if (initialScreen) setScreen(initialScreen);
+  }, [initialScreen]);
   const [frameViewport, setFrameViewport] = useState<FrameViewport>('desktop');
   const [tableStatusFilter, setTableStatusFilter] = useState<TableStatusFilter>('All');
   const [tableSortDesc, setTableSortDesc] = useState(true);
@@ -192,10 +214,11 @@ export function LiveCanvas({
     icon: typeof LayoutGrid;
     count?: number;
   }> = [
-    { id: 'overview', label: 'Overview', icon: LayoutGrid, count: 4 },
-    { id: 'table', label: 'Pipeline', icon: Table2, count: 26 },
+    { id: 'overview', label: 'Overview', icon: LayoutGrid },
+    { id: 'table', label: 'Records', icon: Table2, count: 4 },
     { id: 'settings', label: 'Settings', icon: Settings },
     { id: 'components', label: 'Tokens', icon: SlidersHorizontal },
+    { id: 'blocks', label: 'Blocks', icon: ShoppingBag, count: selectedBlocks.length || undefined },
   ];
 
   const filteredTableItems = useMemo(() => {
@@ -225,6 +248,7 @@ export function LiveCanvas({
               { id: 'table', label: 'Table' },
               { id: 'settings', label: 'Settings' },
               { id: 'components', label: 'Tokens' },
+              { id: 'blocks', label: 'Blocks' },
             ] as const
           ).map((v) => {
             const active = screen === v.id;
@@ -235,13 +259,18 @@ export function LiveCanvas({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setScreen(v.id)}
-                className={`rounded-[7px] px-2.5 py-1 text-[12px] sm:px-3 sm:text-[12.5px] font-medium cursor-pointer ${
+                className={`inline-flex items-center gap-1 rounded-[7px] px-2 py-1 text-[11.5px] sm:px-3 sm:text-[12.5px] font-medium cursor-pointer ${
                   active
                     ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                     : 'text-[#6e6e73] hover:text-[#18181b]'
                 }`}
               >
-                {v.label}
+                <span>{v.label}</span>
+                {v.id === 'blocks' && selectedBlocks.length > 0 && (
+                  <span className="font-code rounded-full bg-[#18181b] px-1.5 text-[10px] leading-[15px] text-white">
+                    {selectedBlocks.length}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -426,57 +455,79 @@ export function LiveCanvas({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h1 className="pv-heading text-[22px] font-semibold leading-[1.2]">
-                          Q2 Pipeline
+                          Workspace Overview
                         </h1>
                         <p className="pv-muted-text mt-1 text-[13.5px]">
-                          Active contracts closing this month.
+                          Common dashboard metrics, search bar, and recent records using your live tokens.
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setScreen('settings')}
-                        className="pv-btn-primary pressable"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        New deal
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setScreen('blocks')}
+                          className="pv-btn-secondary pressable"
+                        >
+                          <span>Browse {BLOCK_VARIANTS.length} blocks</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setScreen('settings')}
+                          className="pv-btn-primary pressable"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>New record</span>
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="pv-card">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="pv-muted-text text-[12px] font-medium">
-                          Quarterly target
-                        </span>
-                        <span className="pv-success-text inline-flex items-center gap-1.5 text-[12px] font-medium">
-                          <span className="pv-success-dot h-1.5 w-1.5 rounded-full" />
-                          On track
-                        </span>
-                      </div>
+                    {/* Quick Search Bar */}
+                    <button
+                      type="button"
+                      onClick={() => setScreen('table')}
+                      className="pv-input flex items-center justify-between gap-2 text-left text-[13px] cursor-pointer"
+                    >
+                      <span className="pv-muted-text flex items-center gap-2">
+                        <Search className="h-3.5 w-3.5" />
+                        <span>Search records, accounts, or orders…</span>
+                      </span>
+                      <span className="pv-badge pv-mono text-[10.5px]">Filter</span>
+                    </button>
 
-                      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-                        <div className="flex items-baseline gap-2">
-                          <span className="pv-heading pv-mono text-[28px] font-semibold">
-                            $186k
+                    {/* Universal 3-Metric KPI Strip */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div className="pv-card pv-card-compact">
+                        <div className="pv-muted-text text-[12px] font-medium">Active MRR</div>
+                        <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                          <span className="pv-heading pv-mono text-[22px] font-semibold">
+                            $48,200
                           </span>
-                          <span className="pv-muted-text text-[13.5px]">of $250k</span>
+                          <span className="pv-success-text pv-mono text-[11.5px] font-medium">
+                            +12.4%
+                          </span>
                         </div>
-                        <span className="pv-mono text-[13px] font-medium">74.4%</span>
                       </div>
-
-                      <div className="mt-4 flex items-center gap-[3px]" aria-hidden="true">
-                        {Array.from({ length: 32 }).map((_, i) => (
-                          <span
-                            key={i}
-                            data-filled={i < 24}
-                            className="pv-tick h-4 flex-1 rounded-[1.5px]"
-                          />
-                        ))}
+                      <div className="pv-card pv-card-compact">
+                        <div className="pv-muted-text text-[12px] font-medium">Open Orders</div>
+                        <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                          <span className="pv-heading pv-mono text-[22px] font-semibold">124</span>
+                          <span className="pv-muted-text pv-mono text-[11.5px]">18 today</span>
+                        </div>
+                      </div>
+                      <div className="pv-card pv-card-compact">
+                        <div className="pv-muted-text text-[12px] font-medium">Avg Response</div>
+                        <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                          <span className="pv-heading pv-mono text-[22px] font-semibold">142ms</span>
+                          <span className="pv-success-text pv-mono text-[11.5px] font-medium">
+                            Healthy
+                          </span>
+                        </div>
                       </div>
                     </div>
 
                     <div>
                       <div className="mb-3 flex items-center justify-between">
-                        <h2 className="pv-muted-text text-[13px] font-medium">Closing this week</h2>
+                        <h2 className="pv-muted-text text-[13px] font-medium">Recent activity</h2>
                         <button
                           type="button"
                           onClick={() => setScreen('table')}
@@ -812,6 +863,15 @@ export function LiveCanvas({
                       </div>
                     </div>
                   </div>
+                )}
+                {screen === 'blocks' && (
+                  <Suspense fallback={<div className="pv-muted-text text-[13px]">Loading blocks…</div>}>
+                    <BlockCatalogView
+                      selectedBlocks={selectedBlocks}
+                      onToggleBlock={onToggleBlock}
+                      onOpenSpecBag={onOpenSpecBag}
+                    />
+                  </Suspense>
                 )}
               </div>
             </div>
