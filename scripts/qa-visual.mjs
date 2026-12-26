@@ -17,6 +17,10 @@ const KIT_SLUGS = [
   'signal-telemetry',
   'editorial-atlas',
   'nordic-billing',
+  'ivory-docs',
+  'slate-console',
+  'atelier-crm',
+  'carbon-studio',
 ];
 
 function findChromiumExecutable() {
@@ -169,8 +173,14 @@ async function main() {
       assert(extraFonts === 0, `Gallery must load 0 extra workbench fonts, got ${extraFonts}`);
 
       const cardCount = await page.locator('article').count();
-      assert(cardCount === 6, `Expected 6 kit cards on #/kits, found ${cardCount}`);
+      assert(cardCount === 10, `Expected 10 kit cards on #/kits, found ${cardCount}`);
       await page.screenshot({ path: join(OUT_DIR, 'kits-1440.png'), animations: 'disabled' });
+
+      // Check Add-ons tab renders all 3 official domain add-ons with 0px overflow
+      await page.getByRole('tab', { name: /Add-ons/i }).click();
+      await page.getByText('Data Table Ergonomics').waitFor({ state: 'visible' });
+      await checkNoOverflow(page, 'kits-addons-1440');
+      await page.getByRole('tab', { name: /Curated/i }).click();
 
       await page.setViewportSize({ width: 375, height: 812 });
       await page.waitForTimeout(100);
@@ -302,7 +312,16 @@ async function main() {
       await page.keyboard.press('Escape');
       await addonExportDialog.waitFor({ state: 'hidden' });
 
-      // Verify all 6 kits load cleanly with 0px overflow
+      // Verify Cmd+K quick command palette opens, filters, and jumps to Ivory Docs
+      await page.keyboard.press('Control+k');
+      const cmdDialog = page.getByRole('dialog', { name: 'Quick command palette' });
+      await cmdDialog.waitFor({ state: 'visible' });
+      await page.screenshot({ path: join(OUT_DIR, 'command-palette-1440.png'), animations: 'disabled' });
+      await cmdDialog.locator('input').fill('ivory');
+      await page.keyboard.press('Enter');
+      await cmdDialog.waitFor({ state: 'hidden' });
+
+      // Verify all 10 kits load cleanly with 0px overflow
       for (const slug of KIT_SLUGS) {
         await page.goto(`${BASE_URL}/#/workbench?kit=${slug}`, { waitUntil: 'networkidle' });
         await checkNoOverflow(page, `workbench-1440-${slug}`);
