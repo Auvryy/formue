@@ -343,6 +343,20 @@ async function main() {
       await pvToast.waitFor({ state: 'visible' });
       assert((await pvToast.getAttribute('role')) === 'status', 'preview-toast must have role="status"');
 
+      // Verify Tokens specimen view renders cleanly with 0px overflow
+      await page.getByRole('tab', { name: 'Tokens' }).click();
+      await page.getByTestId('preview-components-view').waitFor({ state: 'visible' });
+      await checkNoOverflow(page, 'workbench-tokens-1440');
+      await page.screenshot({ path: join(OUT_DIR, 'tokens-specimen-1440.png'), animations: 'disabled' });
+
+      // Verify Undo / Redo buttons respond to state changes
+      const undoBtn = page.getByRole('button', { name: 'Undo change' });
+      const redoBtn = page.getByRole('button', { name: 'Redo change' });
+      assert(await undoBtn.isEnabled(), 'Undo button should be enabled after kit switches');
+      await undoBtn.click();
+      assert(await redoBtn.isEnabled(), 'Redo button should enable immediately after Undo');
+      await redoBtn.click();
+
       // Verify full website navigation shells: Submit, AuthModal -> Preview Sign-in -> Account -> Privacy
       await page.goto(`${BASE_URL}/#/submit`, { waitUntil: 'networkidle' });
       await checkNoOverflow(page, 'submit-1440');
