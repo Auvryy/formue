@@ -640,7 +640,7 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     expect(officialProfile.status).toBe(200);
     const officialData = await officialProfile.json();
     expect(officialData.handle).toBe('formue');
-    expect(officialData.items.length).toBe(6);
+    expect(officialData.items.length).toBe(10);
 
     expect(
       (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/users/bad--handle`), env)).status
