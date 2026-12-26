@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compile } from 'tailwindcss';
 import { describe, expect, it } from 'vitest';
-import { ANTI_TASTE_RULES, DEFAULT_CONFIG } from '../presets';
+import { ANTI_TASTE_RULES, BLOCK_VARIANTS, DEFAULT_CONFIG } from '../presets';
 import {
+  compileComponentsMd,
   compileDesignMd,
   compileFormueTokensCss,
   compileInstallTargets,
@@ -241,5 +242,36 @@ ${tokensCss}
     expect(diffs.some((d) => d.label === 'Domain add-on' && d.after === 'data-table-ergonomics')).toBe(
       true
     );
+  });
+
+  it('compiles Selected UI Blocks into SKILL.md (<=100 lines, 0 hexes), DESIGN.md, and COMPONENTS.md even at max 18 blocks', () => {
+    const cfg = structuredClone(DEFAULT_CONFIG);
+    cfg.bannedRuleIds = ANTI_TASTE_RULES.map((r) => r.id);
+    cfg.customBans = Array.from({ length: 5 }, (_, i) => `Custom rule ${i + 1}`);
+    cfg.selectedBlocks = BLOCK_VARIANTS.slice(0, 18).map((b) => b.id);
+
+    const syntheticAddon: DomainSkillAddonV1 = {
+      schema: FORMUE_ADDON_SCHEMA_VERSION,
+      slug: 'max-addon',
+      name: 'Max Addon',
+      summary: 'Synthetic max addon.',
+      author: 'formue',
+      license: 'CC0-1.0',
+      rules: Array.from({ length: 6 }, (_, i) => `Addon rule ${i + 1}.`),
+    };
+
+    const skill = compileSkillMd(cfg, { kitName: 'Full Cart', addon: syntheticAddon });
+    const lines = skill.trimEnd().split('\n');
+    expect(lines.length).toBeLessThanOrEqual(SKILL_MAX_LINES);
+    expect(HEX_LITERAL_RE.test(skill)).toBe(false);
+    expect(skill).toContain('## 5. Selected UI Blocks');
+
+    const design = compileDesignMd(cfg, { kitName: 'Full Cart' });
+    expect(design).toContain('## Selected Component Specs');
+    expect(design).toContain('Editorial Portrait Card');
+
+    const componentsMd = compileComponentsMd(cfg, { kitName: 'Full Cart' });
+    expect(componentsMd).toContain('# Full Cart — Selected UI Components (18)');
+    expect(HEX_LITERAL_RE.test(componentsMd)).toBe(false);
   });
 });

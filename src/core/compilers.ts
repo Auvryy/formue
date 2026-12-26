@@ -1,11 +1,14 @@
 import {
   ANTI_TASTE_RULES,
+  getBlockCategory,
+  getBlockVariant,
   getCardPreset,
   getControlPreset,
   getDensityPreset,
   getFontPairing,
   getSidebarPreset,
   getTablePreset,
+  type BlockVariant,
   type CardPresetId,
   type ColorTokens,
   type FontPairingId,
@@ -16,6 +19,7 @@ import {
   FORMUE_SCHEMA_VERSION,
   getEffectiveBannedRuleIds,
   sanitizeCustomBans,
+  sanitizeSelectedBlocks,
   type DomainSkillAddonV1,
   type TasteKitV1,
 } from './schema';
@@ -347,10 +351,29 @@ export function diffConfigFromKit(current: TasteConfig, baseKit: TasteKitV1): Co
     });
   }
 
+  const cleanBlocks = sanitizeSelectedBlocks(current.selectedBlocks);
+  if (cleanBlocks.length > 0) {
+    diffs.push({
+      label: 'Spec Bag blocks',
+      before: '0 blocks',
+      after: `${cleanBlocks.length} selected`,
+    });
+  }
+
   return diffs;
 }
 
-function buildSkillBodyLines(config: TasteConfig, addon?: DomainSkillAddonV1 | null): string[] {
+function resolveSelectedBlockVariants(config: TasteConfig): BlockVariant[] {
+  return sanitizeSelectedBlocks(config.selectedBlocks)
+    .map((id) => getBlockVariant(id))
+    .filter((v): v is BlockVariant => Boolean(v));
+}
+
+function buildSkillBodyLines(
+  config: TasteConfig,
+  addon?: DomainSkillAddonV1 | null,
+  maxBodyLines = SKILL_MAX_LINES - 9
+): string[] {
   const sidebar = getSidebarPreset(config.sidebar);
   const card = getCardPreset(config.card);
   const table = getTablePreset(config.table);
@@ -406,7 +429,72 @@ function buildSkillBodyLines(config: TasteConfig, addon?: DomainSkillAddonV1 | n
     '- Confirm strict 4px/8px spacing, visible focus-visible rings, and zero violated Anti-Taste guardrails before finishing.'
   );
 
+  const selectedBlocks = resolveSelectedBlockVariants(config);
+  if (selectedBlocks.length > 0) {
+    const remaining = maxBodyLines - lines.length;
+    if (remaining >= 3) {
+      lines.push('', '## 5. Selected UI Blocks');
+      const availableForItems = remaining - 2;
+      const needsOverflowNote = selectedBlocks.length > availableForItems;
+      const inlineCount = needsOverflowNote
+        ? Math.max(0, availableForItems - 1)
+        : selectedBlocks.length;
+
+      for (const block of selectedBlocks.slice(0, inlineCount)) {
+        const cat = getBlockCategory(block.category)?.shortLabel ?? block.category;
+        lines.push(
+          `- **${cat} (${block.name}):** \`${stripHexForSkill(block.tailwindSpec)}\` — ${stripHexForSkill(block.description)}`
+        );
+      }
+
+      if (needsOverflowNote) {
+        const extra = selectedBlocks.length - inlineCount;
+        lines.push(
+          `- Plus ${extra} more selected block(s) — inspect \`COMPONENTS.md\` for full recipes.`
+        );
+      }
+    }
+  }
+
   return lines;
+}
+
+/**
+ * Compiles detailed `COMPONENTS.md` documentation for every block added to the Spec Bag.
+ */
+export function compileComponentsMd(config: TasteConfig, options: CompileOptions = {}): string {
+  const blocks = resolveSelectedBlockVariants(config);
+  const title = options.kitName?.trim() || config.activeKitSlug || 'Custom Taste';
+
+  if (blocks.length === 0) {
+    return [
+      `# ${title} — Selected UI Components`,
+      '',
+      'No optional UI blocks were added to the Spec Bag. Add blocks from the Workbench **Blocks** catalog to generate tailored component recipes here.',
+      '',
+    ].join('\n');
+  }
+
+  const lines: string[] = [
+    `# ${title} — Selected UI Components (${blocks.length})`,
+    '',
+    `> Schema: \`${FORMUE_SCHEMA_VERSION}\` · All classes below use semantic tokens from \`formue-tokens.css\` (zero hardcoded hexes, strict 4px/8px rhythm).`,
+    '',
+  ];
+
+  for (const block of blocks) {
+    const cat = getBlockCategory(block.category)?.label ?? block.category;
+    lines.push(
+      `## ${block.name}`,
+      `- **Category:** ${cat} (\`${block.id}\`)`,
+      `- **Intent:** ${block.description}`,
+      `- **Tailwind v4 Recipe:** \`${stripHexForSkill(block.tailwindSpec)}\``,
+      `- **Accessibility:** ${block.accessibilityNote}`,
+      ''
+    );
+  }
+
+  return `${lines.join('\n').trimEnd()}\n`;
 }
 
 /**
@@ -427,7 +515,10 @@ export function compileSkillMd(config: TasteConfig, options: CompileOptions = {}
     '',
   ];
 
-  const allLines = [...frontmatter, ...buildSkillBodyLines(config, options.addon)];
+  const allLines = [
+    ...frontmatter,
+    ...buildSkillBodyLines(config, options.addon, SKILL_MAX_LINES - frontmatter.length),
+  ];
   const bounded = allLines.slice(0, SKILL_MAX_LINES);
   return `${bounded.join('\n')}\n`;
 }
@@ -534,6 +625,21 @@ export function compileDesignMd(config: TasteConfig, options: CompileOptions = {
     for (const rule of options.addon.rules.slice(0, 6)) {
       lines.push(`- ${rule}`);
     }
+  }
+
+  const selectedBlocks = resolveSelectedBlockVariants(config);
+  if (selectedBlocks.length > 0) {
+    lines.push(
+      '',
+      '## Selected Component Specs',
+      '',
+      '| Category | Variant | Semantic Tailwind v4 Recipe |',
+      '|---|---|---|',
+      ...selectedBlocks.map((b) => {
+        const cat = getBlockCategory(b.category)?.shortLabel ?? b.category;
+        return `| ${cat} | ${b.name} | \`${stripHexForSkill(b.tailwindSpec)}\` |`;
+      })
+    );
   }
 
   return `${lines.join('\n')}\n`;
