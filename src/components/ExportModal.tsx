@@ -293,7 +293,7 @@ export function ExportModal({
         </div>
 
         {/* 32px Quiet Metadata Sub-Bar */}
-        <div className="flex min-h-[32px] flex-wrap items-center justify-between gap-2 border-b border-[#efefec] bg-[#fafaf9] px-4 py-1.5 sm:px-5">
+        <div className="flex shrink-0 min-h-[32px] flex-wrap items-center justify-between gap-2 border-b border-[#efefec] bg-[#fafaf9] px-4 py-1.5 sm:px-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-code text-[11.5px] font-medium text-[#18181b]">
               {subBarFilename}
@@ -309,7 +309,7 @@ export function ExportModal({
               </button>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {tab === 'tokens' && (
               <div className="inline-flex rounded-[7px] bg-[#efefec] p-0.5 text-[11px]">
                 {(
