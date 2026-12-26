@@ -33,6 +33,7 @@ describe('fflate zip bundle with real unzip UTF-8 verification', () => {
       expect(expected['SKILL.md']).toContain('≤');
       expect(expected['SKILL.md']).toContain('—');
       expect(expected['DESIGN.md']).toContain('Monochrome Studio — V1');
+      expect(expected['shadcn-tokens.css']).toContain('--primary-foreground:');
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
