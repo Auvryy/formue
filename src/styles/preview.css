@@ -464,3 +464,68 @@
 .pv-danger-dot {
   background-color: var(--pv-danger);
 }
+
+/* Block Catalog live specimen styles */
+.pv-divider-bottom {
+  border-bottom: 1px solid var(--pv-border);
+}
+
+.pv-block-shell {
+  border-radius: var(--pv-card-radius);
+  border: 1px solid var(--pv-border);
+  background-color: var(--pv-surface);
+}
+
+.pv-block-stage {
+  border-radius: calc(var(--pv-card-radius) * 0.75);
+  background-color: var(--pv-bg);
+  border: 1px solid var(--pv-border);
+}
+
+.pv-block-media {
+  border-radius: var(--pv-input-radius);
+  background-color: var(--pv-muted);
+  border: 1px solid var(--pv-border);
+}
+
+.pv-block-track {
+  border-radius: var(--pv-btn-radius);
+  background-color: var(--pv-muted);
+}
+
+.pv-block-pill-active {
+  border-radius: calc(var(--pv-btn-radius) * 0.75);
+  background-color: var(--pv-surface);
+  color: var(--pv-text);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+.pv-block-status-bar {
+  border-radius: var(--pv-input-radius);
+  background-color: var(--pv-muted);
+  border: 1px solid var(--pv-border);
+}
+
+.pv-block-featured {
+  border-radius: var(--pv-card-radius);
+  border: 1.5px solid var(--pv-text);
+  background-color: var(--pv-surface);
+}
+
+.pv-block-empty {
+  border-radius: var(--pv-card-radius);
+  border: 1px dashed var(--pv-border);
+  background-color: var(--pv-muted);
+}
+
+.pv-block-alert {
+  border-radius: var(--pv-input-radius);
+  border: 1px solid var(--pv-border);
+  border-left: 2.5px solid var(--pv-warning);
+  background-color: var(--pv-muted);
+}
+
+.pv-block-tab-active {
+  border-bottom: 2px solid var(--pv-text);
+  color: var(--pv-text);
+}
