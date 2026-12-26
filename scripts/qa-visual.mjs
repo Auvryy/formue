@@ -342,9 +342,10 @@ async function main() {
         await checkNoOverflow(page, `workbench-1440-${slug}`);
       }
 
-      // Verify LiveCanvas overlays & interactive Table filter: Review -> All -> Archive modal
+      // Verify bounded 1280px Studio Artboard Stage + in-app navigation (Orders -> Review -> All -> Archive modal)
       await page.goto(`${BASE_URL}/#/workbench?kit=signal-telemetry`, { waitUntil: 'networkidle' });
-      await page.getByRole('tab', { name: 'Table' }).click();
+      await page.getByTestId('studio-artboard-stage').waitFor({ state: 'visible' });
+      await page.getByRole('button', { name: 'Orders', exact: true }).first().click();
       await page.getByRole('button', { name: 'Review', exact: true }).click();
       assert(
         (await page.locator('tbody tr').count()) === 1,
@@ -362,25 +363,25 @@ async function main() {
       await page.keyboard.press('Escape');
       await pvModal.waitFor({ state: 'hidden' });
 
-      await page.getByRole('tab', { name: 'Settings' }).click();
+      await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
       await page.getByTestId('preview-trigger-toast').click();
       const pvToast = page.getByTestId('preview-toast');
       await pvToast.waitFor({ state: 'visible' });
       assert((await pvToast.getAttribute('role')) === 'status', 'preview-toast must have role="status"');
 
-      // Verify Tokens specimen view renders cleanly with 0px overflow
-      await page.getByRole('tab', { name: 'Tokens' }).click();
-      await page.getByTestId('preview-components-view').waitFor({ state: 'visible' });
-      await checkNoOverflow(page, 'workbench-tokens-1440');
-      await page.screenshot({ path: join(OUT_DIR, 'tokens-specimen-1440.png'), animations: 'disabled' });
-
-      // Verify Blocks catalog & Spec Bag end-to-end (Add 2 blocks -> Spec Bag -> Export SKILL.md + COMPONENTS.md)
-      await page.getByRole('tab', { name: /Blocks/i }).click();
+      // Verify full-width Components catalog & Spec Bag end-to-end + live footer composition
+      await page.getByRole('tab', { name: /Components/i }).click();
       await page.getByTestId('preview-blocks-catalog').waitFor({ state: 'visible' });
       await checkNoOverflow(page, 'workbench-blocks-1440');
+      await page.getByRole('button', { name: 'Product Cards', exact: true }).click();
       await page.getByTestId('block-toggle-product-card:editorial-portrait').click();
-      await page.getByTestId('block-toggle-headers-footers:editorial-footer').click();
       await page.screenshot({ path: join(OUT_DIR, 'blocks-catalog-1440.png'), animations: 'disabled' });
+      await page.getByRole('button', { name: 'Headers & Footers', exact: true }).click();
+      await page.getByTestId('block-toggle-headers-footers:editorial-footer').click();
+
+      // Switch back to Site Preview and verify Multi-Column Editorial Footer composed live
+      await page.getByRole('tab', { name: 'Site Preview' }).click();
+      await page.getByText('Minimal objects and quiet software.').waitFor({ state: 'visible' });
 
       await page.getByTestId('header-spec-bag-btn').click();
       const bagDrawer = page.getByTestId('spec-bag-drawer');
@@ -468,7 +469,7 @@ async function main() {
       );
 
       // Trigger preview-modal on mobile and verify it stays inside viewport
-      await page.getByRole('tab', { name: 'Table' }).click();
+      await page.getByRole('button', { name: 'Orders', exact: true }).first().click();
       await page.getByTestId('preview-trigger-modal').click();
       const modalBox = await page.getByTestId('preview-modal').boundingBox();
       assert(
