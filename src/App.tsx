@@ -4,7 +4,7 @@ import type { CssImportResult } from './core/cssImport';
 import { kitToTasteConfig, sanitizeSelectedBlocks, type TasteKitV1 } from './core/schema';
 import { decodeTasteToken, encodeTasteToken } from './core/urlCodec';
 import { AppHeader } from './components/AppHeader';
-import type { CanvasScreen } from './components/LiveCanvas';
+import type { StudioMode } from './components/LiveCanvas';
 
 const AccountPage = lazy(() =>
   import('./components/AccountPage').then((m) => ({ default: m.AccountPage }))
@@ -102,7 +102,7 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [specBagOpen, setSpecBagOpen] = useState(false);
-  const [canvasScreen, setCanvasScreen] = useState<CanvasScreen | undefined>(undefined);
+  const [requestedStudioMode, setRequestedStudioMode] = useState<StudioMode | undefined>(undefined);
   const [exportOpen, setExportOpen] = useState(false);
   const [cssImportOpen, setCssImportOpen] = useState(false);
   const [grabbedExport, setGrabbedExport] = useState<{
@@ -437,7 +437,8 @@ export default function App() {
 
             <LiveCanvas
               config={config}
-              initialScreen={canvasScreen}
+              requestedStudioMode={requestedStudioMode}
+              onStudioModeHandled={() => setRequestedStudioMode(undefined)}
               onToggleMode={(mode) => setConfig((prev) => ({ ...prev, previewMode: mode }))}
               onApplyColors={(colors) => setConfig((prev) => ({ ...prev, colors }))}
               onToggleBlock={toggleBlock}
@@ -492,7 +493,7 @@ export default function App() {
             onRemoveBlock={toggleBlock}
             onClearBlocks={clearBlocks}
             onBrowseBlocks={() => {
-              setCanvasScreen('blocks');
+              setRequestedStudioMode('components');
               goWorkbench(activeKit?.slug ?? null);
             }}
             onExportBundle={() => {
