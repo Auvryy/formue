@@ -94,34 +94,36 @@ export function AntiTasteWipe() {
             setSplitPct((v) => clamp(v + 6, 8, 92));
           }
         }}
-        className="relative h-[370px] sm:h-[410px] w-full select-none overflow-hidden rounded-2xl border border-[#e3e3de] bg-white shadow-[0_18px_48px_-28px_rgba(24,24,27,0.16)] cursor-ew-resize touch-pan-y"
+        className="relative h-[390px] sm:h-[410px] w-full select-none overflow-hidden rounded-2xl border border-[#e3e3de] bg-white shadow-[0_18px_48px_-28px_rgba(24,24,27,0.16)] cursor-ew-resize touch-pan-y"
       >
         {/* UNDERNEATH: Generic AI Slop */}
-        <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-[#eef2ff] via-[#f5f3ff] to-[#fdf4ff] p-6 sm:p-10">
+        <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-[#eef2ff] via-[#f5f3ff] to-[#fdf4ff] p-4 sm:p-10">
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full bg-purple-100 px-3 py-1 text-[11px] font-semibold text-purple-700">
+            <span className="rounded-full bg-purple-100 px-2.5 py-1 text-[10.5px] sm:px-3 sm:text-[11px] font-semibold text-purple-700">
               Without rules · Generic AI output
             </span>
-            <span className="rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-4 py-1.5 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(139,92,246,0.45)]">
+            <span className="shrink-0 rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 px-3 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-white shadow-[0_8px_24px_rgba(139,92,246,0.45)]">
               Launch Magic
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             {[
               { title: 'Ultra Uptime', val: '99.99%', sub: 'Blazingly fast AI cloud' },
               { title: 'Smart Growth', val: '+420%', sub: 'Next-gen synergy' },
               { title: 'Active Users', val: '100k+', sub: 'Powered by Nexus' },
-            ].map((item) => (
+            ].map((item, idx) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-purple-200/80 bg-white/80 p-4 shadow-[0_14px_32px_rgba(99,102,241,0.16)]"
+                className={`rounded-2xl border border-purple-200/80 bg-white/80 p-3 sm:p-4 shadow-[0_14px_32px_rgba(99,102,241,0.16)] ${
+                  idx === 2 ? 'hidden sm:block' : ''
+                }`}
               >
-                <div className="rounded-xl bg-purple-50/90 p-3">
+                <div className="rounded-xl bg-purple-50/90 p-2.5 sm:p-3">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-purple-600">
                     {item.title}
                   </div>
-                  <div className="mt-1 bg-gradient-to-r from-indigo-600 to-fuchsia-600 bg-clip-text text-2xl font-extrabold text-transparent">
+                  <div className="mt-1 bg-gradient-to-r from-indigo-600 to-fuchsia-600 bg-clip-text text-xl sm:text-2xl font-extrabold text-transparent">
                     {item.val}
                   </div>
                   <div className="mt-1 text-[11px] text-purple-400">{item.sub}</div>
@@ -130,26 +132,26 @@ export function AntiTasteWipe() {
             ))}
           </div>
 
-          <div className="text-xs font-medium text-purple-500/80">
+          <div className="text-[11px] sm:text-xs font-medium text-purple-500/80">
             Glowing purple gradients · Nested cards · Heavy shadows · Placeholder stats
           </div>
         </div>
 
         {/* REVEALED: formue Calibrated Light Taste */}
         <div
-          className="absolute inset-0 flex flex-col justify-between bg-white p-6 sm:p-10"
+          className="absolute inset-0 flex flex-col justify-between bg-white p-4 sm:p-10"
           style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-code rounded-md border border-[#e6e6e2] bg-[#f7f7f5] px-2.5 py-1 text-[11px] font-medium text-[#18181b]">
+            <span className="font-code rounded-md border border-[#e6e6e2] bg-[#f7f7f5] px-2 py-1 text-[10.5px] sm:px-2.5 sm:text-[11px] font-medium text-[#18181b]">
               With formue · Calibrated taste
             </span>
-            <span className="rounded-full bg-[#18181b] px-4 py-1.5 text-xs font-medium text-white">
+            <span className="shrink-0 rounded-full bg-[#18181b] px-3 py-1 sm:px-4 sm:py-1.5 text-[11px] sm:text-xs font-medium text-white">
               + New release
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 border-y border-[#ecece8] py-7 sm:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 border-y border-[#ecece8] py-4 sm:py-7 sm:grid-cols-12">
             <div className="sm:col-span-5">
               <div className="text-[12px] font-medium text-[#6e6e73]">Median P95 latency</div>
               <div className="mt-2 font-code text-[34px] font-medium leading-none tracking-[-0.03em] text-[#18181b] tabular-nums">

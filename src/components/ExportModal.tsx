@@ -255,7 +255,7 @@ export function ExportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Export design taste"
@@ -266,9 +266,9 @@ export function ExportModal({
         aria-hidden="true"
       />
 
-      <div className="sheet-enter relative z-10 flex max-h-[84dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-2xl border border-[#e5e5e2] bg-white shadow-[0_24px_60px_-20px_rgba(24,24,27,0.22)]">
-        {/* Top Row: Compact 4-Tab Track + Close (0px overflow at 375px) */}
-        <div className="flex items-center justify-between gap-1.5 border-b border-[#efefec] px-3 py-3 sm:gap-2 sm:px-5">
+      <div className="sheet-enter relative z-10 flex max-h-[86dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-2xl border border-[#e5e5e2] bg-white shadow-[0_24px_60px_-20px_rgba(24,24,27,0.22)]">
+        {/* Top Row: Compact 4-Tab Track + Close (0px overflow at 360px Poco C85) */}
+        <div className="flex items-center justify-between gap-1.5 border-b border-[#efefec] px-2.5 py-2.5 sm:gap-2 sm:px-5 sm:py-3">
           <div
             role="tablist"
             aria-label="Export format"
@@ -286,7 +286,7 @@ export function ExportModal({
                     setTab(t.id);
                     setCopied(false);
                   }}
-                  className={`font-code rounded-[7px] px-1.5 py-1 text-[11px] sm:px-2.5 sm:text-[12px] font-medium cursor-pointer whitespace-nowrap ${
+                  className={`font-code rounded-[7px] px-1.5 py-1 text-[10.5px] sm:px-2.5 sm:text-[12px] font-medium cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                       : 'text-[#6e6e73] hover:text-[#18181b]'

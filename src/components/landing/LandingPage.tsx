@@ -54,20 +54,20 @@ export function LandingPage({
             : 'border-b border-transparent bg-transparent'
         }`}
       >
-        <div className="mx-auto flex h-16 w-full max-w-[1160px] items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-[1160px] items-center justify-between gap-2 px-3.5 sm:px-8">
           <a
             href="#top"
-            className="inline-flex items-center gap-2.5 text-[#18181b] no-underline"
+            className="inline-flex shrink-0 items-center gap-2 text-[#18181b] no-underline"
           >
             <svg
               viewBox="0 0 24 24"
-              className="h-5 w-5 text-[#18181b]"
+              className="h-[18px] w-[18px] sm:h-5 sm:w-5 text-[#18181b]"
               fill="currentColor"
               aria-hidden="true"
             >
               <path d="M4 5.5C4 4.67 4.67 4 5.5 4h13c.83 0 1.5.67 1.5 1.5S19.33 7 18.5 7H7v4h8.5c.83 0 1.5.67 1.5 1.5S16.33 14 15.5 14H7v4.5c0 .83-.67 1.5-1.5 1.5S4 19.33 4 18.5v-13Z" />
             </svg>
-            <span className="font-wordmark text-[21px] font-semibold leading-none tracking-[-0.02em]">
+            <span className="font-wordmark text-[19px] sm:text-[21px] font-semibold leading-none tracking-[-0.02em]">
               formue
             </span>
           </a>
@@ -103,12 +103,12 @@ export function LandingPage({
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {user ? (
               <button
                 type="button"
                 onClick={onOpenAccount}
-                className="pressable inline-flex h-9 items-center gap-2 rounded-full border border-[#18181b]/15 bg-white/80 px-3 text-[13px] font-medium text-[#18181b] backdrop-blur-md hover:bg-white cursor-pointer"
+                className="pressable inline-flex h-9 items-center gap-2 rounded-full border border-[#18181b]/15 bg-white/80 px-2.5 sm:px-3 text-[12.5px] sm:text-[13px] font-medium text-[#18181b] backdrop-blur-md hover:bg-white cursor-pointer"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#18181b] text-[10px] font-semibold text-white">
                   {user.initial}
@@ -119,7 +119,7 @@ export function LandingPage({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="pressable inline-flex h-9 items-center rounded-full border border-[#18181b]/15 bg-white/80 px-3.5 text-[13px] font-medium text-[#18181b] backdrop-blur-md hover:bg-white cursor-pointer"
+                className="pressable inline-flex h-9 items-center rounded-full border border-[#18181b]/15 bg-white/80 px-3 sm:px-3.5 text-[12.5px] sm:text-[13px] font-medium text-[#18181b] backdrop-blur-md hover:bg-white cursor-pointer whitespace-nowrap"
               >
                 Sign in
               </button>
@@ -128,9 +128,10 @@ export function LandingPage({
             <button
               type="button"
               onClick={onOpenWorkbench}
-              className="pressable inline-flex h-9 items-center gap-1.5 rounded-full bg-[#18181b] px-4 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+              className="pressable inline-flex h-9 items-center gap-1 sm:gap-1.5 rounded-full bg-[#18181b] px-3 sm:px-4 text-[12.5px] sm:text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer whitespace-nowrap"
             >
-              <span>Open workbench</span>
+              <span className="sm:hidden">Workbench</span>
+              <span className="hidden sm:inline">Open workbench</span>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
             </button>
           </div>
@@ -158,27 +159,27 @@ export function LandingPage({
         />
 
         {/* Hero Typography & Actions */}
-        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 sm:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
+        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-4 sm:px-8">
+          <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <h1 className="hero-rise font-wordmark text-[48px] font-medium leading-[1.01] tracking-[-0.035em] text-[#18181b] sm:text-[72px] lg:text-[84px]">
+              <h1 className="hero-rise font-wordmark text-[38px] font-medium leading-[1.03] tracking-[-0.035em] text-[#18181b] sm:text-[72px] lg:text-[84px]">
                 Design taste,
                 <br />
                 <span className="text-[#5a5a62]">compiled for agents.</span>
               </h1>
 
-              <div className="hero-rise hero-rise-delay-2 mt-10 flex flex-wrap items-center gap-3">
+              <div className="hero-rise hero-rise-delay-2 mt-8 sm:mt-10 flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={onOpenWorkbench}
-                  className="pressable inline-flex h-11 items-center gap-2 rounded-full bg-[#18181b] px-6 text-[14px] font-medium text-white shadow-[0_6px_20px_-8px_rgba(24,24,27,0.4)] hover:bg-[#27272a] cursor-pointer"
+                  className="pressable inline-flex h-11 items-center gap-2 rounded-full bg-[#18181b] px-5 sm:px-6 text-[13.5px] sm:text-[14px] font-medium text-white shadow-[0_6px_20px_-8px_rgba(24,24,27,0.4)] hover:bg-[#27272a] cursor-pointer"
                 >
                   <span>Open workbench</span>
                   <ArrowUpRight className="h-4 w-4 opacity-80" />
                 </button>
                 <a
                   href="#showcase"
-                  className="pressable inline-flex h-11 items-center rounded-full border border-[#18181b]/15 bg-white/75 px-5 text-[14px] font-medium text-[#18181b] backdrop-blur-md hover:bg-white"
+                  className="pressable inline-flex h-11 items-center rounded-full border border-[#18181b]/15 bg-white/75 px-4 sm:px-5 text-[13.5px] sm:text-[14px] font-medium text-[#18181b] backdrop-blur-md hover:bg-white"
                 >
                   See how it works
                 </a>
@@ -186,10 +187,10 @@ export function LandingPage({
             </div>
 
             <div className="hero-rise hero-rise-delay-1 lg:col-span-4 lg:pb-2">
-              <p className="max-w-xs text-[15px] leading-[1.65] text-[#45454b]">
+              <p className="max-w-xs text-[14.5px] sm:text-[15px] leading-[1.65] text-[#45454b]">
                 Mix real application components, strict 4px/8px density, and explicit Anti-Taste bans inside a quiet live sandbox—then export a lean SKILL.md.
               </p>
-              <div className="font-code mt-5 flex items-center gap-4 text-[11.5px] text-[#63636b]">
+              <div className="font-code mt-4 sm:mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-x-4 text-[11.5px] text-[#63636b]">
                 <span>Zero login</span>
                 <span className="h-3 w-px bg-[#18181b]/15" />
                 <span>≤ 100 lines</span>
