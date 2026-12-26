@@ -192,10 +192,15 @@ async function main() {
       await dialog.waitFor({ state: 'visible' });
       await checkNoOverflow(page, 'export-modal-375');
 
-      // Switch all 4 tabs and verify V1.5 Kit JSON action is visible
+      // Switch all 4 tabs, test shadcn/ui toggle, and verify V1.5 Kit JSON action is visible
       for (const tabLabel of ['DESIGN.md', 'tokens.css', 'Install', 'SKILL.md']) {
         await dialog.getByRole('tab', { name: tabLabel }).click();
       }
+      await dialog.getByRole('tab', { name: 'tokens.css' }).click();
+      await dialog.getByRole('button', { name: 'shadcn/ui' }).click();
+      const shadcnOut = (await dialog.locator('pre').textContent()) ?? '';
+      assert(shadcnOut.includes('--primary-foreground:'), 'shadcn/ui toggle must render --primary-foreground');
+      await dialog.getByRole('tab', { name: 'SKILL.md' }).click();
       await dialog.getByRole('button', { name: 'Kit JSON' }).waitFor({ state: 'visible' });
       await checkNoOverflow(page, 'export-modal-375-tabs');
       await page.screenshot({ path: join(OUT_DIR, 'export-375.png'), animations: 'disabled' });
@@ -327,9 +332,19 @@ async function main() {
         await checkNoOverflow(page, `workbench-1440-${slug}`);
       }
 
-      // Verify LiveCanvas overlays: Table Archive -> preview-modal, Settings Save -> preview-toast
+      // Verify LiveCanvas overlays & interactive Table filter: Review -> All -> Archive modal
       await page.goto(`${BASE_URL}/#/workbench?kit=signal-telemetry`, { waitUntil: 'networkidle' });
       await page.getByRole('tab', { name: 'Table' }).click();
+      await page.getByRole('button', { name: 'Review', exact: true }).click();
+      assert(
+        (await page.locator('tbody tr').count()) === 1,
+        'Table Review filter must narrow rows to 1'
+      );
+      await page.getByRole('button', { name: 'All', exact: true }).click();
+      assert(
+        (await page.locator('tbody tr').count()) === 4,
+        'Table All filter must show all 4 rows'
+      );
       await page.getByTestId('preview-trigger-modal').click();
       const pvModal = page.getByTestId('preview-modal');
       await pvModal.waitFor({ state: 'visible' });
