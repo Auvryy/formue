@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { TasteKitV1 } from '../../core/schema';
-import { LANDING_FLAGSHIP_KITS } from '../../registry/loadKits';
+import { LANDING_FLAGSHIP_KITS, STARTER_KITS } from '../../registry/loadKits';
 import type { DemoUser } from '../AppHeader';
 import { KitCard } from '../KitCard';
 import { AntiTasteWipe } from './AntiTasteWipe';
@@ -224,7 +224,7 @@ export function LandingPage({
               onClick={onOpenKits}
               className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#18181b] hover:text-[#63636b] cursor-pointer"
             >
-              <span>Browse all 6 kits</span>
+              <span>Browse all {STARTER_KITS.length} kits</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>

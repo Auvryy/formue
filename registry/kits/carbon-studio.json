@@ -1,0 +1,56 @@
+{
+  "schema": "formue/v1",
+  "slug": "carbon-studio",
+  "name": "Carbon Studio",
+  "summary": "Focused dark engineering workspace with topbar navigation, 1px cards, pill controls, and monochrome chrome.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "topbar-only",
+    "card": "crisp-border",
+    "table": "card-row",
+    "control": "pill",
+    "density": "comfortable",
+    "fontPairing": "modern-display",
+    "paletteId": "obsidian-matte",
+    "defaultPreviewMode": "dark",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-glassmorphism"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#27272A",
+        "bg": "#F6F6F4",
+        "surface": "#FFFFFF",
+        "muted": "#ECECE8",
+        "border": "#DCDCD6",
+        "text": "#18181B",
+        "textMuted": "#5E5E66",
+        "success": "#15803D",
+        "warning": "#B45309",
+        "danger": "#B91C1C"
+      },
+      "dark": {
+        "accent": "#D4D4D8",
+        "bg": "#111114",
+        "surface": "#18181D",
+        "muted": "#202027",
+        "border": "#303039",
+        "text": "#F4F4F5",
+        "textMuted": "#9C9CA7",
+        "success": "#34D399",
+        "warning": "#FBBF24",
+        "danger": "#F87171"
+      }
+    }
+  }
+}

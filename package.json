@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "validate:kits": "node scripts/validate-kits.mjs --min-kits=6 --min-addons=3",
+    "validate:kits": "node scripts/validate-kits.mjs --min-kits=10 --min-addons=3",
     "craft:lint": "node scripts/craft-lint.mjs",
     "evals": "node scripts/run-evals.mjs",
     "qa:visual": "node scripts/qa-visual.mjs",

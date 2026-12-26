@@ -4,9 +4,13 @@ const CURATED_ORDER = [
   'monochrome-studio',
   'anodized-ops',
   'editorial-atlas',
+  'slate-console',
   'archival-ledger',
-  'signal-telemetry',
   'nordic-billing',
+  'atelier-crm',
+  'signal-telemetry',
+  'ivory-docs',
+  'carbon-studio',
 ];
 
 export const LANDING_FLAGSHIP_SLUGS = [
