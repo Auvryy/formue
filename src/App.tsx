@@ -44,8 +44,19 @@ export default function App() {
     goPrivacy,
     goWorkbench,
   } = useHashRouter();
-  const { config, setConfig, resetConfig, loadKit, applyAddon, activeKit, isDirty } =
-    useTasteConfig(view === 'workbench');
+  const {
+    config,
+    setConfig,
+    resetConfig,
+    loadKit,
+    applyAddon,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    activeKit,
+    isDirty,
+  } = useTasteConfig(view === 'workbench');
 
   const [user, setUser] = useState<LiveUser | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
@@ -94,6 +105,15 @@ export default function App() {
         setCommandOpen((prev) => !prev);
         return;
       }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && view === 'workbench') {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !authOpen && !exportOpen && !cssImportOpen && !commandOpen) {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+          return;
+        }
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e' && view === 'workbench') {
         e.preventDefault();
         setCommandOpen(false);
@@ -120,7 +140,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, commandOpen, authOpen, exportOpen, cssImportOpen, mobileOpen]);
+  }, [view, commandOpen, authOpen, exportOpen, cssImportOpen, mobileOpen, undo, redo]);
 
   const handleGrabKit = (kit: TasteKitV1) => {
     setGrabbedExport({ config: kitToTasteConfig(kit), kitName: kit.name });
@@ -315,6 +335,10 @@ export default function App() {
               onChange={setConfig}
               onSelectKit={loadKit}
               onReset={resetConfig}
+              onUndo={undo}
+              onRedo={redo}
+              canUndo={canUndo}
+              canRedo={canRedo}
               onOpenExport={() => {
                 setGrabbedExport(null);
                 setExportOpen(true);

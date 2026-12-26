@@ -9,9 +9,11 @@ import {
   Layers,
   PanelLeft,
   PanelTop,
+  Redo2,
   RotateCcw,
   Square,
   Table2,
+  Undo2,
   X,
 } from 'lucide-react';
 import {
@@ -44,6 +46,10 @@ interface SidebarControlsProps {
   onChange: (updater: (prev: TasteConfig) => TasteConfig) => void;
   onSelectKit: (kit: TasteKitV1) => void;
   onReset: () => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
   onOpenExport: () => void;
   onOpenCssImport: () => void;
   onGoKits: () => void;
@@ -94,6 +100,10 @@ export function SidebarControls({
   onChange,
   onSelectKit,
   onReset,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
   onOpenExport,
   onOpenCssImport,
   onGoKits,
@@ -397,11 +407,33 @@ export function SidebarControls({
 
             <button
               type="button"
+              disabled={!canUndo}
+              onClick={onUndo}
+              title="Undo (⌘Z)"
+              aria-label="Undo change"
+              className="pressable inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+            >
+              <Undo2 className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              disabled={!canRedo}
+              onClick={onRedo}
+              title="Redo (⇧⌘Z)"
+              aria-label="Redo change"
+              className="pressable inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+            >
+              <Redo2 className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
               disabled={!isDirty}
               onClick={onReset}
               title={isDirty ? 'Reset to kit defaults' : 'Matches kit defaults'}
               aria-label="Reset to kit defaults"
-              className="pressable relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+              className="pressable relative inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {isDirty && (
