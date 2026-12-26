@@ -7,6 +7,7 @@ import {
   FONT_PAIRINGS,
   SIDEBAR_PRESETS,
   TABLE_PRESETS,
+  VALID_BLOCK_IDS,
   type CardPresetId,
   type ColorTokens,
   type ControlPresetId,
@@ -32,6 +33,7 @@ export const MAX_CUSTOM_BANS = 5;
 export const MAX_CUSTOM_BAN_LENGTH = 100;
 export const MAX_ADDON_RULES = 6;
 export const MAX_ADDON_RULE_LENGTH = 100;
+export const MAX_SELECTED_BLOCKS = 18;
 
 export const DEDUP_MATCHING_PRESET_THRESHOLD = 4;
 export const DEDUP_OKLAB_DELTA_E_THRESHOLD = 0.045;
@@ -154,6 +156,19 @@ export function sanitizeCustomBans(bans: ReadonlyArray<string>): string[] {
     seen.add(key);
     out.push(clean);
     if (out.length >= MAX_CUSTOM_BANS) break;
+  }
+  return out;
+}
+
+export function sanitizeSelectedBlocks(blocks: ReadonlyArray<string> | undefined): string[] {
+  if (!Array.isArray(blocks)) return [];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const id of blocks) {
+    if (typeof id !== 'string' || !VALID_BLOCK_IDS.has(id) || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+    if (out.length >= MAX_SELECTED_BLOCKS) break;
   }
   return out;
 }
@@ -510,5 +525,6 @@ export function kitToTasteConfig(kit: TasteKitV1): TasteConfig {
     activeKitSlug: kit.slug,
     forkedFrom: kit.forkedFrom ?? null,
     activeAddonSlug: null,
+    selectedBlocks: [],
   };
 }
