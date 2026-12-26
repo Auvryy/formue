@@ -1,6 +1,9 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
   Plus,
   Search,
   ShoppingBag,
@@ -8,10 +11,9 @@ import {
   X,
 } from 'lucide-react';
 import {
-  BLOCK_CATEGORIES,
   BLOCK_VARIANTS,
   getBlockCategory,
-  type BlockCategoryId,
+  getBlockVariant,
   type BlockVariant,
   type TasteConfig,
 } from '../presets';
@@ -20,12 +22,12 @@ import { MAX_SELECTED_BLOCKS } from '../core/schema';
 interface BlockCatalogViewProps {
   config: TasteConfig;
   pvVars: CSSProperties;
+  activeBlockId: string;
   selectedBlocks: string[];
+  onSelectBlock: (blockId: string) => void;
   onToggleBlock: (blockId: string) => void;
-  onOpenSpecBag: () => void;
+  onOpenLibraryMobile?: () => void;
 }
-
-type FilterTab = 'all' | 'selected' | BlockCategoryId;
 
 const BASE = import.meta.env.BASE_URL;
 const SPECIMEN_PRODUCTS = [
@@ -612,175 +614,150 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
 export function BlockCatalogView({
   config,
   pvVars,
+  activeBlockId,
   selectedBlocks,
+  onSelectBlock,
   onToggleBlock,
-  onOpenSpecBag,
+  onOpenLibraryMobile,
 }: BlockCatalogViewProps) {
-  const [filter, setFilter] = useState<FilterTab>('all');
   const selectedSet = useMemo(() => new Set(selectedBlocks), [selectedBlocks]);
+  const currentIndex = useMemo(() => {
+    const idx = BLOCK_VARIANTS.findIndex((b) => b.id === activeBlockId);
+    return idx >= 0 ? idx : 0;
+  }, [activeBlockId]);
 
-  const visibleBlocks = useMemo(() => {
-    if (filter === 'all') return BLOCK_VARIANTS;
-    if (filter === 'selected') return BLOCK_VARIANTS.filter((b) => selectedSet.has(b.id));
-    return BLOCK_VARIANTS.filter((b) => b.category === filter);
-  }, [filter, selectedSet]);
-
+  const variant = getBlockVariant(activeBlockId) ?? BLOCK_VARIANTS[0];
+  const catLabel = getBlockCategory(variant.category)?.shortLabel ?? variant.category;
+  const added = selectedSet.has(variant.id);
   const atCap = selectedBlocks.length >= MAX_SELECTED_BLOCKS;
+  const disabled = !added && atCap;
+
+  const goPrev = () => {
+    const prevIdx = (currentIndex - 1 + BLOCK_VARIANTS.length) % BLOCK_VARIANTS.length;
+    onSelectBlock(BLOCK_VARIANTS[prevIdx].id);
+  };
+
+  const goNext = () => {
+    const nextIdx = (currentIndex + 1) % BLOCK_VARIANTS.length;
+    onSelectBlock(BLOCK_VARIANTS[nextIdx].id);
+  };
 
   return (
     <div
       data-testid="preview-blocks-catalog"
-      className="flex-1 overflow-y-auto bg-[#f5f5f4] px-4 py-6 sm:px-8 sm:py-8"
+      className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#efefec] p-2.5 sm:p-3.5"
     >
-      <div className="mx-auto max-w-[1040px] space-y-6">
-        {/* Formue Studio Header (Monochrome Tool Chrome, distinct from live preview) */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e5e5e2] pb-5">
-          <div>
-            <h1 className="font-wordmark text-[28px] font-medium leading-tight tracking-[-0.02em] text-[#18181b] sm:text-[34px]">
-              Component Catalog
-            </h1>
-            <p className="mt-1 max-w-xl text-[14px] leading-[1.55] text-[#63636b]">
-              Full-width specimens rendered live with your active tokens. Add any component to your Spec Bag to include its exact Tailwind v4 recipe in SKILL.md and COMPONENTS.md.
-            </p>
-          </div>
+      <div className="mx-auto flex max-w-[1040px] flex-col gap-3">
+        {/* Focused Single-Component Stage Card */}
+        <div className="overflow-hidden rounded-xl border border-[#e2e2dd] bg-white shadow-[0_10px_30px_-18px_rgba(24,24,27,0.14)]">
+          {/* Compact Top Action Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#efefec] px-3.5 py-3 sm:px-5">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-code text-[11px] font-medium text-[#6e6e73]">
+                  {catLabel}
+                </span>
+                <span className="text-[#d4d4d0]" aria-hidden="true">·</span>
+                <h1 className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-[#18181b]">
+                  {variant.name}
+                </h1>
+              </div>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-[#63636b]">
+                {variant.description}
+              </p>
+            </div>
 
-          <button
-            type="button"
-            onClick={onOpenSpecBag}
-            data-testid="catalog-open-bag-btn"
-            className="pressable inline-flex h-9 items-center gap-2 rounded-lg bg-[#18181b] px-3.5 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
-          >
-            <ShoppingBag className="h-3.5 w-3.5 opacity-80" />
-            <span>Spec Bag ({selectedBlocks.length})</span>
-          </button>
-        </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+              {onOpenLibraryMobile && (
+                <button
+                  type="button"
+                  onClick={onOpenLibraryMobile}
+                  className="pressable inline-flex lg:hidden h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-2.5 text-[12px] font-medium text-[#18181b] hover:bg-[#f2f2f0] cursor-pointer"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5 text-[#6e6e73]" />
+                  <span>Browse</span>
+                </button>
+              )}
 
-        {/* Category Filter Bar */}
-        <div
-          role="group"
-          aria-label="Filter UI block categories"
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          <button
-            type="button"
-            onClick={() => setFilter('all')}
-            className={`pressable h-8 rounded-lg border px-3 text-[12.5px] font-medium cursor-pointer ${
-              filter === 'all'
-                ? 'border-[#18181b] bg-[#18181b] text-white'
-                : 'border-[#e5e5e2] bg-white text-[#63636b] hover:text-[#18181b]'
-            }`}
-          >
-            All ({BLOCK_VARIANTS.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('selected')}
-            className={`pressable h-8 rounded-lg border px-3 text-[12.5px] font-medium cursor-pointer ${
-              filter === 'selected'
-                ? 'border-[#18181b] bg-[#18181b] text-white'
-                : 'border-[#e5e5e2] bg-white text-[#63636b] hover:text-[#18181b]'
-            }`}
-          >
-            In Spec ({selectedBlocks.length})
-          </button>
-          {BLOCK_CATEGORIES.map((cat) => {
-            const active = filter === cat.id;
-            return (
+              {/* Prev / Next Stepper */}
+              <div className="inline-flex items-center rounded-lg border border-[#e5e5e2] bg-[#fafaf9] p-0.5">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label="Previous component"
+                  className="pressable inline-flex h-7 w-7 items-center justify-center rounded-md text-[#63636b] hover:bg-white hover:text-[#18181b] cursor-pointer"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <span className="font-code px-1.5 text-[11px] text-[#6e6e73]">
+                  {currentIndex + 1}/{BLOCK_VARIANTS.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label="Next component"
+                  className="pressable inline-flex h-7 w-7 items-center justify-center rounded-md text-[#63636b] hover:bg-white hover:text-[#18181b] cursor-pointer"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {/* Primary Add / In Spec Button */}
               <button
-                key={cat.id}
                 type="button"
-                onClick={() => setFilter(cat.id)}
-                className={`pressable h-8 rounded-lg border px-3 text-[12.5px] font-medium cursor-pointer ${
-                  active
+                aria-pressed={added}
+                disabled={disabled}
+                data-testid={`stage-toggle-${variant.id}`}
+                onClick={() => onToggleBlock(variant.id)}
+                className={`pressable inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[12.5px] font-medium cursor-pointer disabled:opacity-40 ${
+                  added
                     ? 'border-[#18181b] bg-[#18181b] text-white'
-                    : 'border-[#e5e5e2] bg-white text-[#63636b] hover:text-[#18181b]'
+                    : 'border-[#18181b] bg-white text-[#18181b] hover:bg-[#f5f5f4]'
                 }`}
               >
-                {cat.shortLabel}
+                {added ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>In Spec</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add to Site</span>
+                  </>
+                )}
               </button>
-            );
-          })}
-        </div>
+            </div>
+          </div>
 
-        {/* Full-Width Real-Website Specimen Stack (Never cramped 2-up boxes-inside-boxes) */}
-        {visibleBlocks.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#dcdcd6] bg-white p-10 text-center">
-            <div className="text-[15px] font-medium text-[#18181b]">Your Spec Bag is empty</div>
-            <p className="mx-auto mt-1.5 max-w-md text-[13.5px] text-[#63636b]">
-              Pick product cards, search bars, buttons, footers, or pricing layouts to include them in your compiled agent skills.
-            </p>
-            <button
-              type="button"
-              onClick={() => setFilter('all')}
-              className="pressable mt-4 inline-flex h-9 items-center rounded-lg bg-[#18181b] px-4 text-[13px] font-medium text-white cursor-pointer"
+          {/* Live-Themed 1-Component Specimen Viewport */}
+          <div className="bg-[#f7f7f5] p-3 sm:p-6">
+            <div
+              style={pvVars}
+              data-pv-card={config.card}
+              data-pv-table={config.table}
+              className="pv-root pv-specimen-stage overflow-x-auto rounded-xl p-4 sm:p-8"
             >
-              Browse all {BLOCK_VARIANTS.length} components
-            </button>
+              <FullScaleBlockPreview variant={variant} />
+            </div>
           </div>
-        ) : (
-          <div className="space-y-8 pb-8">
-            {visibleBlocks.map((variant) => {
-              const added = selectedSet.has(variant.id);
-              const disabled = !added && atCap;
-              const catLabel = getBlockCategory(variant.category)?.shortLabel ?? variant.category;
 
-              return (
-                <section key={variant.id} className="space-y-2.5">
-                  {/* Quiet Formue Tool Header Bar Above the Full-Width Live Specimen */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-0.5">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-code text-[11px] font-medium text-[#6e6e73]">
-                          {catLabel}
-                        </span>
-                        <span className="text-[#d4d4d0]" aria-hidden="true">·</span>
-                        <h2 className="text-[14.5px] font-medium text-[#18181b]">
-                          {variant.name}
-                        </h2>
-                      </div>
-                      <p className="mt-0.5 text-[12.5px] text-[#63636b]">{variant.description}</p>
-                    </div>
-
-                    <button
-                      type="button"
-                      aria-pressed={added}
-                      disabled={disabled}
-                      data-testid={`block-toggle-${variant.id}`}
-                      onClick={() => onToggleBlock(variant.id)}
-                      className={`pressable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[12.5px] font-medium cursor-pointer disabled:opacity-40 ${
-                        added
-                          ? 'border-[#18181b] bg-[#18181b] text-white'
-                          : 'border-[#e5e5e2] bg-white text-[#18181b] hover:bg-[#fafaf9]'
-                      }`}
-                    >
-                      {added ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          <span>In Spec</span>
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="h-3.5 w-3.5 text-[#6e6e73]" />
-                          <span>Add to Spec</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Full-Width Real-Website Live Token Stage */}
-                  <div
-                    style={pvVars}
-                    data-pv-card={config.card}
-                    data-pv-table={config.table}
-                    className="pv-root pv-specimen-stage overflow-hidden rounded-2xl p-6 sm:p-8"
-                  >
-                    <FullScaleBlockPreview variant={variant} />
-                  </div>
-                </section>
-              );
-            })}
+          {/* Compact Compiled Spec Metadata */}
+          <div className="grid grid-cols-1 gap-3 border-t border-[#efefec] bg-[#fafaf9] px-3.5 py-3 text-[12px] sm:grid-cols-2 sm:px-5">
+            <div className="min-w-0">
+              <div className="text-[11px] font-medium text-[#6e6e73]">Tailwind v4 spec</div>
+              <code className="font-code mt-1 block break-words text-[11px] leading-relaxed text-[#27272a]">
+                {variant.tailwindSpec}
+              </code>
+            </div>
+            <div className="min-w-0">
+              <div className="text-[11px] font-medium text-[#6e6e73]">Accessibility rule</div>
+              <p className="mt-1 text-[12px] leading-relaxed text-[#45454b]">
+                {variant.accessibilityNote}
+              </p>
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
