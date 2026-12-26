@@ -1,4 +1,4 @@
-import { ArrowUpRight, Menu } from 'lucide-react';
+import { ArrowUpRight, Menu, Search } from 'lucide-react';
 import type { AppView } from '../core/routeCodec';
 
 export interface DemoUser {
@@ -15,6 +15,7 @@ interface AppHeaderProps {
   onGoSubmit: () => void;
   onGoAccount: () => void;
   onOpenAuth: () => void;
+  onOpenCommandPalette?: () => void;
   onOpenExport?: () => void;
   onOpenMobileControls?: () => void;
 }
@@ -34,6 +35,7 @@ export function AppHeader({
   onGoSubmit,
   onGoAccount,
   onOpenAuth,
+  onOpenCommandPalette,
   onOpenExport,
   onOpenMobileControls,
 }: AppHeaderProps) {
@@ -102,8 +104,19 @@ export function AppHeader({
           </nav>
         </div>
 
-        {/* Right: Sign in / Account + Contextual Primary CTA */}
+        {/* Right: Quick Command + Sign in / Account + Contextual Primary CTA */}
         <div className="flex shrink-0 items-center gap-2">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              aria-label="Open quick command palette"
+              className="pressable hidden sm:inline-flex h-8 items-center gap-2 rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-2.5 text-[12px] text-[#6e6e73] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <kbd className="font-code text-[10.5px]">⌘K</kbd>
+            </button>
+          )}
           {user ? (
             <button
               type="button"

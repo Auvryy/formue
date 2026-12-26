@@ -6,6 +6,7 @@ import { decodeTasteToken, encodeTasteToken } from './core/urlCodec';
 import { AccountPage } from './components/AccountPage';
 import { AppHeader } from './components/AppHeader';
 import { AuthModal } from './components/AuthModal';
+import { CommandPalette } from './components/CommandPalette';
 import { CreatorProfilePage } from './components/CreatorProfilePage';
 import { CssImportModal } from './components/CssImportModal';
 import { ExportModal } from './components/ExportModal';
@@ -48,6 +49,7 @@ export default function App() {
 
   const [user, setUser] = useState<LiveUser | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [cssImportOpen, setCssImportOpen] = useState(false);
   const [grabbedExport, setGrabbedExport] = useState<{
@@ -84,8 +86,17 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setAuthOpen(false);
+        setExportOpen(false);
+        setCssImportOpen(false);
+        setCommandOpen((prev) => !prev);
+        return;
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e' && view === 'workbench') {
         e.preventDefault();
+        setCommandOpen(false);
         setCssImportOpen(false);
         setAuthOpen(false);
         setGrabbedExport(null);
@@ -93,7 +104,9 @@ export default function App() {
         return;
       }
       if (e.key === 'Escape') {
-        if (authOpen) {
+        if (commandOpen) {
+          setCommandOpen(false);
+        } else if (authOpen) {
           setAuthOpen(false);
         } else if (exportOpen) {
           setExportOpen(false);
@@ -107,7 +120,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, authOpen, exportOpen, cssImportOpen, mobileOpen]);
+  }, [view, commandOpen, authOpen, exportOpen, cssImportOpen, mobileOpen]);
 
   const handleGrabKit = (kit: TasteKitV1) => {
     setGrabbedExport({ config: kitToTasteConfig(kit), kitName: kit.name });
@@ -286,6 +299,7 @@ export default function App() {
             onGoSubmit={goSubmit}
             onGoAccount={goAccount}
             onOpenAuth={() => setAuthOpen(true)}
+            onOpenCommandPalette={() => setCommandOpen(true)}
             onOpenExport={() => {
               setGrabbedExport(null);
               setExportOpen(true);
@@ -346,6 +360,30 @@ export default function App() {
         open={cssImportOpen}
         onClose={() => setCssImportOpen(false)}
         onApply={handleApplyCssImport}
+      />
+
+      <CommandPalette
+        open={commandOpen}
+        previewMode={config.previewMode}
+        onClose={() => setCommandOpen(false)}
+        onSelectKit={handleCustomizeKit}
+        onApplyAddon={handleApplyAddon}
+        onOpenExport={() => {
+          setGrabbedExport(null);
+          setExportOpen(true);
+        }}
+        onOpenCssImport={() => {
+          goWorkbench(activeKit?.slug ?? null);
+          setCssImportOpen(true);
+        }}
+        onToggleMode={() =>
+          setConfig((prev) => ({
+            ...prev,
+            previewMode: prev.previewMode === 'dark' ? 'light' : 'dark',
+          }))
+        }
+        onGoKits={goKits}
+        onGoSubmit={goSubmit}
       />
     </>
   );
