@@ -58,6 +58,7 @@ interface SidebarControlsProps {
   onOpenExport: () => void;
   onOpenCssImport: () => void;
   onGoKits: () => void;
+  desktopVisible?: boolean;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -116,6 +117,7 @@ export function SidebarControls({
   onOpenExport,
   onOpenCssImport,
   onGoKits,
+  desktopVisible = true,
   mobileOpen,
   onCloseMobile,
 }: SidebarControlsProps) {
@@ -302,6 +304,10 @@ export function SidebarControls({
   const optionalRules = ANTI_TASTE_RULES.filter((r) => !r.defaultEnabled);
   const compactIconActive = config.sidebar === 'compact-icon';
 
+  if (isDesktop && !desktopVisible) {
+    return null;
+  }
+
   return (
     <>
       {mobileOpen && !isDesktop && (
@@ -312,12 +318,12 @@ export function SidebarControls({
         />
       )}
 
-      {/* Flush-Docked Single-Instance Studio Inspector Rail */}
+      {/* Flush-Docked Single-Instance Studio Style Inspector Rail (Right Side) */}
       <aside
         aria-label="Design controls"
         inert={!isDesktop && !mobileOpen}
-        className={`drawer-slide fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-[296px] max-w-[88vw] shrink-0 flex-col border-r border-[#e7e7e4] bg-white max-lg:shadow-[16px_0_40px_-20px_rgba(24,24,27,0.22)] max-lg:transition-transform max-lg:duration-200 lg:sticky lg:top-[52px] lg:z-auto lg:h-[calc(100dvh-52px)] lg:translate-x-0 lg:shadow-none lg:transition-none ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`drawer-slide fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-[min(300px,calc(100vw-32px))] shrink-0 flex-col border-l border-[#e7e7e4] bg-white max-lg:shadow-[-16px_0_40px_-20px_rgba(24,24,27,0.22)] max-lg:transition-transform max-lg:duration-200 lg:static lg:z-auto lg:h-full lg:w-[264px] xl:w-[276px] lg:translate-x-0 lg:shadow-none lg:transition-none ${
+          mobileOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         {/* Docked Rail Header: Kit Switcher + Reset + Surface|Style|Rules */}
@@ -354,8 +360,8 @@ export function SidebarControls({
                 <div
                   role="menu"
                   aria-label="Switch starter kit"
-                  style={{ transformOrigin: 'top left' }}
-                  className="popover-enter absolute left-0 top-9 z-30 max-h-[420px] w-[264px] overflow-y-auto rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
+                  style={{ transformOrigin: 'top right' }}
+                  className="popover-enter absolute right-0 top-9 z-30 max-h-[420px] w-[min(264px,calc(100vw-48px))] overflow-y-auto rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
                 >
                   <form
                     onSubmit={(e) => {
@@ -1146,8 +1152,8 @@ export function SidebarControls({
                   <div
                     role="menu"
                     aria-label="Select domain add-on"
-                    style={{ transformOrigin: 'bottom left' }}
-                    className="popover-enter absolute bottom-11 left-0 z-30 w-full overflow-hidden rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
+                    style={{ transformOrigin: 'bottom right' }}
+                    className="popover-enter absolute bottom-11 right-0 z-30 w-full overflow-hidden rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
                   >
                     <button
                       type="button"

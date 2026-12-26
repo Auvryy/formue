@@ -108,6 +108,12 @@
   padding: var(--pv-container-pad);
 }
 
+@media (max-width: 639px) {
+  .pv-workspace {
+    padding: 16px;
+  }
+}
+
 .pv-stack {
   display: flex;
   flex-direction: column;
