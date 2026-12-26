@@ -14,6 +14,7 @@ export type AppView =
 export interface ParsedHashRoute {
   view: AppView;
   kitSlug: string | null;
+  addonSlug: string | null;
   creatorHandle: string | null;
   token: string | null;
   isLegacy: boolean;
@@ -22,6 +23,7 @@ export interface ParsedHashRoute {
 export interface RouteDescriptor {
   view: AppView;
   kitSlug?: string | null;
+  addonSlug?: string | null;
   creatorHandle?: string | null;
   token?: string | null;
 }
@@ -33,7 +35,14 @@ export interface RouteDescriptor {
 export function parseHashRoute(hash: string): ParsedHashRoute {
   const raw = (hash || '').trim();
   if (!raw || raw === '#' || raw === '#/') {
-    return { view: 'landing', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
+    return {
+      view: 'landing',
+      kitSlug: null,
+      addonSlug: null,
+      creatorHandle: null,
+      token: null,
+      isLegacy: false,
+    };
   }
 
   // Legacy `#t=<token>`
@@ -43,6 +52,7 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
     return {
       view: 'workbench',
       kitSlug: null,
+      addonSlug: null,
       creatorHandle: null,
       token: validToken,
       isLegacy: true,
@@ -54,10 +64,12 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
     const queryStr = raw.includes('?') ? raw.slice(raw.indexOf('?') + 1) : '';
     const params = new URLSearchParams(queryStr);
     const rawKit = params.get('kit');
+    const rawAddon = params.get('addon');
     const rawToken = params.get('t');
     return {
       view: 'workbench',
       kitSlug: rawKit && KIT_SLUG_REGEX.test(rawKit) ? rawKit : null,
+      addonSlug: rawAddon && KIT_SLUG_REGEX.test(rawAddon) ? rawAddon : null,
       creatorHandle: null,
       token:
         rawToken && rawToken.length > 0 && rawToken.length <= MAX_HASH_TOKEN_BYTES
@@ -75,7 +87,14 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
   const queryPart = qIndex === -1 ? '' : withoutHash.slice(qIndex + 1);
 
   if (pathPart === '/kits') {
-    return { view: 'kits', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
+    return {
+      view: 'kits',
+      kitSlug: null,
+      addonSlug: null,
+      creatorHandle: null,
+      token: null,
+      isLegacy: false,
+    };
   }
   if (pathPart.startsWith('/kits/')) {
     const slug = pathPart.slice('/kits/'.length);
@@ -83,12 +102,20 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
       return {
         view: 'kit-detail',
         kitSlug: slug,
+        addonSlug: null,
         creatorHandle: null,
         token: null,
         isLegacy: false,
       };
     }
-    return { view: 'kits', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
+    return {
+      view: 'kits',
+      kitSlug: null,
+      addonSlug: null,
+      creatorHandle: null,
+      token: null,
+      isLegacy: false,
+    };
   }
   if (pathPart.startsWith('/u/')) {
     const handle = pathPart.slice('/u/'.length);
@@ -96,30 +123,61 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
       return {
         view: 'creator',
         kitSlug: null,
+        addonSlug: null,
         creatorHandle: handle,
         token: null,
         isLegacy: false,
       };
     }
-    return { view: 'kits', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
+    return {
+      view: 'kits',
+      kitSlug: null,
+      addonSlug: null,
+      creatorHandle: null,
+      token: null,
+      isLegacy: false,
+    };
   }
   if (pathPart === '/submit') {
-    return { view: 'submit', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
+    return {
+      view: 'submit',
+      kitSlug: null,
+      addonSlug: null,
+      creatorHandle: null,
+      token: null,
+      isLegacy: false,
+    };
   }
   if (pathPart === '/account') {
-    return { view: 'account', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
+    return {
+      view: 'account',
+      kitSlug: null,
+      addonSlug: null,
+      creatorHandle: null,
+      token: null,
+      isLegacy: false,
+    };
   }
   if (pathPart === '/privacy') {
-    return { view: 'privacy', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
+    return {
+      view: 'privacy',
+      kitSlug: null,
+      addonSlug: null,
+      creatorHandle: null,
+      token: null,
+      isLegacy: false,
+    };
   }
 
   if (pathPart === '/workbench') {
     const params = new URLSearchParams(queryPart);
     const rawKit = params.get('kit');
+    const rawAddon = params.get('addon');
     const rawToken = params.get('t');
     return {
       view: 'workbench',
       kitSlug: rawKit && KIT_SLUG_REGEX.test(rawKit) ? rawKit : null,
+      addonSlug: rawAddon && KIT_SLUG_REGEX.test(rawAddon) ? rawAddon : null,
       creatorHandle: null,
       token:
         rawToken && rawToken.length > 0 && rawToken.length <= MAX_HASH_TOKEN_BYTES
@@ -129,7 +187,14 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
     };
   }
 
-  return { view: 'landing', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
+  return {
+    view: 'landing',
+    kitSlug: null,
+    addonSlug: null,
+    creatorHandle: null,
+    token: null,
+    isLegacy: false,
+  };
 }
 
 /**
@@ -157,6 +222,9 @@ export function formatHashRoute(route: RouteDescriptor): string {
     params.set('t', route.token);
   } else if (route.kitSlug && KIT_SLUG_REGEX.test(route.kitSlug)) {
     params.set('kit', route.kitSlug);
+  }
+  if (route.addonSlug && KIT_SLUG_REGEX.test(route.addonSlug)) {
+    params.set('addon', route.addonSlug);
   }
 
   const query = params.toString();

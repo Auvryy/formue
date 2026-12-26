@@ -9,7 +9,14 @@ import {
 
 function readCurrentRoute(): ParsedHashRoute {
   if (typeof window === 'undefined') {
-    return { view: 'landing', kitSlug: null, creatorHandle: null, token: null, isLegacy: false };
+    return {
+      view: 'landing',
+      kitSlug: null,
+      addonSlug: null,
+      creatorHandle: null,
+      token: null,
+      isLegacy: false,
+    };
   }
   return parseHashRoute(window.location.hash);
 }
