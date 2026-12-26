@@ -8,6 +8,9 @@ import {
   FORMUE_ADDON_SCHEMA_VERSION,
   FORMUE_SCHEMA_VERSION,
   getEffectiveBannedRuleIds,
+  MAX_ADDON_RULES,
+  validateDomainAddon,
+  type DomainSkillAddonV1,
   type TasteKitV1,
 } from '../core/schema';
 import { STARTER_KITS } from '../registry/loadKits';
@@ -90,23 +93,47 @@ export function SubmitPage({
     };
   }, [config, name, slug, summary, user]);
 
+  const candidateAddon = useMemo<DomainSkillAddonV1>(() => {
+    const rules = addonRules
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    return {
+      schema: FORMUE_ADDON_SCHEMA_VERSION,
+      slug: slug || 'custom-addon',
+      name: name.trim() || 'Untitled Addon',
+      summary: summary.trim() || 'Domain add-on rules.',
+      author: user?.handle ?? 'contributor',
+      license: 'CC0-1.0',
+      rules,
+    };
+  }, [addonRules, name, slug, summary, user]);
+
   const wcagAudit = useMemo(() => auditPaletteContrast(config.colors), [config.colors]);
   const dedupAudit = useMemo(
     () => checkKitDuplicates(candidateKit, STARTER_KITS),
     [candidateKit]
   );
+  const addonAudit = useMemo(() => validateDomainAddon(candidateAddon), [candidateAddon]);
   const skillLines = useMemo(
-    () => compileSkillMd(config, { kitName: candidateKit.name }).trimEnd().split('\n').length,
-    [config, candidateKit.name]
+    () =>
+      compileSkillMd(config, {
+        kitName: candidateKit.name,
+        addon: lane === 'addon' && addonAudit.ok ? addonAudit.value : null,
+      })
+        .trimEnd()
+        .split('\n').length,
+    [config, candidateKit.name, lane, addonAudit]
   );
 
   const handleDownloadJson = () => {
-    const json = `${JSON.stringify(candidateKit, null, 2)}\n`;
+    const payload = lane === 'addon' ? candidateAddon : candidateKit;
+    const json = `${JSON.stringify(payload, null, 2)}\n`;
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${candidateKit.slug}.json`;
+    a.download = `${payload.slug}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -167,30 +194,56 @@ export function SubmitPage({
             <div className="rounded-2xl border border-[#e7e7e4] bg-white p-4">
               <div className="text-[12.5px] font-medium text-[#18181b]">Automated checks</div>
               <ul className="mt-2.5 divide-y divide-[#efefec] text-[12.5px]">
-                {[
-                  {
-                    label: 'Dual-mode WCAG 2.1 AA',
-                    pass: wcagAudit.passing,
-                    detail: wcagAudit.passing
-                      ? 'Pass'
-                      : `${wcagAudit.failures.length} failing pair(s)`,
-                  },
-                  {
-                    label: 'OKLab ΔE uniqueness',
-                    pass: dedupAudit.ok,
-                    detail: dedupAudit.ok ? 'Distinct' : 'Near existing kit',
-                  },
-                  {
-                    label: 'SKILL.md budget',
-                    pass: skillLines <= SKILL_MAX_LINES,
-                    detail: `${skillLines} / ${SKILL_MAX_LINES} lines`,
-                  },
-                  {
-                    label: 'License',
-                    pass: true,
-                    detail: 'CC0-1.0',
-                  },
-                ].map((c) => (
+                {(lane === 'kit'
+                  ? [
+                      {
+                        label: 'Dual-mode WCAG 2.1 AA',
+                        pass: wcagAudit.passing,
+                        detail: wcagAudit.passing
+                          ? 'Pass'
+                          : `${wcagAudit.failures.length} failing pair(s)`,
+                      },
+                      {
+                        label: 'OKLab ΔE uniqueness',
+                        pass: dedupAudit.ok,
+                        detail: dedupAudit.ok ? 'Distinct' : 'Near existing kit',
+                      },
+                      {
+                        label: 'SKILL.md budget',
+                        pass: skillLines <= SKILL_MAX_LINES,
+                        detail: `${skillLines} / ${SKILL_MAX_LINES} lines`,
+                      },
+                      {
+                        label: 'License',
+                        pass: true,
+                        detail: 'CC0-1.0',
+                      },
+                    ]
+                  : [
+                      {
+                        label: 'Domain rule count',
+                        pass:
+                          candidateAddon.rules.length >= 1 &&
+                          candidateAddon.rules.length <= MAX_ADDON_RULES,
+                        detail: `${candidateAddon.rules.length} / ${MAX_ADDON_RULES} rules`,
+                      },
+                      {
+                        label: 'Schema & zero-hex check',
+                        pass: addonAudit.ok,
+                        detail: addonAudit.ok ? 'Valid' : 'Fix rule format',
+                      },
+                      {
+                        label: 'SKILL.md budget',
+                        pass: skillLines <= SKILL_MAX_LINES,
+                        detail: `${skillLines} / ${SKILL_MAX_LINES} lines`,
+                      },
+                      {
+                        label: 'Review lane',
+                        pass: true,
+                        detail: 'Human PR · CC0-1.0',
+                      },
+                    ]
+                ).map((c) => (
                   <li key={c.label} className="flex items-center justify-between py-2">
                     <span className="flex items-center gap-2 text-[#18181b]">
                       <span
@@ -402,7 +455,7 @@ export function SubmitPage({
                   className="pressable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-3.5 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5 text-[#6e6e73]" />
-                  <span>Download kit JSON</span>
+                  <span>{lane === 'addon' ? 'Download add-on JSON' : 'Download kit JSON'}</span>
                 </button>
 
                 <button
