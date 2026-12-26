@@ -97,7 +97,11 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      // Never intercept Super / Windows / Meta OS shortcuts; use Ctrl / Alt only.
+      if (e.metaKey) return;
+
+      const key = e.key.toLowerCase();
+      if (e.ctrlKey && !e.altKey && key === 'k') {
         e.preventDefault();
         setAuthOpen(false);
         setExportOpen(false);
@@ -105,16 +109,23 @@ export default function App() {
         setCommandOpen((prev) => !prev);
         return;
       }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && view === 'workbench') {
+      if (e.ctrlKey && !e.altKey && (key === 'z' || key === 'y') && view === 'workbench') {
         const tag = (e.target as HTMLElement | null)?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !authOpen && !exportOpen && !cssImportOpen && !commandOpen) {
+        if (
+          tag !== 'INPUT' &&
+          tag !== 'TEXTAREA' &&
+          !authOpen &&
+          !exportOpen &&
+          !cssImportOpen &&
+          !commandOpen
+        ) {
           e.preventDefault();
-          if (e.shiftKey) redo();
+          if (key === 'y' || e.shiftKey) redo();
           else undo();
           return;
         }
       }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e' && view === 'workbench') {
+      if (e.ctrlKey && !e.altKey && key === 'e' && view === 'workbench') {
         e.preventDefault();
         setCommandOpen(false);
         setCssImportOpen(false);
@@ -122,6 +133,17 @@ export default function App() {
         setGrabbedExport(null);
         setExportOpen(true);
         return;
+      }
+      if (e.altKey && !e.ctrlKey && key === 'd' && view === 'workbench') {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          setConfig((prev) => ({
+            ...prev,
+            previewMode: prev.previewMode === 'dark' ? 'light' : 'dark',
+          }));
+          return;
+        }
       }
       if (e.key === 'Escape') {
         if (commandOpen) {
@@ -140,7 +162,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, commandOpen, authOpen, exportOpen, cssImportOpen, mobileOpen, undo, redo]);
+  }, [view, commandOpen, authOpen, exportOpen, cssImportOpen, mobileOpen, undo, redo, setConfig]);
 
   const handleGrabKit = (kit: TasteKitV1) => {
     setGrabbedExport({ config: kitToTasteConfig(kit), kitName: kit.name });
