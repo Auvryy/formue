@@ -7,6 +7,7 @@ import {
   Plus,
   Search,
   Settings,
+  SlidersHorizontal,
   Smartphone,
   Sun,
   Table2,
@@ -29,7 +30,7 @@ interface LiveCanvasProps {
   onApplyColors: (colors: DualModeColors) => void;
 }
 
-type CanvasScreen = 'overview' | 'table' | 'settings';
+type CanvasScreen = 'overview' | 'table' | 'settings' | 'components';
 type FrameViewport = 'desktop' | 'mobile';
 
 const ITEMS = [
@@ -190,6 +191,7 @@ export function LiveCanvas({
     { id: 'overview', label: 'Overview', icon: LayoutGrid, count: 4 },
     { id: 'table', label: 'Pipeline', icon: Table2, count: 26 },
     { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'components', label: 'Tokens', icon: SlidersHorizontal },
   ];
 
   const isIconRail = config.sidebar === 'compact-icon';
@@ -210,6 +212,7 @@ export function LiveCanvas({
               { id: 'overview', label: 'Overview' },
               { id: 'table', label: 'Table' },
               { id: 'settings', label: 'Settings' },
+              { id: 'components', label: 'Tokens' },
             ] as const
           ).map((v) => {
             const active = screen === v.id;
@@ -647,6 +650,116 @@ export function LiveCanvas({
                       </div>
                     </div>
                   </form>
+                )}
+
+                {screen === 'components' && (
+                  <div className="pv-stack" data-testid="preview-components-view">
+                    <div>
+                      <h1 className="pv-heading text-[22px] font-semibold leading-tight">
+                        Token Specimen
+                      </h1>
+                      <p className="pv-muted-text mt-1 text-[13.5px]">
+                        Live controls, semantic status tones, and type hierarchy driven by your active tokens.
+                      </p>
+                    </div>
+
+                    <div className="pv-card space-y-4">
+                      <div className="pv-muted-text text-[12px] font-medium">
+                        Buttons &amp; Corner Radius
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => showToast('Primary action triggered.')}
+                          className="pv-btn-primary pressable"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Create invoice</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => showToast('Exported CSV snapshot.')}
+                          className="pv-btn-secondary pressable"
+                        >
+                          Export CSV
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => showToast('Filters cleared.')}
+                          className="pv-btn-ghost pressable"
+                        >
+                          Reset view
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => openArchiveModal('Production key', e.currentTarget)}
+                          className="pv-btn-danger pressable"
+                        >
+                          Revoke key
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="pv-card space-y-3">
+                        <div className="pv-muted-text text-[12px] font-medium">
+                          Semantic Status Badges
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="pv-badge pv-badge-success">
+                            <span className="pv-success-dot h-1.5 w-1.5 rounded-full" />
+                            Operational
+                          </span>
+                          <span className="pv-badge pv-badge-warning">
+                            <span className="pv-warning-dot h-1.5 w-1.5 rounded-full" />
+                            Rate limited
+                          </span>
+                          <span className="pv-badge pv-badge-danger">
+                            <span className="pv-danger-dot h-1.5 w-1.5 rounded-full" />
+                            Failed deploy
+                          </span>
+                          <span className="pv-badge">Draft</span>
+                        </div>
+
+                        <div className="pv-divider-top space-y-1.5 pt-3">
+                          <label htmlFor="pv-specimen-webhook" className="block text-[12px] font-medium">
+                            Webhook endpoint
+                          </label>
+                          <input
+                            id="pv-specimen-webhook"
+                            type="text"
+                            readOnly
+                            value="http://insecure.local/hook"
+                            className="pv-input pv-input-error"
+                          />
+                          <div className="pv-danger-text text-[11.5px]">
+                            Endpoint must use HTTPS before enabling retries.
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pv-card space-y-3">
+                        <div className="pv-muted-text text-[12px] font-medium">
+                          Typography &amp; Tabular Figures
+                        </div>
+                        <div className="space-y-2">
+                          <div className="pv-heading text-[22px] font-semibold leading-tight">
+                            Heading · {fonts.name}
+                          </div>
+                          <div className="text-[14px] leading-relaxed">
+                            Body copy stays readable at 14px with crisp semantic contrast and strict 4/8px spacing rhythm.
+                          </div>
+                          <div className="pv-muted-text text-[12.5px]">
+                            Secondary metadata · {density.name} ({density.cardPaddingPx}px card padding)
+                          </div>
+                          <div className="pv-divider-top pv-mono flex items-baseline justify-between pt-2.5 text-[13px]">
+                            <span className="pv-muted-text">ARR Run Rate</span>
+                            <span className="font-semibold">$186,420.00</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>

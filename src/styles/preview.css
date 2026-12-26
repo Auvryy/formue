@@ -369,3 +369,92 @@
   border-radius: 0;
   box-shadow: 0 12px 30px -18px rgba(24, 24, 27, 0.18);
 }
+
+/* Components / Tokens specimen view utilities */
+.pv-btn-ghost {
+  height: var(--pv-control-height);
+  padding: 0 12px;
+  border-radius: var(--pv-btn-radius);
+  background-color: transparent;
+  color: var(--pv-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.pv-btn-danger {
+  height: var(--pv-control-height);
+  padding: 0 14px;
+  border-radius: var(--pv-btn-radius);
+  background-color: color-mix(in oklab, var(--pv-danger) 12%, var(--pv-surface));
+  color: var(--pv-danger);
+  border: 1px solid color-mix(in oklab, var(--pv-danger) 30%, var(--pv-border));
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pv-btn-ghost:hover {
+    background-color: var(--pv-muted);
+    color: var(--pv-text);
+  }
+
+  .pv-btn-danger:hover {
+    background-color: color-mix(in oklab, var(--pv-danger) 18%, var(--pv-surface));
+  }
+}
+
+.pv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--pv-badge-radius);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--pv-border);
+  background-color: var(--pv-muted);
+  color: var(--pv-text);
+}
+
+.pv-badge-success {
+  color: var(--pv-success);
+  border-color: color-mix(in oklab, var(--pv-success) 30%, var(--pv-border));
+  background-color: color-mix(in oklab, var(--pv-success) 10%, var(--pv-surface));
+}
+
+.pv-badge-warning {
+  color: var(--pv-warning);
+  border-color: color-mix(in oklab, var(--pv-warning) 30%, var(--pv-border));
+  background-color: color-mix(in oklab, var(--pv-warning) 10%, var(--pv-surface));
+}
+
+.pv-badge-danger {
+  color: var(--pv-danger);
+  border-color: color-mix(in oklab, var(--pv-danger) 30%, var(--pv-border));
+  background-color: color-mix(in oklab, var(--pv-danger) 10%, var(--pv-surface));
+}
+
+.pv-input-error {
+  border-color: var(--pv-danger);
+}
+
+.pv-danger-text {
+  color: var(--pv-danger);
+}
+
+.pv-warning-dot {
+  background-color: var(--pv-warning);
+}
+
+.pv-danger-dot {
+  background-color: var(--pv-danger);
+}
