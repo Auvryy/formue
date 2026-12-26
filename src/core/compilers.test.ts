@@ -7,10 +7,17 @@ import {
   compileDesignMd,
   compileFormueTokensCss,
   compileInstallTargets,
+  compileShadcnTokensCss,
   compileSkillMd,
+  diffConfigFromKit,
   SKILL_MAX_LINES,
 } from './compilers';
-import { FORMUE_ADDON_SCHEMA_VERSION, type DomainSkillAddonV1 } from './schema';
+import {
+  FORMUE_ADDON_SCHEMA_VERSION,
+  kitToTasteConfig,
+  type DomainSkillAddonV1,
+  type TasteKitV1,
+} from './schema';
 
 const TAILWIND_INDEX_CSS = join(process.cwd(), 'node_modules', 'tailwindcss', 'index.css');
 const HEX_LITERAL_RE = /#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})\b/;
@@ -105,6 +112,7 @@ describe('compilers & Tailwind v4 real compilation', () => {
       'claude-antigravity',
       'cursor-mdc',
       'codex-agents',
+      'windsurf-rules',
     ]);
 
     const cursor = targets.find((t) => t.id === 'cursor-mdc')!;
@@ -183,5 +191,55 @@ ${tokensCss}
     expect(built).toContain('.rounded-card');
     expect(built).toContain('.shadow-card');
     expect(built).toContain('.p-card');
+  });
+
+  it('compiles shadcn/ui :root/.dark bridge, Windsurf target, and accurate base-kit diffs', () => {
+    const cfg = structuredClone(DEFAULT_CONFIG);
+    const shadcnCss = compileShadcnTokensCss(cfg);
+    expect(shadcnCss).toContain(':root {');
+    expect(shadcnCss).toContain('.dark {');
+    expect(shadcnCss).toContain('--background:');
+    expect(shadcnCss).toContain('--primary-foreground:');
+    expect(shadcnCss).toContain('--radius:');
+
+    const importedCfg = { ...cfg, importedMode: true };
+    const importedShadcn = compileShadcnTokensCss(importedCfg);
+    expect(importedShadcn).toContain('Existing-App Mode');
+    expect(importedShadcn).not.toContain('--background:');
+
+    const targets = compileInstallTargets(cfg);
+    expect(targets.some((t) => t.id === 'windsurf-rules')).toBe(true);
+
+    const baseKit: TasteKitV1 = {
+      schema: 'formue/v1',
+      slug: 'test-kit',
+      name: 'Test Kit',
+      summary: 'Baseline test kit.',
+      author: 'formue',
+      license: 'CC0-1.0',
+      config: {
+        sidebar: cfg.sidebar,
+        card: cfg.card,
+        table: cfg.table,
+        control: cfg.control,
+        density: cfg.density,
+        fontPairing: cfg.fontPairing,
+        paletteId: cfg.paletteId,
+        colors: structuredClone(cfg.colors),
+        defaultPreviewMode: 'light',
+        bannedRuleIds: [...cfg.bannedRuleIds],
+      },
+    };
+    const tweaked = kitToTasteConfig(baseKit);
+    tweaked.card = 'soft-elevated';
+    tweaked.colors.light.accent = '#1D4ED8';
+    tweaked.activeAddonSlug = 'data-table-ergonomics';
+
+    const diffs = diffConfigFromKit(tweaked, baseKit);
+    expect(diffs.some((d) => d.label === 'Cards')).toBe(true);
+    expect(diffs.some((d) => d.label === 'Light Accent' && d.after === '#1D4ED8')).toBe(true);
+    expect(diffs.some((d) => d.label === 'Domain add-on' && d.after === 'data-table-ergonomics')).toBe(
+      true
+    );
   });
 });
