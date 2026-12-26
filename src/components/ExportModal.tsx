@@ -23,6 +23,7 @@ interface ExportModalProps {
   config: TasteConfig;
   kitName?: string;
   addon?: DomainSkillAddonV1 | null;
+  isModified?: boolean;
   onPublishKit?: () => void;
 }
 
@@ -41,6 +42,7 @@ export function ExportModal({
   config,
   kitName,
   addon = null,
+  isModified = false,
   onPublishKit,
 }: ExportModalProps) {
   const [tab, setTab] = useState<ExportTabId>('skill');
@@ -67,6 +69,23 @@ export function ExportModal({
       prevFocusRef.current.focus();
       prevFocusRef.current = null;
     }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      if (idx !== -1) {
+        e.preventDefault();
+        setTab(TABS[idx].id);
+        setCopied(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
   useEffect(() => {
@@ -264,7 +283,12 @@ export function ExportModal({
 
         {/* 32px Quiet Metadata Sub-Bar */}
         <div className="flex min-h-[32px] flex-wrap items-center justify-between gap-2 border-b border-[#efefec] bg-[#fafaf9] px-4 py-1.5 sm:px-5">
-          <span className="font-code text-[11.5px] font-medium text-[#18181b]">{subBarFilename}</span>
+          <span className="font-code text-[11.5px] font-medium text-[#18181b]">
+            {subBarFilename}
+            {isModified && kitName ? (
+              <span className="ml-2 font-normal text-[#6e6e73]">· Customized from {kitName}</span>
+            ) : null}
+          </span>
           <span className="font-code text-[11px] text-[#6e6e73]">{subBarMeta}</span>
         </div>
 
