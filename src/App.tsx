@@ -372,6 +372,7 @@ export default function App() {
         config={activeExportConfig}
         kitName={activeExportKitName}
         addon={activeExportAddon}
+        isModified={!grabbedExport && isDirty}
         onPublishKit={() => {
           if (grabbedExport) {
             setConfig(grabbedExport.config);
