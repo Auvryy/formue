@@ -38,6 +38,7 @@ import {
 } from '../core/schema';
 import { DOMAIN_ADDONS, getDomainAddon } from '../registry/loadAddons';
 import { STARTER_KITS } from '../registry/loadKits';
+import { MAX_SAVED_TASTES, type SavedTasteEntry } from '../utils/savedTastes';
 
 interface SidebarControlsProps {
   config: TasteConfig;
@@ -45,6 +46,10 @@ interface SidebarControlsProps {
   isDirty: boolean;
   onChange: (updater: (prev: TasteConfig) => TasteConfig) => void;
   onSelectKit: (kit: TasteKitV1) => void;
+  savedTastes: SavedTasteEntry[];
+  onSavePreset: (name: string) => void;
+  onLoadSavedPreset: (entry: SavedTasteEntry) => void;
+  onDeleteSavedPreset: (id: string) => void;
   onReset: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -99,6 +104,10 @@ export function SidebarControls({
   isDirty,
   onChange,
   onSelectKit,
+  savedTastes,
+  onSavePreset,
+  onLoadSavedPreset,
+  onDeleteSavedPreset,
   onReset,
   onUndo,
   onRedo,
@@ -112,6 +121,7 @@ export function SidebarControls({
 }: SidebarControlsProps) {
   const [tab, setTab] = useState<PanelTab>('surface');
   const [kitPopoverOpen, setKitPopoverOpen] = useState(false);
+  const [presetNameDraft, setPresetNameDraft] = useState('');
   const [addonPopoverOpen, setAddonPopoverOpen] = useState(false);
   const [fineTuneOpen, setFineTuneOpen] = useState(false);
   const [customBanDraft, setCustomBanDraft] = useState('');
@@ -345,8 +355,89 @@ export function SidebarControls({
                   role="menu"
                   aria-label="Switch starter kit"
                   style={{ transformOrigin: 'top left' }}
-                  className="popover-enter absolute left-0 top-9 z-30 w-[256px] overflow-hidden rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
+                  className="popover-enter absolute left-0 top-9 z-30 max-h-[420px] w-[264px] overflow-y-auto rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
                 >
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const clean = presetNameDraft.trim();
+                      if (!clean) return;
+                      onSavePreset(clean);
+                      setPresetNameDraft('');
+                    }}
+                    className="flex items-center gap-1.5 border-b border-[#efefec] px-2.5 py-2"
+                  >
+                    <label htmlFor="formue-save-preset-input" className="sr-only">
+                      Save current taste locally
+                    </label>
+                    <input
+                      id="formue-save-preset-input"
+                      type="text"
+                      maxLength={40}
+                      value={presetNameDraft}
+                      onChange={(e) => setPresetNameDraft(e.target.value)}
+                      placeholder="Save current preset…"
+                      className="h-7 min-w-0 flex-1 rounded-md border border-[#e5e5e2] bg-[#fafaf9] px-2 text-[12px] text-[#18181b] placeholder:text-[#6e6e73] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!presetNameDraft.trim() || savedTastes.length >= MAX_SAVED_TASTES}
+                      className="pressable h-7 shrink-0 rounded-md bg-[#18181b] px-2.5 text-[11.5px] font-medium text-white hover:bg-[#27272a] disabled:opacity-40 cursor-pointer"
+                    >
+                      Save
+                    </button>
+                  </form>
+
+                  {savedTastes.length > 0 && (
+                    <div className="border-b border-[#efefec] py-1">
+                      <div className="px-3 py-1 text-[10.5px] font-medium text-[#6e6e73]">
+                        Saved on this device ({savedTastes.length}/{MAX_SAVED_TASTES})
+                      </div>
+                      {savedTastes.map((entry) => {
+                        const ec = entry.config.colors[entry.config.previewMode];
+                        return (
+                          <div
+                            key={entry.id}
+                            className="flex h-8 items-center justify-between gap-1 px-2 hover:bg-[#f7f7f5]"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                onLoadSavedPreset(entry);
+                                setKitPopoverOpen(false);
+                              }}
+                              className="flex min-w-0 flex-1 items-center gap-2 px-1 text-left text-[12.5px] text-[#18181b] cursor-pointer"
+                            >
+                              <span className="inline-flex shrink-0 items-center gap-0.5" aria-hidden="true">
+                                <span
+                                  className="h-2.5 w-2.5 rounded-full border border-black/15"
+                                  style={{ backgroundColor: ec.bg }}
+                                />
+                                <span
+                                  className="h-2.5 w-2.5 rounded-full border border-black/15"
+                                  style={{ backgroundColor: ec.accent }}
+                                />
+                              </span>
+                              <span className="truncate">{entry.name}</span>
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete saved preset ${entry.name}`}
+                              onClick={() => onDeleteSavedPreset(entry.id)}
+                              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#6e6e73] hover:bg-[#efefec] hover:text-[#18181b] cursor-pointer"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  <div className="px-3 pt-1.5 pb-0.5 text-[10.5px] font-medium text-[#6e6e73]">
+                    Official starter kits
+                  </div>
                   {STARTER_KITS.map((kit) => {
                     const selected = config.activeKitSlug === kit.slug;
                     const kc = kit.config.colors[kit.config.defaultPreviewMode];

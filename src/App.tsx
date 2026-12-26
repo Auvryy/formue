@@ -30,6 +30,12 @@ import {
   type LiveUser,
 } from './utils/api';
 import { ensureAllWorkbenchFontsLoaded } from './utils/fonts';
+import {
+  deleteSavedTaste,
+  loadSavedTastes,
+  saveTastePreset,
+  type SavedTasteEntry,
+} from './utils/savedTastes';
 
 export default function App() {
   const {
@@ -59,6 +65,7 @@ export default function App() {
   } = useTasteConfig(view === 'workbench');
 
   const [user, setUser] = useState<LiveUser | null>(null);
+  const [savedTastes, setSavedTastes] = useState<SavedTasteEntry[]>(loadSavedTastes);
   const [authOpen, setAuthOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -179,6 +186,19 @@ export default function App() {
   const handleApplyAddon = (addonSlug: string) => {
     applyAddon(addonSlug);
     goWorkbench(activeKit?.slug ?? null);
+  };
+
+  const handleSavePreset = (name: string) => {
+    setSavedTastes((prev) => saveTastePreset(name, config, prev));
+  };
+
+  const handleLoadSavedPreset = (entry: SavedTasteEntry) => {
+    setConfig(structuredClone(entry.config));
+    goWorkbench(entry.config.activeKitSlug ?? null);
+  };
+
+  const handleDeleteSavedPreset = (id: string) => {
+    setSavedTastes((prev) => deleteSavedTaste(id, prev));
   };
 
   const handleApplyCssImport = (result: CssImportResult) => {
@@ -356,6 +376,10 @@ export default function App() {
               isDirty={isDirty}
               onChange={setConfig}
               onSelectKit={loadKit}
+              savedTastes={savedTastes}
+              onSavePreset={handleSavePreset}
+              onLoadSavedPreset={handleLoadSavedPreset}
+              onDeleteSavedPreset={handleDeleteSavedPreset}
               onReset={resetConfig}
               onUndo={undo}
               onRedo={redo}
@@ -413,8 +437,10 @@ export default function App() {
       <CommandPalette
         open={commandOpen}
         previewMode={config.previewMode}
+        savedTastes={savedTastes}
         onClose={() => setCommandOpen(false)}
         onSelectKit={handleCustomizeKit}
+        onLoadSavedPreset={handleLoadSavedPreset}
         onApplyAddon={handleApplyAddon}
         onOpenExport={() => {
           setGrabbedExport(null);

@@ -11,10 +11,11 @@ import {
 import type { TasteKitV1 } from '../core/schema';
 import { DOMAIN_ADDONS } from '../registry/loadAddons';
 import { STARTER_KITS } from '../registry/loadKits';
+import type { SavedTasteEntry } from '../utils/savedTastes';
 
 interface CommandItem {
   id: string;
-  group: 'Actions' | 'Starter kits' | 'Domain add-ons';
+  group: 'Actions' | 'Saved presets' | 'Starter kits' | 'Domain add-ons';
   label: string;
   meta: string;
   swatches?: [string, string];
@@ -25,8 +26,10 @@ interface CommandItem {
 interface CommandPaletteProps {
   open: boolean;
   previewMode: 'light' | 'dark';
+  savedTastes: SavedTasteEntry[];
   onClose: () => void;
   onSelectKit: (kit: TasteKitV1) => void;
+  onLoadSavedPreset: (entry: SavedTasteEntry) => void;
   onApplyAddon: (slug: string) => void;
   onOpenExport: () => void;
   onOpenCssImport: () => void;
@@ -38,8 +41,10 @@ interface CommandPaletteProps {
 export function CommandPalette({
   open,
   previewMode,
+  savedTastes,
   onClose,
   onSelectKit,
+  onLoadSavedPreset,
   onApplyAddon,
   onOpenExport,
   onOpenCssImport,
@@ -152,9 +157,26 @@ export function CommandPalette({
       },
     }));
 
-    return [...actions, ...kits, ...addons];
+    const saved: CommandItem[] = savedTastes.map((entry) => {
+      const palette = entry.config.colors[entry.config.previewMode];
+      return {
+        id: entry.id,
+        group: 'Saved presets',
+        label: entry.name,
+        meta: `${entry.config.previewMode === 'dark' ? 'Dark' : 'Light'} · local`,
+        swatches: [palette.bg, palette.accent],
+        keywords: `${entry.name} saved local custom preset`,
+        run: () => {
+          onClose();
+          onLoadSavedPreset(entry);
+        },
+      };
+    });
+
+    return [...actions, ...saved, ...kits, ...addons];
   }, [
     previewMode,
+    savedTastes,
     onClose,
     onOpenExport,
     onToggleMode,
@@ -162,6 +184,7 @@ export function CommandPalette({
     onGoKits,
     onGoSubmit,
     onSelectKit,
+    onLoadSavedPreset,
     onApplyAddon,
   ]);
 
@@ -240,7 +263,7 @@ export function CommandPalette({
               No matching kits or actions.
             </div>
           ) : (
-            (['Actions', 'Starter kits', 'Domain add-ons'] as const).map((group) => {
+            (['Actions', 'Saved presets', 'Starter kits', 'Domain add-ons'] as const).map((group) => {
               const groupItems = filtered.filter((item) => item.group === group);
               if (groupItems.length === 0) return null;
               return (
