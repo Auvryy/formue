@@ -17,6 +17,7 @@ import {
   getEffectiveBannedRuleIds,
   sanitizeCustomBans,
   type DomainSkillAddonV1,
+  type TasteKitV1,
 } from './schema';
 import { encodeConfigToHash } from './urlCodec';
 
@@ -29,12 +30,18 @@ export interface CompileOptions {
 }
 
 export interface InstallTarget {
-  id: 'claude-antigravity' | 'cursor-mdc' | 'codex-agents';
+  id: 'claude-antigravity' | 'cursor-mdc' | 'codex-agents' | 'windsurf-rules';
   label: string;
   targetPath: string;
   alternatePath?: string;
   steps: [string, string];
   content: string;
+}
+
+export interface ConfigDiffItem {
+  label: string;
+  before: string;
+  after: string;
 }
 
 const HEX_IN_TEXT_RE = /#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})\b/g;
@@ -175,6 +182,172 @@ export function compileFormueTokensCss(config: TasteConfig): string {
     '*/',
     '',
   ].join('\n');
+}
+
+function formatShadcnVars(tokens: ColorTokens, radiusPx: number): string {
+  const primaryFg = getReadableOn(tokens.accent);
+  const destructiveFg = getReadableOn(tokens.danger);
+  return [
+    `  --background: ${tokens.bg.toUpperCase()};`,
+    `  --foreground: ${tokens.text.toUpperCase()};`,
+    `  --card: ${tokens.surface.toUpperCase()};`,
+    `  --card-foreground: ${tokens.text.toUpperCase()};`,
+    `  --popover: ${tokens.surface.toUpperCase()};`,
+    `  --popover-foreground: ${tokens.text.toUpperCase()};`,
+    `  --primary: ${tokens.accent.toUpperCase()};`,
+    `  --primary-foreground: ${primaryFg};`,
+    `  --secondary: ${tokens.muted.toUpperCase()};`,
+    `  --secondary-foreground: ${tokens.text.toUpperCase()};`,
+    `  --muted: ${tokens.muted.toUpperCase()};`,
+    `  --muted-foreground: ${tokens.textMuted.toUpperCase()};`,
+    `  --accent: ${tokens.muted.toUpperCase()};`,
+    `  --accent-foreground: ${tokens.text.toUpperCase()};`,
+    `  --destructive: ${tokens.danger.toUpperCase()};`,
+    `  --destructive-foreground: ${destructiveFg};`,
+    `  --border: ${tokens.border.toUpperCase()};`,
+    `  --input: ${tokens.border.toUpperCase()};`,
+    `  --ring: ${tokens.accent.toUpperCase()};`,
+    `  --radius: ${(radiusPx / 16).toFixed(3).replace(/\.?0+$/, '')}rem;`,
+  ].join('\n');
+}
+
+/**
+ * Compiles drop-in shadcn/ui CSS custom properties (:root and .dark) from active tokens.
+ */
+export function compileShadcnTokensCss(config: TasteConfig): string {
+  const card = getCardPreset(config.card);
+  const radiusRem = `${(card.radiusPx / 16).toFixed(3).replace(/\.?0+$/, '')}rem`;
+
+  if (config.importedMode) {
+    return [
+      '/* Existing-App Mode: color variables omitted to preserve your existing globals.css */',
+      `/* shadcn-tokens.css — schema: ${FORMUE_SCHEMA_VERSION} */`,
+      ':root {',
+      `  --radius: ${radiusRem};`,
+      '}',
+      '',
+    ].join('\n');
+  }
+
+  return [
+    `/* shadcn-tokens.css — schema: ${FORMUE_SCHEMA_VERSION} (drop-in :root / .dark bridge) */`,
+    ':root {',
+    formatShadcnVars(config.colors.light, card.radiusPx),
+    '}',
+    '',
+    '.dark {',
+    formatShadcnVars(config.colors.dark, card.radiusPx),
+    '}',
+    '',
+  ].join('\n');
+}
+
+/**
+ * Computes human-readable preset & color token differences between the active workbench
+ * config and its baseline starter kit.
+ */
+export function diffConfigFromKit(current: TasteConfig, baseKit: TasteKitV1): ConfigDiffItem[] {
+  const diffs: ConfigDiffItem[] = [];
+  const base = baseKit.config;
+
+  if (current.sidebar !== base.sidebar) {
+    diffs.push({
+      label: 'Navigation',
+      before: getSidebarPreset(base.sidebar).shortLabel,
+      after: getSidebarPreset(current.sidebar).shortLabel,
+    });
+  }
+  if (current.card !== base.card) {
+    diffs.push({
+      label: 'Cards',
+      before: getCardPreset(base.card).shortLabel,
+      after: getCardPreset(current.card).shortLabel,
+    });
+  }
+  if (current.table !== base.table) {
+    diffs.push({
+      label: 'Tables',
+      before: getTablePreset(base.table).shortLabel,
+      after: getTablePreset(current.table).shortLabel,
+    });
+  }
+  if (current.control !== base.control) {
+    diffs.push({
+      label: 'Corners',
+      before: getControlPreset(base.control).shortLabel,
+      after: getControlPreset(current.control).shortLabel,
+    });
+  }
+  if (current.density !== base.density) {
+    diffs.push({
+      label: 'Density',
+      before: getDensityPreset(base.density).name,
+      after: getDensityPreset(current.density).name,
+    });
+  }
+  if (current.fontPairing !== base.fontPairing) {
+    diffs.push({
+      label: 'Typography',
+      before: getFontPairing(base.fontPairing).name,
+      after: getFontPairing(current.fontPairing).name,
+    });
+  }
+
+  if (current.importedMode) {
+    diffs.push({ label: 'Palette', before: base.paletteId, after: 'Imported globals.css' });
+  } else {
+    const colorKeys: ReadonlyArray<{ key: keyof ColorTokens; label: string }> = [
+      { key: 'accent', label: 'Accent' },
+      { key: 'bg', label: 'Canvas' },
+      { key: 'surface', label: 'Surface' },
+      { key: 'border', label: 'Border' },
+      { key: 'text', label: 'Ink' },
+    ];
+    for (const mode of ['light', 'dark'] as const) {
+      for (const { key, label } of colorKeys) {
+        const prevHex = base.colors[mode][key].toUpperCase();
+        const nextHex = current.colors[mode][key].toUpperCase();
+        if (prevHex !== nextHex) {
+          diffs.push({
+            label: `${mode === 'light' ? 'Light' : 'Dark'} ${label}`,
+            before: prevHex,
+            after: nextHex,
+          });
+        }
+      }
+    }
+  }
+
+  const baseBans = new Set(base.bannedRuleIds);
+  const currBans = new Set(getEffectiveBannedRuleIds(current));
+  if (
+    baseBans.size !== currBans.size ||
+    Array.from(currBans).some((id) => !baseBans.has(id))
+  ) {
+    diffs.push({
+      label: 'Anti-Taste rules',
+      before: `${baseBans.size} enabled`,
+      after: `${currBans.size} enabled`,
+    });
+  }
+
+  if (current.customBans.length > 0) {
+    diffs.push({
+      label: 'Custom bans',
+      before: '0 local',
+      after: `${current.customBans.length} local`,
+    });
+  }
+
+  if (current.activeAddonSlug) {
+    diffs.push({
+      label: 'Domain add-on',
+      before: 'None',
+      after: current.activeAddonSlug,
+    });
+  }
+
+  return diffs;
 }
 
 function buildSkillBodyLines(config: TasteConfig, addon?: DomainSkillAddonV1 | null): string[] {
@@ -422,6 +595,17 @@ export function compileInstallTargets(
         'Append the `## UI Design Taste` section below into your repository `AGENTS.md`.',
       ],
       content: codexSection,
+    },
+    {
+      id: 'windsurf-rules',
+      label: 'Windsurf',
+      targetPath: '.windsurf/rules/formue-taste.md',
+      alternatePath: '.windsurfrules',
+      steps: [
+        'Place `formue-tokens.css` beside your stylesheet and add `@import "./formue-tokens.css";` immediately after `@import "tailwindcss";`.',
+        'Save the rules below to `.windsurf/rules/formue-taste.md` (or append to `.windsurfrules`).',
+      ],
+      content: body + '\n',
     },
   ];
 }
