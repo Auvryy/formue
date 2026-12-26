@@ -104,7 +104,55 @@ function configsEqualIgnoringTransient(a: TasteConfig, b: TasteConfig): boolean 
 }
 
 export function useTasteConfig(syncToUrl = true) {
-  const [config, setConfig] = useState<TasteConfig>(resolveInitialConfig);
+  const [history, setHistory] = useState<{
+    past: TasteConfig[];
+    present: TasteConfig;
+    future: TasteConfig[];
+  }>(() => ({
+    past: [],
+    present: resolveInitialConfig(),
+    future: [],
+  }));
+
+  const config = history.present;
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
+
+  const setConfig = useCallback(
+    (updater: TasteConfig | ((prev: TasteConfig) => TasteConfig)) => {
+      setHistory((curr) => {
+        const next = typeof updater === 'function' ? updater(curr.present) : updater;
+        if (next === curr.present) return curr;
+        const past = [...curr.past, curr.present].slice(-30);
+        return { past, present: next, future: [] };
+      });
+    },
+    []
+  );
+
+  const undo = useCallback(() => {
+    setHistory((curr) => {
+      if (curr.past.length === 0) return curr;
+      const previous = curr.past[curr.past.length - 1];
+      return {
+        past: curr.past.slice(0, -1),
+        present: previous,
+        future: [curr.present, ...curr.future].slice(0, 30),
+      };
+    });
+  }, []);
+
+  const redo = useCallback(() => {
+    setHistory((curr) => {
+      if (curr.future.length === 0) return curr;
+      const next = curr.future[0];
+      return {
+        past: [...curr.past, curr.present].slice(-30),
+        present: next,
+        future: curr.future.slice(1),
+      };
+    });
+  }, []);
 
   useEffect(() => {
     writeLocalCustomBans(config.customBans);
@@ -182,5 +230,17 @@ export function useTasteConfig(syncToUrl = true) {
     setConfig({ ...baseline, customBans: [] });
   }, [activeKit]);
 
-  return { config, setConfig, resetConfig, loadKit, applyAddon, activeKit, isDirty };
+  return {
+    config,
+    setConfig,
+    resetConfig,
+    loadKit,
+    applyAddon,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    activeKit,
+    isDirty,
+  };
 }
