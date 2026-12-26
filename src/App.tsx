@@ -1,22 +1,49 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { TasteConfig } from './presets';
-import { applyImportedCssToConfig, type CssImportResult } from './core/cssImport';
+import type { CssImportResult } from './core/cssImport';
 import { kitToTasteConfig, type TasteKitV1 } from './core/schema';
 import { decodeTasteToken, encodeTasteToken } from './core/urlCodec';
-import { AccountPage } from './components/AccountPage';
 import { AppHeader } from './components/AppHeader';
-import { AuthModal } from './components/AuthModal';
-import { CommandPalette } from './components/CommandPalette';
-import { CreatorProfilePage } from './components/CreatorProfilePage';
-import { CssImportModal } from './components/CssImportModal';
-import { ExportModal } from './components/ExportModal';
-import { KitDetailPage } from './components/KitDetailPage';
-import { KitsGallery } from './components/KitsGallery';
-import { LiveCanvas } from './components/LiveCanvas';
-import { PrivacyPage } from './components/PrivacyPage';
-import { SidebarControls } from './components/SidebarControls';
-import { SubmitPage } from './components/SubmitPage';
-import { LandingPage } from './components/landing/LandingPage';
+
+const AccountPage = lazy(() =>
+  import('./components/AccountPage').then((m) => ({ default: m.AccountPage }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }))
+);
+const CreatorProfilePage = lazy(() =>
+  import('./components/CreatorProfilePage').then((m) => ({ default: m.CreatorProfilePage }))
+);
+const CssImportModal = lazy(() =>
+  import('./components/CssImportModal').then((m) => ({ default: m.CssImportModal }))
+);
+const ExportModal = lazy(() =>
+  import('./components/ExportModal').then((m) => ({ default: m.ExportModal }))
+);
+const KitDetailPage = lazy(() =>
+  import('./components/KitDetailPage').then((m) => ({ default: m.KitDetailPage }))
+);
+const KitsGallery = lazy(() =>
+  import('./components/KitsGallery').then((m) => ({ default: m.KitsGallery }))
+);
+const LiveCanvas = lazy(() =>
+  import('./components/LiveCanvas').then((m) => ({ default: m.LiveCanvas }))
+);
+const PrivacyPage = lazy(() =>
+  import('./components/PrivacyPage').then((m) => ({ default: m.PrivacyPage }))
+);
+const SidebarControls = lazy(() =>
+  import('./components/SidebarControls').then((m) => ({ default: m.SidebarControls }))
+);
+const SubmitPage = lazy(() =>
+  import('./components/SubmitPage').then((m) => ({ default: m.SubmitPage }))
+);
+const LandingPage = lazy(() =>
+  import('./components/landing/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
 import { useHashRouter } from './hooks/useHashRouter';
 import { useTasteConfig } from './hooks/useTasteConfig';
 import { getDomainAddon } from './registry/loadAddons';
@@ -201,7 +228,8 @@ export default function App() {
     setSavedTastes((prev) => deleteSavedTaste(id, prev));
   };
 
-  const handleApplyCssImport = (result: CssImportResult) => {
+  const handleApplyCssImport = async (result: CssImportResult) => {
+    const { applyImportedCssToConfig } = await import('./core/cssImport');
     setConfig((prev) => applyImportedCssToConfig(prev, result));
   };
 
@@ -241,7 +269,7 @@ export default function App() {
   const activeExportAddon = grabbedExport ? null : getDomainAddon(config.activeAddonSlug);
 
   return (
-    <>
+    <Suspense fallback={<div className="min-h-[100dvh] bg-[#f5f5f4]" />}>
       {view === 'landing' && (
         <LandingPage
           user={user}
@@ -404,61 +432,71 @@ export default function App() {
         </div>
       )}
 
-      <AuthModal
-        open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        onGithubSignIn={handleGithubSignIn}
-        onPreviewSignIn={handlePreviewSignIn}
-        onGoPrivacy={goPrivacy}
-      />
+      <Suspense fallback={null}>
+        {authOpen && (
+          <AuthModal
+            open={authOpen}
+            onClose={() => setAuthOpen(false)}
+            onGithubSignIn={handleGithubSignIn}
+            onPreviewSignIn={handlePreviewSignIn}
+            onGoPrivacy={goPrivacy}
+          />
+        )}
 
-      <ExportModal
-        open={exportOpen}
-        onClose={handleCloseExport}
-        config={activeExportConfig}
-        kitName={activeExportKitName}
-        baseKit={grabbedExport ? null : activeKit}
-        addon={activeExportAddon}
-        isModified={!grabbedExport && isDirty}
-        onPublishKit={() => {
-          if (grabbedExport) {
-            setConfig(grabbedExport.config);
-          }
-          goSubmit();
-        }}
-      />
+        {exportOpen && (
+          <ExportModal
+            open={exportOpen}
+            onClose={handleCloseExport}
+            config={activeExportConfig}
+            kitName={activeExportKitName}
+            baseKit={grabbedExport ? null : activeKit}
+            addon={activeExportAddon}
+            isModified={!grabbedExport && isDirty}
+            onPublishKit={() => {
+              if (grabbedExport) {
+                setConfig(grabbedExport.config);
+              }
+              goSubmit();
+            }}
+          />
+        )}
 
-      <CssImportModal
-        open={cssImportOpen}
-        onClose={() => setCssImportOpen(false)}
-        onApply={handleApplyCssImport}
-      />
+        {cssImportOpen && (
+          <CssImportModal
+            open={cssImportOpen}
+            onClose={() => setCssImportOpen(false)}
+            onApply={handleApplyCssImport}
+          />
+        )}
 
-      <CommandPalette
-        open={commandOpen}
-        previewMode={config.previewMode}
-        savedTastes={savedTastes}
-        onClose={() => setCommandOpen(false)}
-        onSelectKit={handleCustomizeKit}
-        onLoadSavedPreset={handleLoadSavedPreset}
-        onApplyAddon={handleApplyAddon}
-        onOpenExport={() => {
-          setGrabbedExport(null);
-          setExportOpen(true);
-        }}
-        onOpenCssImport={() => {
-          goWorkbench(activeKit?.slug ?? null);
-          setCssImportOpen(true);
-        }}
-        onToggleMode={() =>
-          setConfig((prev) => ({
-            ...prev,
-            previewMode: prev.previewMode === 'dark' ? 'light' : 'dark',
-          }))
-        }
-        onGoKits={goKits}
-        onGoSubmit={goSubmit}
-      />
-    </>
+        {commandOpen && (
+          <CommandPalette
+            open={commandOpen}
+            previewMode={config.previewMode}
+            savedTastes={savedTastes}
+            onClose={() => setCommandOpen(false)}
+            onSelectKit={handleCustomizeKit}
+            onLoadSavedPreset={handleLoadSavedPreset}
+            onApplyAddon={handleApplyAddon}
+            onOpenExport={() => {
+              setGrabbedExport(null);
+              setExportOpen(true);
+            }}
+            onOpenCssImport={() => {
+              goWorkbench(activeKit?.slug ?? null);
+              setCssImportOpen(true);
+            }}
+            onToggleMode={() =>
+              setConfig((prev) => ({
+                ...prev,
+                previewMode: prev.previewMode === 'dark' ? 'light' : 'dark',
+              }))
+            }
+            onGoKits={goKits}
+            onGoSubmit={goSubmit}
+          />
+        )}
+      </Suspense>
+    </Suspense>
   );
 }
