@@ -29,7 +29,7 @@ import {
   type SidebarPresetId,
   type TasteConfig,
 } from '../presets';
-import { normalizeHex } from '../core/color';
+import { contrastRatio, normalizeHex } from '../core/color';
 import {
   MAX_CUSTOM_BANS,
   MAX_CUSTOM_BAN_LENGTH,
@@ -820,17 +820,31 @@ export function SidebarControls({
                         {FINE_TUNE_FIELDS.map(({ key, label }) => {
                           const currentHex = modeColors[key].toUpperCase();
                           const draft = hexDrafts[key] ?? currentHex;
+                          const ratio =
+                            key === 'text' || key === 'accent'
+                              ? contrastRatio(currentHex, modeColors.surface)
+                              : null;
+                          const minRequired = key === 'text' ? 4.5 : 3.0;
                           return (
                             <div key={key} className="flex h-8 items-center justify-between gap-2">
                               <label
                                 htmlFor={`formue-token-${key}`}
-                                className="flex items-center gap-2 text-[12px] text-[#18181b]"
+                                className="flex min-w-0 items-center gap-2 text-[12px] text-[#18181b]"
                               >
                                 <span
                                   className="h-4 w-4 shrink-0 rounded-[4px] border border-black/15"
                                   style={{ backgroundColor: currentHex }}
                                 />
                                 <span>{label}</span>
+                                {ratio !== null && (
+                                  <span
+                                    className={`font-code text-[10.5px] ${
+                                      ratio >= minRequired ? 'text-[#6e6e73]' : 'text-[#b45309]'
+                                    }`}
+                                  >
+                                    {ratio.toFixed(1)}:1
+                                  </span>
+                                )}
                               </label>
                               <input
                                 id={`formue-token-${key}`}
