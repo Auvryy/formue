@@ -83,7 +83,7 @@ export function KitsGallery({
         onOpenAuth={onOpenAuth}
       />
 
-      <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 py-10 sm:px-8 sm:py-14">
+      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8 sm:px-8 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e7e7e4] pb-7">
           <div className="max-w-xl">
             <h1 className="font-wordmark text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-[#18181b] sm:text-[44px]">
@@ -109,14 +109,14 @@ export function KitsGallery({
           <div
             role="tablist"
             aria-label="Kit catalog"
-            className="inline-flex items-center rounded-[10px] bg-[#eaeae6] p-0.5"
+            className="inline-flex max-w-full items-center overflow-x-auto rounded-[10px] bg-[#eaeae6] p-0.5"
           >
             <button
               type="button"
               role="tab"
               aria-selected={directoryTab === 'curated'}
               onClick={() => setDirectoryTab('curated')}
-              className={`rounded-[8px] px-3 py-1.5 text-[13px] font-medium cursor-pointer ${
+              className={`whitespace-nowrap rounded-[8px] px-2.5 py-1.5 text-[12px] sm:px-3 sm:text-[13px] font-medium cursor-pointer ${
                 directoryTab === 'curated'
                   ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                   : 'text-[#6e6e73] hover:text-[#18181b]'
@@ -129,7 +129,7 @@ export function KitsGallery({
               role="tab"
               aria-selected={directoryTab === 'addons'}
               onClick={() => setDirectoryTab('addons')}
-              className={`rounded-[8px] px-3 py-1.5 text-[13px] font-medium cursor-pointer ${
+              className={`whitespace-nowrap rounded-[8px] px-2.5 py-1.5 text-[12px] sm:px-3 sm:text-[13px] font-medium cursor-pointer ${
                 directoryTab === 'addons'
                   ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                   : 'text-[#6e6e73] hover:text-[#18181b]'
@@ -142,7 +142,7 @@ export function KitsGallery({
               role="tab"
               aria-selected={directoryTab === 'community'}
               onClick={() => setDirectoryTab('community')}
-              className={`rounded-[8px] px-3 py-1.5 text-[13px] font-medium cursor-pointer ${
+              className={`whitespace-nowrap rounded-[8px] px-2.5 py-1.5 text-[12px] sm:px-3 sm:text-[13px] font-medium cursor-pointer ${
                 directoryTab === 'community'
                   ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                   : 'text-[#6e6e73] hover:text-[#18181b]'
@@ -153,8 +153,8 @@ export function KitsGallery({
           </div>
 
           {directoryTab === 'curated' && (
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
+            <div className="flex w-full sm:w-auto flex-wrap items-center gap-2">
+              <div className="relative flex-1 sm:flex-none">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6e6e73]" />
                 <label htmlFor="kits-search-input" className="sr-only">
                   Filter starter kits
@@ -165,7 +165,7 @@ export function KitsGallery({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Filter kits…"
-                  className="h-8 w-44 rounded-lg border border-[#e5e5e2] bg-white pl-8 pr-3 text-[12.5px] text-[#18181b] placeholder:text-[#6e6e73] focus:border-[#18181b] focus:outline-none sm:w-52"
+                  className="h-8 w-full rounded-lg border border-[#e5e5e2] bg-white pl-8 pr-3 text-[12.5px] text-[#18181b] placeholder:text-[#6e6e73] focus:border-[#18181b] focus:outline-none sm:w-52"
                 />
               </div>
 
