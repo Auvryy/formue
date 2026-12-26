@@ -147,4 +147,5 @@ export interface TasteConfig {
   activeKitSlug: string | null;
   forkedFrom: string | null;
   activeAddonSlug?: string | null;
+  selectedBlocks?: string[];
 }

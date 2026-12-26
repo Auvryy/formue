@@ -3,6 +3,7 @@ import { isValidHex } from './color';
 import {
   getEffectiveBannedRuleIds,
   KIT_SLUG_REGEX,
+  sanitizeSelectedBlocks,
   VALID_CARD_IDS,
   VALID_CONTROL_IDS,
   VALID_DENSITY_IDS,
@@ -96,6 +97,7 @@ interface WirePayloadV1 {
   k: ColorTokens;
   a?: string;
   r?: string;
+  x?: string[];
 }
 
 function sanitizeWireColors(
@@ -141,6 +143,10 @@ export function encodeTasteToken(config: TasteConfig): string {
   }
   if (config.forkedFrom && KIT_SLUG_REGEX.test(config.forkedFrom)) {
     payload.r = config.forkedFrom;
+  }
+  const cleanBlocks = sanitizeSelectedBlocks(config.selectedBlocks);
+  if (cleanBlocks.length > 0) {
+    payload.x = cleanBlocks;
   }
 
   const encoded = bytesToBase64Url(textEncoder.encode(JSON.stringify(payload)));
@@ -206,6 +212,9 @@ export function decodeTasteToken(token: string): TasteConfig | null {
         typeof parsed.a === 'string' && KIT_SLUG_REGEX.test(parsed.a) ? parsed.a : null;
       const forkedFrom =
         typeof parsed.r === 'string' && KIT_SLUG_REGEX.test(parsed.r) ? parsed.r : null;
+      const selectedBlocks = Array.isArray(parsed.x)
+        ? sanitizeSelectedBlocks(parsed.x.filter((id): id is string => typeof id === 'string'))
+        : [];
 
       return {
         sidebar,
@@ -225,6 +234,7 @@ export function decodeTasteToken(token: string): TasteConfig | null {
         importedMode: false,
         activeKitSlug,
         forkedFrom,
+        selectedBlocks,
       };
     }
 

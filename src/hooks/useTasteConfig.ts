@@ -4,7 +4,9 @@ import { formatHashRoute, parseHashRoute } from '../core/routeCodec';
 import {
   getEffectiveBannedRuleIds,
   kitToTasteConfig,
+  MAX_SELECTED_BLOCKS,
   sanitizeCustomBans,
+  sanitizeSelectedBlocks,
   type TasteKitV1,
 } from '../core/schema';
 import { decodeTasteToken, encodeTasteToken } from '../core/urlCodec';
@@ -96,6 +98,9 @@ function configsEqualIgnoringTransient(a: TasteConfig, b: TasteConfig): boolean 
   if (aBans !== bBans) return false;
   if (a.customBans.length !== b.customBans.length) return false;
   if ((a.activeAddonSlug ?? null) !== (b.activeAddonSlug ?? null)) return false;
+  const aBlocks = sanitizeSelectedBlocks(a.selectedBlocks).sort().join(',');
+  const bBlocks = sanitizeSelectedBlocks(b.selectedBlocks).sort().join(',');
+  if (aBlocks !== bBlocks) return false;
 
   return (
     JSON.stringify(a.colors.light).toUpperCase() === JSON.stringify(b.colors.light).toUpperCase() &&
@@ -213,7 +218,28 @@ export function useTasteConfig(syncToUrl = true) {
   const applyAddon = useCallback((addonSlug: string | null) => {
     const valid = addonSlug && getDomainAddon(addonSlug) ? addonSlug : null;
     setConfig((prev) => ({ ...prev, activeAddonSlug: valid }));
-  }, []);
+  }, [setConfig]);
+
+  const toggleBlock = useCallback(
+    (blockId: string) => {
+      setConfig((prev) => {
+        const curr = sanitizeSelectedBlocks(prev.selectedBlocks);
+        if (curr.includes(blockId)) {
+          return { ...prev, selectedBlocks: curr.filter((id) => id !== blockId) };
+        }
+        if (curr.length >= MAX_SELECTED_BLOCKS) return prev;
+        return { ...prev, selectedBlocks: sanitizeSelectedBlocks([...curr, blockId]) };
+      });
+    },
+    [setConfig]
+  );
+
+  const clearBlocks = useCallback(() => {
+    setConfig((prev) => {
+      if (!prev.selectedBlocks || prev.selectedBlocks.length === 0) return prev;
+      return { ...prev, selectedBlocks: [] };
+    });
+  }, [setConfig]);
 
   const activeKit = useMemo(
     () => getStarterKit(config.activeKitSlug),
@@ -236,6 +262,8 @@ export function useTasteConfig(syncToUrl = true) {
     resetConfig,
     loadKit,
     applyAddon,
+    toggleBlock,
+    clearBlocks,
     undo,
     redo,
     canUndo,
