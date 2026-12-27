@@ -111,6 +111,7 @@ export function LiveCanvas({
   const density = getDensityPreset(config.density);
   const fonts = getFontPairing(config.fontPairing);
   const isDark = config.previewMode === 'dark';
+  const activeTheme = (config as TasteConfig & { theme?: string }).theme ?? 'minimalist';
 
   const clearToastTimers = () => {
     if (toastTimerRef.current) {
@@ -234,13 +235,11 @@ export function LiveCanvas({
     <main
       className={
         fullscreen
-          ? 'fixed inset-0 z-50 flex min-w-0 flex-col bg-[#efefec]'
-          : 'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden'
+          ? 'fixed inset-0 z-50 flex min-w-0 flex-col bg-[#f4f4f1]'
+          : 'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden'
       }
     >
-      {/* Primary Studio Sub-Toolbar */}
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[#e7e7e4] bg-[#fafaf9] px-2.5 sm:px-4">
-        {/* Left: Library Rail Toggle + Studio Mode Switcher */}
         <div className="flex min-w-0 items-center gap-1.5">
           {!fullscreen && (
             <>
@@ -261,13 +260,16 @@ export function LiveCanvas({
                 aria-pressed={leftRailVisible}
                 aria-label={leftRailVisible ? 'Hide component library' : 'Show component library'}
                 title={leftRailVisible ? 'Hide component library' : 'Show component library'}
-                className={`pressable hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer ${
+                className={`fm-tip-trigger pressable hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer ${
                   leftRailVisible
                     ? 'border-[#e5e5e2] bg-white text-[#18181b] hover:bg-[#f5f5f4]'
                     : 'border-transparent bg-transparent text-[#6e6e73] hover:bg-[#efefec] hover:text-[#18181b]'
                 }`}
               >
                 <PanelLeft className="h-4 w-4" />
+                <span className="fm-tip" role="tooltip">
+                  {leftRailVisible ? 'Hide library' : 'Show library'}
+                </span>
               </button>
             </>
           )}
@@ -306,7 +308,6 @@ export function LiveCanvas({
           </div>
         </div>
 
-        {/* Right: Desktop/Mobile + Fullscreen + WCAG + Light/Dark + Style Rail Toggle */}
         <div className="flex shrink-0 items-center gap-1.5">
           {studioMode === 'site' && (
             <div className="hidden md:flex items-center gap-1.5">
@@ -318,8 +319,8 @@ export function LiveCanvas({
                   type="button"
                   aria-pressed={!isMobileFrame}
                   onClick={() => setFrameViewport('desktop')}
-                  title="Desktop preview (fit to frame)"
-                  className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+                  title="Desktop preview (1280px)"
+                  className={`fm-tip-trigger inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
                     !isMobileFrame
                       ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                       : 'text-[#52525b] hover:text-[#18181b]'
@@ -327,13 +328,16 @@ export function LiveCanvas({
                 >
                   <Monitor className="h-3.5 w-3.5" />
                   <span>Desktop</span>
+                  <span className="fm-tip" role="tooltip">
+                    Desktop (1280px)
+                  </span>
                 </button>
                 <button
                   type="button"
                   aria-pressed={isMobileFrame}
                   onClick={() => setFrameViewport('mobile')}
-                  title="Mobile 360px preview"
-                  className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
+                  title="Mobile preview (360px)"
+                  className={`fm-tip-trigger inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
                     isMobileFrame
                       ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                       : 'text-[#52525b] hover:text-[#18181b]'
@@ -341,6 +345,9 @@ export function LiveCanvas({
                 >
                   <Smartphone className="h-3.5 w-3.5" />
                   <span>Mobile</span>
+                  <span className="fm-tip" role="tooltip">
+                    Mobile (360px)
+                  </span>
                 </button>
               </div>
 
@@ -349,13 +356,16 @@ export function LiveCanvas({
                 aria-label={fullscreen ? 'Exit fullscreen preview' : 'Expand fullscreen preview'}
                 title={fullscreen ? 'Exit fullscreen (Esc)' : 'Expand preview'}
                 onClick={() => setFullscreen((v) => !v)}
-                className="pressable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e5e2] bg-white text-[#6e6e73] hover:bg-[#f5f5f4] hover:text-[#18181b] cursor-pointer"
+                className="fm-tip-trigger pressable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e5e2] bg-white text-[#6e6e73] hover:bg-[#f5f5f4] hover:text-[#18181b] cursor-pointer"
               >
                 {fullscreen ? (
                   <Minimize2 className="h-3.5 w-3.5" />
                 ) : (
                   <Maximize2 className="h-3.5 w-3.5" />
                 )}
+                <span className="fm-tip" role="tooltip">
+                  {fullscreen ? 'Exit fullscreen (Esc)' : 'Expand preview'}
+                </span>
               </button>
             </div>
           )}
@@ -369,8 +379,13 @@ export function LiveCanvas({
                 ? 'Switch preview to dark mode'
                 : 'Switch preview to light mode'
             }
+            title={
+              config.previewMode === 'light'
+                ? 'Switch to dark mode (Alt+D)'
+                : 'Switch to light mode (Alt+D)'
+            }
             onClick={() => onToggleMode(config.previewMode === 'light' ? 'dark' : 'light')}
-            className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2 text-[12px] font-medium text-[#18181b] hover:bg-[#f5f5f4] sm:px-2.5 cursor-pointer"
+            className="fm-tip-trigger pressable inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2 text-[12px] font-medium text-[#18181b] hover:bg-[#f5f5f4] sm:px-2.5 cursor-pointer"
           >
             {config.previewMode === 'light' ? (
               <Sun className="h-3.5 w-3.5 text-[#6e6e73]" />
@@ -379,6 +394,9 @@ export function LiveCanvas({
             )}
             <span className="hidden xl:inline">
               {config.previewMode === 'light' ? 'Light' : 'Dark'}
+            </span>
+            <span className="fm-tip" role="tooltip">
+              {config.previewMode === 'light' ? 'Dark mode (Alt+D)' : 'Light mode (Alt+D)'}
             </span>
           </button>
 
@@ -389,19 +407,21 @@ export function LiveCanvas({
               aria-pressed={rightRailVisible}
               aria-label={rightRailVisible ? 'Hide style controls' : 'Show style controls'}
               title={rightRailVisible ? 'Hide style controls' : 'Show style controls'}
-              className={`pressable hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer ${
+              className={`fm-tip-trigger pressable hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg border cursor-pointer ${
                 rightRailVisible
                   ? 'border-[#e5e5e2] bg-white text-[#18181b] hover:bg-[#f5f5f4]'
                   : 'border-transparent bg-transparent text-[#6e6e73] hover:bg-[#efefec] hover:text-[#18181b]'
               }`}
             >
               <PanelRight className="h-4 w-4" />
+              <span className="fm-tip" role="tooltip">
+                {rightRailVisible ? 'Hide controls' : 'Show controls'}
+              </span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Quiet 3-Mode Preview Archetype Switcher */}
       {studioMode === 'site' && (
         <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[#e7e7e4] bg-[#f5f5f3] px-2.5 sm:px-4">
           <div
@@ -429,17 +449,13 @@ export function LiveCanvas({
               );
             })}
           </div>
-          <span className="hidden sm:inline truncate font-code text-[11px] text-[#6e6e73]">
-            {fonts.name} · {card.name}
-          </span>
         </div>
       )}
 
-      {/* Focused Single-Component Specimen Stage vs Multi-Archetype Site Preview */}
       {studioMode === 'components' ? (
         <Suspense
           fallback={
-            <div className="flex flex-1 items-center justify-center bg-[#efefec] text-[13px] text-[#6e6e73]">
+            <div className="studio-stage flex flex-1 items-center justify-center text-[13px] text-[#6e6e73]">
               Loading component…
             </div>
           }
@@ -451,7 +467,6 @@ export function LiveCanvas({
             selectedBlocks={selectedBlocks}
             onSelectBlock={onSelectBlock}
             onToggleBlock={onToggleBlock}
-            onOpenLibraryMobile={onOpenLibraryMobile}
           />
         </Suspense>
       ) : (
@@ -460,12 +475,15 @@ export function LiveCanvas({
           desktopWidth={1280}
           mobileWidth={360}
           frameBg={colors.bg}
+          resetKey={`${frameViewport}:${archetype}`}
         >
           <div
             style={pvVars}
+            data-pv-theme={activeTheme}
+            data-pv-mode={config.previewMode}
             data-pv-card={config.card}
             data-pv-table={config.table}
-            className="pv-root relative flex flex-1 min-h-full flex-col overflow-hidden rounded-xl md:rounded-none md:border-0 md:shadow-none"
+            className="pv-root pv-canvas-surface relative flex min-h-full flex-1 flex-col overflow-hidden"
           >
             {archetype === 'storefront' && (
               <StorefrontPreview
@@ -507,89 +525,99 @@ export function LiveCanvas({
                 onSwitchArchetype={setArchetype}
               />
             )}
-
-            {archiveTarget && (
-              <div
-                className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4 md:absolute md:inset-0"
-                onClick={closeArchiveModal}
-              >
-                <div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label="Confirm archive"
-                  data-testid="preview-modal"
-                  onClick={(e) => e.stopPropagation()}
-                  className="pv-overlay-surface sheet-enter w-full max-w-[380px] p-5"
-                >
-                  <h2 className="pv-heading text-[16px] font-semibold">
-                    Archive {archiveTarget}?
-                  </h2>
-                  <p className="pv-muted-text mt-1.5 text-[13px] leading-relaxed">
-                    This moves the order out of your active fulfillment queue. You can restore it anytime from workspace settings.
-                  </p>
-                  <div className="mt-5 flex items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={closeArchiveModal}
-                      className="pv-btn-secondary pressable"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const archivedName = archiveTarget;
-                        closeArchiveModal();
-                        showToast(`${archivedName} archived.`);
-                      }}
-                      className="pv-btn-primary pressable"
-                    >
-                      Confirm archive
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {toastMessage && (
-              <div
-                role="status"
-                aria-live="polite"
-                data-testid="preview-toast"
-                onMouseEnter={() => {
-                  toastPausedRef.current = true;
-                  clearToastTimers();
-                }}
-                onMouseLeave={() => {
-                  toastPausedRef.current = false;
-                  scheduleToastExit(1800);
-                }}
-                onFocus={() => {
-                  toastPausedRef.current = true;
-                  clearToastTimers();
-                }}
-                onBlur={() => {
-                  toastPausedRef.current = false;
-                  scheduleToastExit(1800);
-                }}
-                className={`pv-overlay-surface fixed bottom-4 right-4 z-40 flex items-center gap-2.5 px-3.5 py-2.5 text-[13px] md:absolute md:bottom-4 md:right-4 ${
-                  toastFading ? 'toast-exit' : 'toast-enter'
-                }`}
-              >
-                <Check className="pv-success-text h-3.5 w-3.5 shrink-0" />
-                <span>{toastMessage}</span>
-                <button
-                  type="button"
-                  aria-label="Dismiss notification"
-                  onClick={dismissToastNow}
-                  className="pv-muted-text ml-1 inline-flex h-5 w-5 items-center justify-center rounded cursor-pointer"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-            )}
           </div>
         </ArtboardStage>
+      )}
+
+      {(archiveTarget || toastMessage) && (
+        <div
+          style={pvVars}
+          data-pv-theme={activeTheme}
+          data-pv-card={config.card}
+          data-pv-table={config.table}
+          className="pv-root pv-overlay-host pointer-events-none"
+        >
+          {archiveTarget && (
+            <div
+              className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4 md:absolute md:inset-0"
+              onClick={closeArchiveModal}
+            >
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Confirm archive"
+                data-testid="preview-modal"
+                onClick={(e) => e.stopPropagation()}
+                className="pv-overlay-surface sheet-enter w-full max-w-[380px] p-5"
+              >
+                <h2 className="pv-heading text-[16px] font-semibold">
+                  Archive {archiveTarget}?
+                </h2>
+                <p className="pv-muted-text mt-1.5 text-[13px] leading-relaxed">
+                  This moves the order out of your active fulfillment queue. You can restore it anytime from workspace settings.
+                </p>
+                <div className="mt-5 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={closeArchiveModal}
+                    className="pv-btn-secondary pressable"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const archivedName = archiveTarget;
+                      closeArchiveModal();
+                      showToast(`${archivedName} archived.`);
+                    }}
+                    className="pv-btn-primary pressable"
+                  >
+                    Confirm archive
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {toastMessage && (
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="preview-toast"
+              onMouseEnter={() => {
+                toastPausedRef.current = true;
+                clearToastTimers();
+              }}
+              onMouseLeave={() => {
+                toastPausedRef.current = false;
+                scheduleToastExit(1800);
+              }}
+              onFocus={() => {
+                toastPausedRef.current = true;
+                clearToastTimers();
+              }}
+              onBlur={() => {
+                toastPausedRef.current = false;
+                scheduleToastExit(1800);
+              }}
+              className={`pv-overlay-surface pointer-events-auto fixed bottom-4 right-4 z-40 flex items-center gap-2.5 px-3.5 py-2.5 text-[13px] md:absolute md:bottom-4 md:right-4 ${
+                toastFading ? 'toast-exit' : 'toast-enter'
+              }`}
+            >
+              <Check className="pv-success-text h-3.5 w-3.5 shrink-0" />
+              <span>{toastMessage}</span>
+              <button
+                type="button"
+                aria-label="Dismiss notification"
+                onClick={dismissToastNow}
+                className="pv-muted-text ml-1 inline-flex h-5 w-5 items-center justify-center rounded cursor-pointer"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          )}
+        </div>
       )}
     </main>
   );

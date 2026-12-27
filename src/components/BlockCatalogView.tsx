@@ -1,10 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo, type CSSProperties, type MouseEvent } from 'react';
 import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Copy,
-  LayoutGrid,
   Plus,
   Search,
   ShoppingBag,
@@ -15,15 +13,13 @@ import {
   BLOCK_VARIANTS,
   getBlockCategory,
   getBlockVariant,
-  getCardPreset,
-  getControlPreset,
   isSingleActiveSlot,
   type BlockCategoryId,
   type BlockVariant,
   type TasteConfig,
 } from '../presets';
 import { MAX_SELECTED_BLOCKS } from '../core/schema';
-import { BlockThumbnail } from './BlockThumbnail';
+import { FreeformCanvas } from './FreeformCanvas';
 
 interface BlockCatalogViewProps {
   config: TasteConfig;
@@ -32,7 +28,6 @@ interface BlockCatalogViewProps {
   selectedBlocks: string[];
   onSelectBlock: (blockId: string) => void;
   onToggleBlock: (blockId: string) => void;
-  onOpenLibraryMobile?: () => void;
 }
 
 const BASE = import.meta.env.BASE_URL;
@@ -93,26 +88,26 @@ const SAAS_MODULES = [
   },
 ] as const;
 
-function copyTextFallback(text: string): boolean {
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
+function getSpecimenWidth(category: BlockCategoryId): number {
+  switch (category) {
+    case 'heroes':
+    case 'product-card':
+    case 'pricing':
+    case 'headers-footers':
+    case 'kpi-activity':
+    case 'nav-patterns':
+      return 920;
+    case 'search-toolbar':
+    case 'buttons':
+    case 'forms-states':
+    case 'overlays-feedback':
+    default:
+      return 760;
   }
 }
 
 function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
   switch (variant.id) {
-    // 1. Heroes & Headers
     case 'heroes:editorial-split':
       return (
         <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-[2fr_3fr]">
@@ -252,7 +247,6 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
         </div>
       );
 
-    // 2. Product & Catalog Cards
     case 'product-card:editorial-portrait':
       return (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
@@ -346,10 +340,7 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
                   borderRadius: 'var(--pv-card-radius)',
                 }}
               >
-                <span
-                  aria-hidden="true"
-                  className="pv-vertical-tag"
-                >
+                <span aria-hidden="true" className="pv-vertical-tag">
                   {item.tag}
                 </span>
                 <button
@@ -410,7 +401,6 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
         </div>
       );
 
-    // 3. Dashboard KPIs & Feeds
     case 'kpi-activity:minimal-kpi':
       return (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
@@ -560,7 +550,6 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
         </div>
       );
 
-    // 4. Search Bars & Filters
     case 'search-toolbar:command-search':
       return (
         <div className="mx-auto max-w-[640px]">
@@ -595,7 +584,7 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
 
     case 'search-toolbar:active-chip-bar':
       return (
-        <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-[12.5px]">
           <div className="pv-input flex w-56 items-center gap-2 text-[12.5px]">
             <Search className="pv-muted-text h-3.5 w-3.5" />
             <span className="pv-muted-text">Filter orders…</span>
@@ -616,10 +605,9 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
         </div>
       );
 
-    // 5. Button Systems
     case 'buttons:solid-outline':
       return (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <span className="pv-btn-primary">
             <Plus className="h-3.5 w-3.5" />
             <span>Publish edition</span>
@@ -631,7 +619,7 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
 
     case 'buttons:ghost-danger':
       return (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <span className="pv-btn-ghost">Reset filters</span>
           <span className="pv-btn-ghost">Cancel changes</span>
           <span className="pv-btn-danger">Archive batch</span>
@@ -640,7 +628,7 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
 
     case 'buttons:icon-button':
       return (
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
           <span className="pv-btn-secondary px-2.5" aria-hidden="true">
             <Search className="h-4 w-4" />
           </span>
@@ -656,7 +644,6 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
         </div>
       );
 
-    // 6. Headers & Footers
     case 'headers-footers:minimal-header':
       return (
         <div className="pv-card pv-card-compact flex flex-wrap items-center justify-between gap-4">
@@ -730,7 +717,6 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
         </div>
       );
 
-    // 7. Pricing & Plan Cards
     case 'pricing:flat-two-col':
       return (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -840,7 +826,6 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
         </div>
       );
 
-    // 8. Forms, Auth & Empty States
     case 'forms-states:stacked-form':
       return (
         <div className="pv-card mx-auto max-w-[520px] space-y-4">
@@ -903,7 +888,6 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
         </div>
       );
 
-    // 9. Alerts, Banners & Overlays
     case 'overlays-feedback:inline-alert':
       return (
         <div className="pv-block-alert flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px]">
@@ -927,7 +911,7 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
 
     case 'overlays-feedback:modal-toast':
       return (
-        <div className="flex flex-wrap items-end justify-between gap-5">
+        <div className="flex flex-wrap items-end justify-center gap-5">
           <div className="pv-overlay-surface w-full max-w-[380px] p-5">
             <div className="pv-heading text-[16px] font-semibold">Archive Dalrymple Press batch?</div>
             <p className="pv-muted-text mt-1.5 text-[13px] leading-relaxed">
@@ -946,10 +930,9 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
         </div>
       );
 
-    // 10. Navigation Tabs & Breadcrumbs
     case 'nav-patterns:underline-tabs':
       return (
-        <div className="pv-divider-bottom flex items-center gap-6 text-[13.5px]">
+        <div className="pv-divider-bottom flex items-center justify-center gap-6 text-[13.5px]">
           <span className="pv-block-tab-active pb-2.5 font-medium">Overview</span>
           <span className="pv-muted-text pb-2.5">Orders</span>
           <span className="pv-muted-text pb-2.5">Manifests</span>
@@ -959,17 +942,19 @@ function FullScaleBlockPreview({ variant }: { variant: BlockVariant }) {
 
     case 'nav-patterns:segmented-pills':
       return (
-        <div className="pv-block-track inline-flex items-center p-0.5 text-[12.5px]">
-          <span className="pv-block-pill-active px-3 py-1 font-medium">24 hours</span>
-          <span className="pv-muted-text px-3 py-1">7 days</span>
-          <span className="pv-muted-text px-3 py-1">30 days</span>
-          <span className="pv-muted-text px-3 py-1">Quarter</span>
+        <div className="flex justify-center">
+          <div className="pv-block-track inline-flex items-center p-0.5 text-[12.5px]">
+            <span className="pv-block-pill-active px-3 py-1 font-medium">24 hours</span>
+            <span className="pv-muted-text px-3 py-1">7 days</span>
+            <span className="pv-muted-text px-3 py-1">30 days</span>
+            <span className="pv-muted-text px-3 py-1">Quarter</span>
+          </div>
         </div>
       );
 
     case 'nav-patterns:breadcrumbs':
       return (
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[13px]">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-center gap-2 text-[13px]">
           <span className="pv-muted-text">Penwith</span>
           <span className="pv-muted-text" aria-hidden="true">/</span>
           <span className="pv-muted-text">Ledgers</span>
@@ -990,11 +975,7 @@ export function BlockCatalogView({
   selectedBlocks,
   onSelectBlock,
   onToggleBlock,
-  onOpenLibraryMobile,
 }: BlockCatalogViewProps) {
-  const [copiedSpec, setCopiedSpec] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
-
   const selectedSet = useMemo(() => new Set(selectedBlocks), [selectedBlocks]);
   const selectedCategories = useMemo(() => {
     const set = new Set<BlockCategoryId>();
@@ -1017,53 +998,9 @@ export function BlockCatalogView({
   const replacesExisting = exclusive && !added && selectedCategories.has(variant.category);
   const disabled = !added && atCap && !replacesExisting;
 
-  const siblings = useMemo(
-    () => BLOCK_VARIANTS.filter((b) => b.category === variant.category),
-    [variant.category]
-  );
-
-  const activeColors = config.colors[config.previewMode];
-  const cardPreset = getCardPreset(config.card);
-  const controlPreset = getControlPreset(config.control);
-
-  useEffect(() => {
-    setCopiedSpec(false);
-    if (copyTimerRef.current) {
-      window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = null;
-    }
-  }, [variant.id]);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleCopyTailwind = async () => {
-    let ok = false;
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(variant.tailwindSpec);
-        ok = true;
-      } catch {
-        ok = copyTextFallback(variant.tailwindSpec);
-      }
-    } else {
-      ok = copyTextFallback(variant.tailwindSpec);
-    }
-
-    if (ok) {
-      setCopiedSpec(true);
-      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopiedSpec(false);
-        copyTimerRef.current = null;
-      }, 1800);
-    }
-  };
+  const isDark = config.previewMode === 'dark';
+  const activeTheme = (config as TasteConfig & { theme?: string }).theme ?? 'minimalist';
+  const specimenWidth = getSpecimenWidth(variant.category);
 
   const goPrev = () => {
     const prevIdx = (currentIndex - 1 + BLOCK_VARIANTS.length) % BLOCK_VARIANTS.length;
@@ -1075,214 +1012,109 @@ export function BlockCatalogView({
     onSelectBlock(BLOCK_VARIANTS[nextIdx].id);
   };
 
-  const siblingGridCols =
-    siblings.length >= 5
-      ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'
-      : siblings.length === 4
-        ? 'grid-cols-2 sm:grid-cols-4'
-        : 'grid-cols-1 sm:grid-cols-3';
+  const handleToggle = (e: MouseEvent<HTMLButtonElement>) => {
+    if (!added) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      window.dispatchEvent(
+        new CustomEvent('formue:bag-fly', {
+          detail: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+        })
+      );
+    }
+    onToggleBlock(variant.id);
+  };
 
   return (
     <div
       data-testid="preview-blocks-catalog"
-      className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#efefec] p-2.5 sm:p-3.5"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <div className="mx-auto flex max-w-[1040px] flex-col gap-3">
-        {/* Focused Single-Component Stage Card */}
-        <div className="overflow-hidden rounded-xl border border-[#e2e2dd] bg-white shadow-[0_10px_30px_-18px_rgba(24,24,27,0.14)]">
-          {/* Compact Top Action Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#efefec] px-3.5 py-3 sm:px-5">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-code text-[11px] font-medium text-[#6e6e73]">
-                  {catLabel}
-                </span>
-                <span className="text-[#d4d4d0]" aria-hidden="true">·</span>
-                <h1 className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-[#18181b]">
-                  {variant.name}
-                </h1>
-                {exclusive && (
-                  <span className="rounded bg-[#f2f2f0] px-1.5 py-0.5 text-[10px] font-medium leading-none text-[#52525b]">
-                    1 active slot
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5 text-[12.5px] leading-snug text-[#63636b]">
-                {variant.description}
-              </p>
-            </div>
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-[#e7e7e4] bg-[#f5f5f3] px-3 sm:px-4">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <span className="hidden sm:inline font-code shrink-0 text-[11px] font-medium text-[#6e6e73]">
+            {catLabel}
+          </span>
+          <span className="hidden sm:inline text-[#c8c8c2]" aria-hidden="true">
+            ·
+          </span>
+          <h1 className="truncate text-[13px] font-semibold tracking-[-0.01em] text-[#18181b]">
+            {variant.name}
+          </h1>
+        </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-              {onOpenLibraryMobile && (
-                <button
-                  type="button"
-                  onClick={onOpenLibraryMobile}
-                  className="pressable inline-flex lg:hidden h-8 items-center gap-1.5 rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-2.5 text-[12px] font-medium text-[#18181b] hover:bg-[#f2f2f0] cursor-pointer"
-                >
-                  <LayoutGrid className="h-3.5 w-3.5 text-[#6e6e73]" />
-                  <span>Browse</span>
-                </button>
-              )}
-
-              {/* Prev / Next Stepper */}
-              <div className="inline-flex items-center rounded-lg border border-[#e5e5e2] bg-[#fafaf9] p-0.5">
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label="Previous component"
-                  className="pressable inline-flex h-7 w-7 items-center justify-center rounded-md text-[#63636b] hover:bg-white hover:text-[#18181b] cursor-pointer"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-                <span className="font-code px-1.5 text-[11px] text-[#6e6e73]">
-                  {currentIndex + 1}/{BLOCK_VARIANTS.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label="Next component"
-                  className="pressable inline-flex h-7 w-7 items-center justify-center rounded-md text-[#63636b] hover:bg-white hover:text-[#18181b] cursor-pointer"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              {/* Primary Add / Active / In Spec Button */}
-              <button
-                type="button"
-                aria-pressed={added}
-                disabled={disabled}
-                data-testid={`stage-toggle-${variant.id}`}
-                onClick={() => onToggleBlock(variant.id)}
-                className={`pressable inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[12.5px] font-medium cursor-pointer disabled:opacity-40 ${
-                  added
-                    ? 'border-[#18181b] bg-[#18181b] text-white'
-                    : 'border-[#18181b] bg-white text-[#18181b] hover:bg-[#f5f5f4]'
-                }`}
-              >
-                {added ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    <span>{exclusive ? 'Active' : 'In Spec'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>{replacesExisting ? 'Set Active' : 'Add to Site'}</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Live-Themed 1-Component Specimen Viewport */}
-          <div className="bg-[#f7f7f5] p-3 sm:p-6">
-            <div
-              style={pvVars}
-              data-pv-card={config.card}
-              data-pv-table={config.table}
-              className="pv-root pv-specimen-stage overflow-x-auto rounded-xl p-4 sm:p-8"
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="inline-flex items-center rounded-lg border border-[#e5e5e2] bg-white p-0.5">
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous component"
+              title="Previous component"
+              className="pressable inline-flex h-6 w-6 items-center justify-center rounded-md text-[#63636b] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
             >
-              <FullScaleBlockPreview variant={variant} />
-            </div>
-          </div>
-
-          {/* Sibling Variants Comparison Strip */}
-          {siblings.length > 1 && (
-            <div
-              aria-label={`${catLabel} variants`}
-              className="border-t border-[#efefec] bg-white px-3.5 py-3 sm:px-5"
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
+            <span className="font-code px-1.5 text-[11px] text-[#6e6e73]">
+              {currentIndex + 1}/{BLOCK_VARIANTS.length}
+            </span>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next component"
+              title="Next component"
+              className="pressable inline-flex h-6 w-6 items-center justify-center rounded-md text-[#63636b] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
             >
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-[#52525b]">
-                  Compare {catLabel} ({siblings.length} designs)
-                </span>
-                {exclusive && (
-                  <span className="text-[11px] text-[#6e6e73]">
-                    Select one active design for your site preview
-                  </span>
-                )}
-              </div>
-              <div className={`grid gap-2 ${siblingGridCols}`}>
-                {siblings.map((sib) => {
-                  const isCurrent = sib.id === variant.id;
-                  const isInSpec = selectedSet.has(sib.id);
-                  return (
-                    <button
-                      key={sib.id}
-                      type="button"
-                      aria-current={isCurrent ? 'true' : undefined}
-                      onClick={() => onSelectBlock(sib.id)}
-                      className={`pressable flex min-w-0 flex-col gap-1.5 rounded-lg border p-1.5 text-left cursor-pointer ${
-                        isCurrent
-                          ? 'border-[#18181b] bg-[#f5f5f4]'
-                          : 'border-[#eaeae7] bg-white hover:border-[#cfcfc9] hover:bg-[#fafaf9]'
-                      }`}
-                    >
-                      <BlockThumbnail
-                        variantId={sib.id}
-                        colors={activeColors}
-                        cardRadiusPx={cardPreset.radiusPx}
-                        buttonRadiusPx={controlPreset.buttonRadiusPx}
-                        compact
-                      />
-                      <div className="flex min-w-0 items-center justify-between gap-1 px-0.5">
-                        <span className="truncate text-[11px] font-medium text-[#18181b]">
-                          {sib.name}
-                        </span>
-                        {isInSpec && (
-                          <span
-                            title={exclusive ? 'Active in site preview' : 'In Spec Bag'}
-                            className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#18181b] text-white"
-                          >
-                            <Check className="h-2.5 w-2.5" />
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Compact Compiled Spec Metadata Footer */}
-          <div className="grid grid-cols-1 gap-3 border-t border-[#efefec] bg-[#fafaf9] px-3.5 py-3 text-[12px] sm:grid-cols-[3fr_2fr] sm:px-5">
-            <div className="min-w-0">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-[#6e6e73]">Tailwind v4 spec</span>
-                <button
-                  type="button"
-                  data-testid="copy-tailwind-btn"
-                  onClick={handleCopyTailwind}
-                  className="pressable inline-flex h-6 items-center gap-1 rounded-md border border-[#e5e5e2] bg-white px-2 text-[11px] font-medium text-[#18181b] hover:border-[#18181b] cursor-pointer"
-                >
-                  {copiedSpec ? (
-                    <>
-                      <Check className="h-3 w-3" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3 text-[#6e6e73]" />
-                      <span>Copy Tailwind</span>
-                    </>
-                  )}
-                </button>
-              </div>
-              <code className="font-code mt-1.5 block break-words text-[11px] leading-relaxed text-[#27272a]">
-                {variant.tailwindSpec}
-              </code>
-            </div>
-            <div className="min-w-0 border-t border-[#efefec] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-              <div className="text-[11px] font-medium text-[#6e6e73]">Accessibility rule</div>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-[#45454b]">
-                {variant.accessibilityNote}
-              </p>
-            </div>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
           </div>
+
+          <button
+            type="button"
+            aria-pressed={added}
+            disabled={disabled}
+            data-testid={`stage-toggle-${variant.id}`}
+            onClick={handleToggle}
+            className={`pressable inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium cursor-pointer disabled:opacity-40 ${
+              added
+                ? 'border-[#18181b] bg-[#18181b] text-white'
+                : 'border-[#18181b] bg-white text-[#18181b] hover:bg-[#f5f5f4]'
+            }`}
+          >
+            {added ? (
+              <>
+                <Check className="h-3.5 w-3.5" />
+                <span>{exclusive ? 'Active' : 'In Bag'}</span>
+              </>
+            ) : (
+              <>
+                <Plus className="h-3.5 w-3.5" />
+                <span>{replacesExisting ? 'Set Active' : 'Add to Bag'}</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
+
+      <FreeformCanvas
+        mode="component"
+        contentWidth={specimenWidth}
+        resetKey={variant.id}
+        testId="component-canvas-stage"
+      >
+        <div
+          style={pvVars}
+          data-pv-theme={activeTheme}
+          data-pv-mode={config.previewMode}
+          data-pv-card={config.card}
+          data-pv-table={config.table}
+          className={
+            isDark
+              ? 'pv-root pv-specimen-stage pv-specimen-dark w-full rounded-xl p-6 sm:p-8'
+              : 'pv-root pv-specimen-stage pv-specimen-floating w-full p-2 sm:p-4'
+          }
+        >
+          <FullScaleBlockPreview variant={variant} />
+        </div>
+      </FreeformCanvas>
     </div>
   );
 }
