@@ -149,7 +149,7 @@ function makeValidCommunityKit(overrides: Partial<Record<string, unknown>> = {})
     summary: 'Distinct crisp blueprint workspace with elevated cards and cobalt accents.',
     author: 'alice',
     license: 'CC0-1.0',
-    forkedFrom: 'monochrome-studio',
+    forkedFrom: 'pumice-desk',
     config: {
       sidebar: 'floating-rail',
       card: 'soft-elevated',
@@ -329,9 +329,9 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect(tmRes.status).toBe(422);
 
-    // 5. Near-duplicate of seeded monochrome-studio rejected by pigeonhole SQL + OKLab ΔE
+    // 5. Near-duplicate of seeded pumice-desk rejected by pigeonhole SQL + OKLab ΔE
     const officialSeed = JSON.parse(
-      readFileSync(join(process.cwd(), 'registry', 'kits', 'monochrome-studio.json'), 'utf8')
+      readFileSync(join(process.cwd(), 'registry', 'kits', 'pumice-desk.json'), 'utf8')
     );
     const cloneRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/submit`, {
@@ -474,7 +474,7 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     // Official kit is immune to 3-reporter auto-quarantine
     for (const cookie of [r1, r2, r3]) {
       const res = await handleWorkerRequest(
-        new Request(`${SITE_ORIGIN}/api/kits/monochrome-studio/report`, {
+        new Request(`${SITE_ORIGIN}/api/kits/pumice-desk/report`, {
           method: 'POST',
           headers: { Cookie: cookie, Origin: SITE_ORIGIN, 'Content-Type': 'application/json' },
           body: JSON.stringify({ reason: 'spam' }),
@@ -484,7 +484,7 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
       expect((await res.json()).quarantined).toBe(false);
     }
     expect(
-      (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/kits/monochrome-studio`), env))
+      (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/kits/pumice-desk`), env))
         .status
     ).toBe(200);
 
@@ -640,7 +640,7 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     expect(officialProfile.status).toBe(200);
     const officialData = await officialProfile.json();
     expect(officialData.handle).toBe('formue');
-    expect(officialData.items.length).toBe(10);
+    expect(officialData.items.length).toBe(12);
 
     expect(
       (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/users/bad--handle`), env)).status
@@ -648,22 +648,22 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
 
     // 6. Dynamic OG SVG card & HTML crawler endpoint
     const ogSvgRes = await handleWorkerRequest(
-      new Request(`${SITE_ORIGIN}/og/monochrome-studio.svg`),
+      new Request(`${SITE_ORIGIN}/og/pumice-desk.svg`),
       env
     );
     expect(ogSvgRes.status).toBe(200);
     expect(ogSvgRes.headers.get('Content-Type')).toContain('image/svg+xml');
     const svgBody = await ogSvgRes.text();
-    expect(svgBody).toContain('Monochrome Studio');
+    expect(svgBody).toContain('Pumice Desk');
     expect(svgBody).not.toContain('<script');
 
     const ogHtmlRes = await handleWorkerRequest(
-      new Request(`${SITE_ORIGIN}/kits/monochrome-studio`),
+      new Request(`${SITE_ORIGIN}/kits/pumice-desk`),
       env
     );
     expect(ogHtmlRes.status).toBe(200);
     const htmlBody = await ogHtmlRes.text();
-    expect(htmlBody).toContain('https://formue.dev/og/monochrome-studio.svg');
-    expect(htmlBody).toContain('https://formue.dev/#/kits/monochrome-studio');
+    expect(htmlBody).toContain('https://formue.dev/og/pumice-desk.svg');
+    expect(htmlBody).toContain('https://formue.dev/#/kits/pumice-desk');
   });
 });

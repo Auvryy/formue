@@ -9,13 +9,13 @@ import { buildTasteBundleFiles, buildTasteBundleZip } from './zip';
 describe('fflate zip bundle with real unzip UTF-8 verification', () => {
   it('produces a valid zip archive verified by system unzip with multi-byte UTF-8', () => {
     const cfg = structuredClone(DEFAULT_CONFIG);
-    cfg.activeKitSlug = 'monochrome-studio';
+    cfg.activeKitSlug = 'pumice-desk';
     cfg.customBans = ['Enforce ≤ 100 lines — crisp typography (Ctrl+E shortcut)'];
     cfg.selectedBlocks = ['product-card:editorial-portrait', 'headers-footers:editorial-footer'];
 
-    const expected = buildTasteBundleFiles(cfg, { kitName: 'Monochrome Studio — V1' });
-    expect(expected['COMPONENTS.md']).toContain('Editorial Portrait Card');
-    const zipBytes = buildTasteBundleZip(cfg, { kitName: 'Monochrome Studio — V1' });
+    const expected = buildTasteBundleFiles(cfg, { kitName: 'Pumice Desk — V1' });
+    expect(expected['COMPONENTS.md']).toContain('Framed Portrait Card');
+    const zipBytes = buildTasteBundleZip(cfg, { kitName: 'Pumice Desk — V1' });
     expect(zipBytes.byteLength).toBeGreaterThan(500);
 
     const tempDir = mkdtempSync(join(tmpdir(), 'formue-zip-test-'));
@@ -34,7 +34,7 @@ describe('fflate zip bundle with real unzip UTF-8 verification', () => {
       }
       expect(expected['SKILL.md']).toContain('≤');
       expect(expected['SKILL.md']).toContain('—');
-      expect(expected['DESIGN.md']).toContain('Monochrome Studio — V1');
+      expect(expected['DESIGN.md']).toContain('Pumice Desk — V1');
       expect(expected['shadcn-tokens.css']).toContain('--primary-foreground:');
     } finally {
       rmSync(tempDir, { recursive: true, force: true });

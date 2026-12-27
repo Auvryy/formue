@@ -268,7 +268,7 @@ ${tokensCss}
 
     const design = compileDesignMd(cfg, { kitName: 'Full Cart' });
     expect(design).toContain('## Selected Component Specs');
-    expect(design).toContain('Editorial Portrait Card');
+    expect(design).toContain('Framed Portrait Card');
 
     const componentsMd = compileComponentsMd(cfg, { kitName: 'Full Cart' });
     expect(componentsMd).toContain('# Full Cart — Selected UI Components (18)');
