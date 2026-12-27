@@ -236,6 +236,11 @@
   width: 100%;
 }
 
+.pv-input-search {
+  padding-left: 34px;
+  padding-right: 32px;
+}
+
 .pv-divider-top {
   border-top: 1px solid var(--pv-border);
 }
@@ -538,4 +543,412 @@
 
 .pv-specimen-stage {
   min-height: auto;
+}
+
+/* ── Preview archetype shared chrome ── */
+.pv-eyebrow {
+  font-family: var(--pv-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pv-text-muted);
+}
+
+.pv-hairline-top {
+  border-top: 1px solid var(--pv-border);
+}
+
+.pv-hairline-bottom {
+  border-bottom: 1px solid var(--pv-border);
+}
+
+.pv-pipe-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pv-pipe-sep {
+  width: 1px;
+  height: 14px;
+  background-color: var(--pv-border);
+}
+
+.pv-pill-filter {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--pv-border);
+  background-color: transparent;
+  color: var(--pv-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pv-pill-filter[data-active='true'] {
+  background-color: var(--pv-text);
+  border-color: var(--pv-text);
+  color: var(--pv-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pv-pill-filter:hover:not([data-active='true']) {
+    background-color: var(--pv-muted);
+    color: var(--pv-text);
+  }
+}
+
+.pv-pill-subtle {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--pv-badge-radius);
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--pv-text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pv-pill-subtle[data-active='true'] {
+  background-color: var(--pv-surface);
+  border-color: var(--pv-border);
+  color: var(--pv-text);
+}
+
+/* ── Storefront Hero Variants ── */
+.pv-hero-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: end;
+}
+
+@media (min-width: 768px) {
+  .pv-hero-split-desktop {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 32px;
+  }
+}
+
+.pv-hero-monograph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  padding: 36px 20px 28px;
+}
+
+.pv-monograph-plate {
+  width: min(100%, 280px);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: var(--pv-muted);
+  border: 1px solid var(--pv-border);
+}
+
+.pv-hero-poster {
+  background-color: var(--pv-accent);
+  color: var(--pv-accent-fg);
+  padding: 36px 28px;
+  border-radius: var(--pv-card-radius);
+}
+
+.pv-hero-poster-mobile {
+  padding: 24px 18px;
+}
+
+.pv-poster-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.pv-poster-select {
+  appearance: none;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--pv-accent-fg) 35%, transparent);
+  background-color: color-mix(in oklab, var(--pv-accent-fg) 14%, transparent);
+  color: var(--pv-accent-fg);
+  padding: 3px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pv-poster-select option {
+  background-color: var(--pv-surface);
+  color: var(--pv-text);
+}
+
+.pv-hero-utility {
+  background-color: var(--pv-surface);
+  border-bottom: 1px solid var(--pv-border);
+  padding: 18px 20px;
+  border-radius: var(--pv-card-radius);
+  border: 1px solid var(--pv-border);
+}
+
+/* ── Product Card Variants (All 5) ── */
+.pv-product-portrait {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pv-portrait-media {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--pv-card-radius);
+  background-color: var(--pv-muted);
+  border: 1px solid var(--pv-border);
+}
+
+.pv-product-modular {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.pv-product-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.pv-row-thumb {
+  width: 64px;
+  height: 56px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--pv-input-radius);
+  background-color: var(--pv-muted);
+  border: 1px solid var(--pv-border);
+}
+
+.pv-product-tile {
+  position: relative;
+  background-color: var(--pv-muted);
+  aspect-ratio: 4 / 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 36px 28px 36px;
+  overflow: hidden;
+}
+
+.pv-product-tile-media {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--pv-surface);
+}
+
+.pv-vertical-tag {
+  position: absolute;
+  left: 11px;
+  top: 14px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--pv-font-mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pv-text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pv-quick-add {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid var(--pv-border);
+  background-color: var(--pv-surface);
+  color: var(--pv-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pv-quick-add:hover {
+    background-color: var(--pv-text);
+    border-color: var(--pv-text);
+    color: var(--pv-bg);
+  }
+}
+
+.pv-swiss-rule {
+  border-top: 1px solid var(--pv-text);
+  padding: 12px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background-color: transparent;
+}
+
+.pv-swiss-cutout {
+  aspect-ratio: 4 / 3;
+  background-color: var(--pv-surface);
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ── Minimalist typographic / swatch object frames (items 4-6) ── */
+.pv-swatch-frame {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  background-color: var(--pv-surface);
+  color: var(--pv-text);
+}
+
+.pv-swatch-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 15px,
+    color-mix(in oklab, var(--pv-border) 70%, transparent) 15px,
+    color-mix(in oklab, var(--pv-border) 70%, transparent) 16px
+  );
+}
+
+.pv-swatch-ruler-ticks {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 28px;
+  border-bottom: 1.5px solid var(--pv-text);
+}
+
+.pv-swatch-tick {
+  width: 1px;
+  background-color: var(--pv-text);
+  height: 10px;
+}
+
+.pv-swatch-tick-mid {
+  height: 16px;
+}
+
+.pv-swatch-tick-tall {
+  height: 24px;
+  width: 1.5px;
+}
+
+/* ── KPI Bento Summary & Pricing Retainer ── */
+.pv-bento-summary {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 768px) {
+  .pv-bento-summary-desktop {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.pv-retainer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .pv-retainer-grid-desktop {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+  }
+
+  .pv-retainer-grid-desktop .pv-retainer-rate {
+    border-top: 0;
+    border-left: 1px solid var(--pv-border);
+    padding-top: 0;
+    padding-left: 24px;
+  }
+}
+
+.pv-retainer-rate {
+  border-top: 1px solid var(--pv-border);
+  padding-top: 16px;
+}
+
+/* ── Editorial Monograph Layout ── */
+.pv-editorial-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .pv-editorial-split-desktop {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 32px;
+  }
+}
+
+.pv-pullquote {
+  border-top: 1px solid var(--pv-border);
+  border-bottom: 1px solid var(--pv-border);
+  padding: 28px 0;
+  max-width: 58ch;
+}
+
+.pv-type-specimen-band {
+  background-color: var(--pv-muted);
+  border: 1px solid var(--pv-border);
+  border-radius: var(--pv-card-radius);
+  padding: 14px 16px;
+}
+
+.pv-bag-pill {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--pv-border);
+  background-color: var(--pv-surface);
+  color: var(--pv-text);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.pv-bag-pill[data-has-items='true'] {
+  background-color: var(--pv-accent);
+  border-color: var(--pv-accent);
+  color: var(--pv-accent-fg);
+}
+
+.pv-dispatch-card {
+  background-color: var(--pv-muted);
+  border-radius: var(--pv-card-radius);
+  padding: 24px;
+  border: 1px solid var(--pv-border);
 }
