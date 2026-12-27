@@ -12,6 +12,12 @@ const WORKBENCH_FONT_URLS: Partial<Record<FontPairingId, string>> = {
     'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap',
   'modern-display':
     'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap',
+  'monograph-instrument':
+    'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap',
+  'tactile-fraunces':
+    'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap',
+  'placard-archivo':
+    'https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap',
 };
 
 const loadedIds = new Set<FontPairingId>();

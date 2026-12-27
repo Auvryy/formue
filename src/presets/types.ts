@@ -26,7 +26,10 @@ export type FontPairingId =
   | 'geometric-product'
   | 'technical-plex'
   | 'editorial-software'
-  | 'modern-display';
+  | 'modern-display'
+  | 'monograph-instrument'
+  | 'tactile-fraunces'
+  | 'placard-archivo';
 
 export type PreviewViewId = 'dashboard' | 'table' | 'settings';
 
