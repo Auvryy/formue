@@ -43,7 +43,6 @@ function persistSavedTastes(entries: SavedTasteEntry[]): void {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.slice(0, MAX_SAVED_TASTES)));
     }
   } catch {
-    // Ignore storage quota or private mode errors
   }
 }
 

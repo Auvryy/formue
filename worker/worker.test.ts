@@ -12,10 +12,6 @@ const SITE_ORIGIN = 'https://formue.dev';
 const NOW = 1_800_000_000;
 const DAY = 24 * 60 * 60;
 
-/**
- * Real SQLite-backed Cloudflare D1 adapter using Node 24's built-in node:sqlite.
- * Runs the exact migrations/0001_initial.sql and real SQL queries in-memory.
- */
 function createInMemoryD1(): D1Database {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys = ON;');
@@ -175,7 +171,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
       'bob-stole-handle': { id: 202, login: 'alice', created_at: oldDate },
     });
 
-    // Alice logs in 6 times -> max 5 active sessions kept (oldest evicted)
     const cookies: string[] = [];
     let tick = NOW;
     env.nowEpoch = () => ++tick;
@@ -197,7 +192,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     expect(newestJson.authenticated).toBe(true);
     expect(newestJson.user.handle).toBe('alice');
 
-    // Alice publishes a kit
     const pubRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/submit`, {
         method: 'POST',
@@ -213,7 +207,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect(pubRes.status).toBe(201);
 
-    // Handle rename collision: GitHub user 202 now owns handle 'alice'
     const bobCookie = await loginAs(env, 'bob-stole-handle');
     const bobMe = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/auth/me`, { headers: { Cookie: bobCookie } }),
@@ -221,7 +214,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect((await bobMe.json()).user.handle).toBe('alice');
 
-    // Alice self-deletes -> sessions wiped, kit detached as "Former contributor"
     const delRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/auth/me`, {
         method: 'DELETE',
@@ -242,7 +234,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     expect(kitRes.status).toBe(200);
     expect((await kitRes.json()).kit.author).toBe('Former contributor');
 
-    // Daily cron prunes expired sessions cleanly
     env.nowEpoch = () => tick + 30 * DAY;
     await handleWorkerScheduled(env);
     const bobAfterCron = await handleWorkerRequest(
@@ -264,7 +255,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     const burnerCookie = await loginAs(env, 'burner');
     const matureCookie = await loginAs(env, 'mature');
 
-    // 1. Account < 30 days rejected with 403
     const burnerRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/submit`, {
         method: 'POST',
@@ -279,7 +269,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect(burnerRes.status).toBe(403);
 
-    // 2. Cross-origin CSRF rejected
     const csrfRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/submit`, {
         method: 'POST',
@@ -294,7 +283,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect(csrfRes.status).toBe(403);
 
-    // 3. SUBMISSIONS_PAUSED kill-switch returns 503
     env.SUBMISSIONS_PAUSED = 'true';
     const pausedRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/submit`, {
@@ -311,7 +299,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     expect(pausedRes.status).toBe(503);
     env.SUBMISSIONS_PAUSED = 'false';
 
-    // 4. Trademark slug/name blocked
     const tmRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/submit`, {
         method: 'POST',
@@ -329,7 +316,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect(tmRes.status).toBe(422);
 
-    // 5. Near-duplicate of seeded pumice-desk rejected by pigeonhole SQL + OKLab ΔE
     const officialSeed = JSON.parse(
       readFileSync(join(process.cwd(), 'registry', 'kits', 'pumice-desk.json'), 'utf8')
     );
@@ -350,7 +336,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect(cloneRes.status).toBe(409);
 
-    // 6. Ban tombstone revokes sessions & blocks re-login even after user deletion
     await banUserIdentity(env, 302);
     const bannedMe = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/auth/me`, { headers: { Cookie: matureCookie } }),
@@ -388,7 +373,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     const r2 = await loginAs(env, 'rep2');
     const r3 = await loginAs(env, 'rep3');
 
-    // Publish 2 kits (one to quarantine, one to soft-delete)
     const kit1 = makeValidCommunityKit({ slug: 'cobalt-one', name: 'Cobalt One' });
     const kit2 = makeValidCommunityKit({
       slug: 'plum-two',
@@ -421,7 +405,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
       expect(res.status).toBe(201);
     }
 
-    // PATCH bumps version to 2
     const patchRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/kits/cobalt-one`, {
         method: 'PATCH',
@@ -437,7 +420,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     expect(patchRes.status).toBe(200);
     expect((await patchRes.json()).version).toBe(2);
 
-    // 3 distinct reporters quarantine community kit
     for (const [idx, cookie] of [r1, r2, r3].entries()) {
       const repRes = await handleWorkerRequest(
         new Request(`${SITE_ORIGIN}/api/kits/cobalt-one/report`, {
@@ -451,7 +433,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
       expect((await repRes.json()).quarantined).toBe(idx === 2);
     }
 
-    // Quarantined kit is locked against PATCH & DELETE (403) and hidden from public GET (404)
     for (const method of ['PATCH', 'DELETE'] as const) {
       const lockRes = await handleWorkerRequest(
         new Request(`${SITE_ORIGIN}/api/kits/cobalt-one`, {
@@ -471,7 +452,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
       (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/kits/cobalt-one`), env)).status
     ).toBe(404);
 
-    // Official kit is immune to 3-reporter auto-quarantine
     for (const cookie of [r1, r2, r3]) {
       const res = await handleWorkerRequest(
         new Request(`${SITE_ORIGIN}/api/kits/pumice-desk/report`, {
@@ -488,7 +468,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
         .status
     ).toBe(200);
 
-    // Soft-delete returns 410 Gone and permanently reserves slug
     const unpubRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/kits/plum-two`, {
         method: 'DELETE',
@@ -505,7 +484,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
       (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/kits/plum-two`), env)).status
     ).toBe(410);
 
-    // Invalid slug rejected pre-D1 with 400
     expect(
       (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/kits/INVALID_SLUG!!`), env))
         .status
@@ -523,7 +501,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
 
     const dev1Cookie = await loginAs(env, 'dev1');
 
-    // 1. Raw hex rule in domain add-on is rejected (422)
     const hexAddonRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/addons/submit`, {
         method: 'POST',
@@ -544,7 +521,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect(hexAddonRes.status).toBe(422);
 
-    // 2. Valid Lane 2 add-on queues with 202 pending_review
     const okAddonRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/addons/submit`, {
         method: 'POST',
@@ -566,7 +542,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     expect(okAddonRes.status).toBe(202);
     expect((await okAddonRes.json()).status).toBe('pending_review');
 
-    // 3. Second open add-on PR from same user is blocked (max 1/user -> 429)
     const secondUserPr = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/addons/submit`, {
         method: 'POST',
@@ -587,7 +562,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect(secondUserPr.status).toBe(429);
 
-    // 4. Fill remaining 14 global slots -> 16th user hits global 15-PR cap (429)
     for (let i = 2; i <= 15; i++) {
       const c = await loginAs(env, `dev${i}`);
       const r = await handleWorkerRequest(
@@ -632,7 +606,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
     );
     expect(overflowRes.status).toBe(429);
 
-    // 5. Public creator profile endpoint (/api/users/formue + invalid handle 400)
     const officialProfile = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/api/users/formue`),
       env
@@ -646,7 +619,6 @@ describe('V2 Cloudflare Worker Auth, Lifecycle & Moderation', () => {
       (await handleWorkerRequest(new Request(`${SITE_ORIGIN}/api/users/bad--handle`), env)).status
     ).toBe(400);
 
-    // 6. Dynamic OG SVG card & HTML crawler endpoint
     const ogSvgRes = await handleWorkerRequest(
       new Request(`${SITE_ORIGIN}/og/pumice-desk.svg`),
       env

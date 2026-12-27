@@ -12,11 +12,6 @@ function nowSeconds(env: WorkerEnv): number {
   return env.nowEpoch ? env.nowEpoch() : Math.floor(Date.now() / 1000);
 }
 
-/**
- * Lane 2 Firewall: Natural-language domain add-ons are executable LLM text and
- * NEVER publish directly to live D1. Validates schema + worst-case SKILL.md budget,
- * enforces strict Bot PR Queue Caps (1/user, 15 global), and records a pending_review PR.
- */
 export async function handleSubmitAddon(request: Request, env: WorkerEnv): Promise<Response> {
   const guard = await enforceWriteGuards(request, env);
   if (!guard.ok) return guard.response;
@@ -57,7 +52,6 @@ export async function handleSubmitAddon(request: Request, env: WorkerEnv): Promi
     );
   }
 
-  // Enforce worst-case <= 100-line SKILL.md budget with all built-in bans + 5 custom bans
   const worstCaseConfig = {
     ...DEFAULT_CONFIG,
     customBans: Array.from({ length: 5 }, (_, i) => `Local custom guardrail rule ${i + 1}.`),
@@ -73,7 +67,6 @@ export async function handleSubmitAddon(request: Request, env: WorkerEnv): Promi
     );
   }
 
-  // Enforce Bot PR Queue Caps (1 open PR/user, 15 open PRs globally)
   const [userOpenRow, globalOpenRow, existingSlug] = await Promise.all([
     env.DB.prepare(
       `SELECT COUNT(*) AS count FROM addon_pr_queue WHERE author_github_id = ? AND status = 'pending_review'`

@@ -5,10 +5,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SRC_DIR = join(ROOT, 'src');
 
-/**
- * Strips JS/TS/CSS comments safely without mangling `https://` or `/*` inside string literals.
- * Preserves line count so line-number reporting remains exact.
- */
 export function stripCommentsSafely(source) {
   let out = '';
   let i = 0;
@@ -153,7 +149,6 @@ export function lintFileContent(relPath, rawSource) {
     }
   }
 
-  // Slice 2C guard: .pv-root must never declare transform, filter, backdrop-filter, or contain
   if (normalizedPath === 'src/styles/preview.css') {
     const pvRootBlocks = stripped.match(/\.pv-root\s*\{[^}]*\}/g) ?? [];
     for (const block of pvRootBlocks) {
@@ -170,7 +165,6 @@ export function lintFileContent(relPath, rawSource) {
     }
   }
 
-  // Slice 2C guard: cap inline style= in LiveCanvas.tsx to <= 4
   if (normalizedPath === 'src/components/LiveCanvas.tsx') {
     const styleMatches = stripped.match(/\bstyle=\{/g) ?? [];
     if (styleMatches.length > 4) {

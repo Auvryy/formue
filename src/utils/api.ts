@@ -26,7 +26,6 @@ export function stashPendingSubmitToken(encodedToken: string): void {
       window.sessionStorage.setItem(PENDING_SUBMIT_KEY, encodedToken);
     }
   } catch {
-    // Ignore restricted sessionStorage environments
   }
 }
 
@@ -38,7 +37,6 @@ export function consumePendingSubmitToken(): string | null {
       return val;
     }
   } catch {
-    // Ignore
   }
   return null;
 }

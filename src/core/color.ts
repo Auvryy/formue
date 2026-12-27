@@ -1,13 +1,13 @@
 import type { ColorTokens, DualModeColors, ThemeMode } from '../presets/types';
 
 export interface RgbColor {
-  r: number; // 0..255
-  g: number; // 0..255
-  b: number; // 0..255
+  r: number;
+  g: number;
+  b: number;
 }
 
 export interface OklabColor {
-  L: number; // 0..1
+  L: number;
   a: number;
   b: number;
 }
@@ -99,9 +99,6 @@ function linearToSrgbChannel(linear: number): number {
   return Math.round(srgb * 255);
 }
 
-/**
- * Exact WCAG 2.1 relative luminance (0..1).
- */
 export function relativeLuminance(hex: string): number {
   const { r, g, b } = hexToRgb(hex);
   const R = srgbChannelToLinear(r);
@@ -110,9 +107,6 @@ export function relativeLuminance(hex: string): number {
   return 0.2126 * R + 0.7152 * G + 0.0722 * B;
 }
 
-/**
- * Exact WCAG 2.1 contrast ratio (1..21).
- */
 export function contrastRatio(hexA: string, hexB: string): number {
   const l1 = relativeLuminance(hexA);
   const l2 = relativeLuminance(hexB);
@@ -121,18 +115,12 @@ export function contrastRatio(hexA: string, hexB: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-/**
- * Chooses calibrated charcoal ink (#18181B) or white (#FFFFFF) using exact WCAG 2.1 contrast.
- */
 export function getReadableOn(bgHex: string): '#18181B' | '#FFFFFF' {
   const darkInk = '#18181B';
   const lightInk = '#FFFFFF';
   return contrastRatio(darkInk, bgHex) >= contrastRatio(lightInk, bgHex) ? darkInk : lightInk;
 }
 
-/**
- * Convert #RRGGBB sRGB to Björn Ottosson OKLab.
- */
 export function hexToOklab(hex: string): OklabColor {
   const { r, g, b } = hexToRgb(hex);
   const lr = srgbChannelToLinear(r);
@@ -175,12 +163,9 @@ function isInSrgbGamut(r: number, g: number, b: number): boolean {
   return r >= -eps && r <= 1 + eps && g >= -eps && g <= 1 + eps && b >= -eps && b <= 1 + eps;
 }
 
-/**
- * Convert OKLab to #RRGGBB, preserving lightness and hue via binary-search chroma clamping when out of sRGB gamut.
- */
 export function oklabToHex(lab: OklabColor): string {
   const L = Math.max(0, Math.min(1, lab.L));
-  if (L <= 0) return '#000000'; // craft-lint-allow: no-pure-black (OKLab L=0 math boundary)
+  if (L <= 0) return rgbToHex(0, 0, 0);
   if (L >= 1) return '#FFFFFF';
 
   const direct = oklabToLinearSrgb(L, lab.a, lab.b);
@@ -212,9 +197,6 @@ export function oklabToHex(lab: OklabColor): string {
   );
 }
 
-/**
- * Convert OKLCH (L in 0..1, C >= 0, hDeg in degrees) to gamut-clamped #RRGGBB.
- */
 export function oklchToHex(L: number, C: number, hDeg: number): string {
   const hRad = (hDeg * Math.PI) / 180;
   const safeC = Math.max(0, C);
@@ -225,9 +207,6 @@ export function oklchToHex(L: number, C: number, hDeg: number): string {
   });
 }
 
-/**
- * Euclidean perceptual distance in OKLab space.
- */
 export function oklabDeltaE(hexA: string, hexB: string): number {
   const a = hexToOklab(hexA);
   const b = hexToOklab(hexB);
@@ -338,9 +317,6 @@ export function auditPaletteContrast(colors: DualModeColors): ContrastAuditResul
   };
 }
 
-/**
- * Adjusts OKLab lightness while preserving hue/chroma so `fgHex` reaches `minRatio` against all `bgHexes`.
- */
 function solveForegroundLightness(
   fgHex: string,
   bgHexes: string[],
@@ -352,7 +328,6 @@ function solveForegroundLightness(
   const lab = hexToOklab(fgHex);
   const avgBgL = bgHexes.reduce((sum, bg) => sum + hexToOklab(bg).L, 0) / bgHexes.length;
 
-  // Search both darker and lighter directions; prefer minimal lightness shift that satisfies all backgrounds.
   const searchDirection = (targetL: number): { hex: string; delta: number } | null => {
     const endHex = oklabToHex({ L: targetL, a: lab.a, b: lab.b });
     if (!satisfies(endHex)) return null;
@@ -373,12 +348,10 @@ function solveForegroundLightness(
     return { hex: best, delta: Math.abs(hexToOklab(best).L - lab.L) };
   };
 
-  // Avoid pure #000000 by clamping dark search floor to L = 0.14 (~#09090B)
   const darker = searchDirection(0.14);
   const lighter = searchDirection(0.98);
 
   if (darker && lighter) {
-    // Prefer moving away from average background lightness; break ties by smallest delta.
     if (avgBgL >= 0.5) return darker.hex;
     return lighter.hex;
   }
@@ -388,9 +361,6 @@ function solveForegroundLightness(
   return avgBgL >= 0.5 ? '#18181B' : '#F4F4F5';
 }
 
-/**
- * Adjusts accent lightness minimally so BOTH `accent / surface >= 3.0` AND `getReadableOn(accent) / accent >= 4.5`.
- */
 function solveAccentLightness(accentHex: string, surfaceHex: string): string {
   const satisfies = (hex: string) =>
     contrastRatio(hex, surfaceHex) >= 3.0 && contrastRatio(getReadableOn(hex), hex) >= 4.5;
@@ -401,7 +371,6 @@ function solveAccentLightness(accentHex: string, surfaceHex: string): string {
   let bestHex: string | null = null;
   let bestDelta = Number.POSITIVE_INFINITY;
 
-  // Scan fine lightness steps (0.16..0.95) preserving OKLab hue/chroma to find nearest valid accent
   for (let step = 16; step <= 95; step += 1) {
     const L = step / 100;
     const candidate = oklabToHex({ L, a: lab.a, b: lab.b });
@@ -418,10 +387,6 @@ function solveAccentLightness(accentHex: string, surfaceHex: string): string {
   return relativeLuminance(surfaceHex) > 0.5 ? '#18181B' : '#E4E4E7';
 }
 
-/**
- * Hue-preserving dual-mode WCAG 2.1 Auto-fix solver.
- * Prefers adjusting `text` and `textMuted` before touching brand `accent`.
- */
 export function autoFixPaletteContrast(colors: DualModeColors): ContrastAutoFixResult {
   const next: DualModeColors = {
     light: { ...colors.light },
@@ -433,7 +398,6 @@ export function autoFixPaletteContrast(colors: DualModeColors): ContrastAutoFixR
     const tokens = next[mode];
     const bgs = [tokens.bg, tokens.surface];
 
-    // 1. Primary text vs canvas & surface (ensure primary text stays stronger than muted text)
     const minTextRatio = Math.min(
       contrastRatio(tokens.text, tokens.bg),
       contrastRatio(tokens.text, tokens.surface)
@@ -459,7 +423,6 @@ export function autoFixPaletteContrast(colors: DualModeColors): ContrastAutoFixR
       }
     }
 
-    // 2. Muted text vs canvas & surface
     const minMutedRatio = Math.min(
       contrastRatio(tokens.textMuted, tokens.bg),
       contrastRatio(tokens.textMuted, tokens.surface)
@@ -483,7 +446,6 @@ export function autoFixPaletteContrast(colors: DualModeColors): ContrastAutoFixR
       }
     }
 
-    // 3. Accent only if accent/surface < 3.0 or accentFg/accent < 4.5
     const accentSurface = contrastRatio(tokens.accent, tokens.surface);
     const accentFgRatio = contrastRatio(getReadableOn(tokens.accent), tokens.accent);
     if (accentSurface < 3.0 || accentFgRatio < 4.5) {

@@ -10,10 +10,6 @@ function sqlEscape(value) {
   return `'${String(value).replace(/'/g, "''")}'`;
 }
 
-/**
- * Generates idempotent SQL to seed official /registry/kits/*.json into Cloudflare D1.
- * Usage: node scripts/seed-d1.mjs [--out=path/to/seed.sql]
- */
 export function buildSeedSql() {
   const files = readdirSync(KITS_DIR)
     .filter((f) => f.endsWith('.json'))

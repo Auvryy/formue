@@ -23,7 +23,6 @@ export function WcagPopover({ colors, onApplyColors }: WcagPopoverProps) {
     [colors]
   );
 
-  // Clear Undo fix snapshot automatically on any subsequent manual config edit
   useEffect(() => {
     if (undoSnapshot && undoSnapshot.appliedSignature !== currentSignature) {
       setUndoSnapshot(null);
@@ -57,7 +56,6 @@ export function WcagPopover({ colors, onApplyColors }: WcagPopoverProps) {
     };
   }, [open]);
 
-  // Zero UI chrome when passing and no active Undo snapshot
   if (audit.passing && !undoSnapshot) {
     return null;
   }

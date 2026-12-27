@@ -41,7 +41,6 @@ function writeLocalCustomBans(bans: string[]): void {
       window.localStorage.setItem(LOCAL_CUSTOM_BANS_KEY, JSON.stringify(bans));
     }
   } catch {
-    // Storage quota or private mode
   }
 }
 

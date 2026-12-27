@@ -66,7 +66,6 @@ export function SpecBagDrawer({
       />
 
       <div className="sheet-enter relative z-10 flex h-full w-full max-w-[390px] flex-col border-l border-[#e7e7e4] bg-white shadow-[-20px_0_50px_-24px_rgba(24,24,27,0.22)]">
-        {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#efefec] px-5 py-4">
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-4 w-4 text-[#18181b]" aria-hidden="true" />
@@ -99,7 +98,6 @@ export function SpecBagDrawer({
           </div>
         </div>
 
-        {/* Body */}
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {grouped.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#e5e5e2] bg-[#fafaf9] p-6">
@@ -162,7 +160,6 @@ export function SpecBagDrawer({
           )}
         </div>
 
-        {/* Sticky Footer */}
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#efefec] bg-white px-5 py-3.5">
           <button
             type="button"

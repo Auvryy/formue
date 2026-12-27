@@ -96,7 +96,6 @@ export const BLOCK_CATEGORIES: ReadonlyArray<BlockCategoryMeta> = [
 ];
 
 export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
-  // 1. Heroes & Headers
   {
     id: 'heroes:editorial-split',
     category: 'heroes',
@@ -134,7 +133,6 @@ export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
     accessibilityNote: 'Keep page title as <h1> and label secondary toolbar buttons concisely.',
   },
 
-  // 2. Product & Catalog Cards
   {
     id: 'product-card:editorial-portrait',
     category: 'product-card',
@@ -181,7 +179,6 @@ export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
     accessibilityNote: 'Preserve logical reading order from item title to author and year.',
   },
 
-  // 3. Dashboard KPIs & Feeds
   {
     id: 'kpi-activity:minimal-kpi',
     category: 'kpi-activity',
@@ -219,7 +216,6 @@ export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
     accessibilityNote: 'Associate each figure with a clear visible label and unit description.',
   },
 
-  // 4. Search Bars & Filters
   {
     id: 'search-toolbar:command-search',
     category: 'search-toolbar',
@@ -248,7 +244,6 @@ export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
     accessibilityNote: 'Give each chip dismiss button aria-label="Remove <filter> filter".',
   },
 
-  // 5. Button Systems
   {
     id: 'buttons:solid-outline',
     category: 'buttons',
@@ -277,7 +272,6 @@ export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
     accessibilityNote: 'Every icon-only button must include an explicit aria-label and title.',
   },
 
-  // 6. Headers & Footers
   {
     id: 'headers-footers:minimal-header',
     category: 'headers-footers',
@@ -306,7 +300,6 @@ export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
     accessibilityNote: 'Use role="status" aria-live="polite" on dynamic connection/sync indicators.',
   },
 
-  // 7. Pricing & Plan Cards
   {
     id: 'pricing:flat-two-col',
     category: 'pricing',
@@ -344,7 +337,6 @@ export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
     accessibilityNote: 'State billing cadence and deliverable cadence explicitly beside the rate.',
   },
 
-  // 8. Forms, Auth & Empty States
   {
     id: 'forms-states:stacked-form',
     category: 'forms-states',
@@ -373,7 +365,6 @@ export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
     accessibilityNote: 'Provide one clear primary action that resolves the empty state immediately.',
   },
 
-  // 9. Alerts, Banners & Overlays
   {
     id: 'overlays-feedback:inline-alert',
     category: 'overlays-feedback',
@@ -402,7 +393,6 @@ export const BLOCK_VARIANTS: ReadonlyArray<BlockVariant> = [
     accessibilityNote: 'Trap focus, close on Escape, and restore focus to the triggering control.',
   },
 
-  // 10. Navigation Tabs & Breadcrumbs
   {
     id: 'nav-patterns:underline-tabs',
     category: 'nav-patterns',

@@ -39,9 +39,6 @@ export function buildTasteBundleFiles(
   return files;
 }
 
-/**
- * Builds an uncompressed (`level: 0`) UTF-8 zip archive via audited `fflate`.
- */
 export function buildTasteBundleZip(
   config: TasteConfig,
   options: CompileOptions = {}

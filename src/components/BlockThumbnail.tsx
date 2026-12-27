@@ -71,7 +71,6 @@ export function BlockThumbnail({
   let body: ReactNode;
 
   switch (variantId) {
-    // 1. Heroes & Headers
     case 'heroes:editorial-split':
       body = (
         <div
@@ -227,7 +226,6 @@ export function BlockThumbnail({
       );
       break;
 
-    // 2. Product & Catalog Cards
     case 'product-card:editorial-portrait':
       body = (
         <div
@@ -348,13 +346,11 @@ export function BlockThumbnail({
             className="relative flex h-full w-[78%] items-center justify-center"
             style={{ backgroundColor: colors.muted }}
           >
-            {/* Vertical rotated micro-tag top-left */}
             <div
               className="absolute left-[5px] top-[12px] flex -rotate-90 items-center origin-center"
             >
               <Bar color={inkSoft} className="h-[2px] w-4" />
             </div>
-            {/* Quick-add circle icon top-right */}
             <span
               className="absolute right-1.5 top-1.5 flex h-3 w-3 items-center justify-center rounded-full border"
               style={{ borderColor: hairline, backgroundColor: colors.surface }}
@@ -362,7 +358,6 @@ export function BlockThumbnail({
               <span className="h-[1px] w-[5px]" style={{ backgroundColor: colors.text }} />
               <span className="absolute h-[5px] w-[1px]" style={{ backgroundColor: colors.text }} />
             </span>
-            {/* Minimal centered object silhouette */}
             <div className="flex flex-col items-center">
               <span
                 className="h-2 w-2 rounded-t-[1px]"
@@ -408,7 +403,6 @@ export function BlockThumbnail({
       );
       break;
 
-    // 3. Dashboard KPIs & Feeds
     case 'kpi-activity:minimal-kpi':
       body = (
         <div
@@ -552,7 +546,6 @@ export function BlockThumbnail({
       );
       break;
 
-    // 4. Search Bars & Filters
     case 'search-toolbar:command-search':
       body = (
         <div
@@ -645,7 +638,6 @@ export function BlockThumbnail({
       );
       break;
 
-    // 5. Button Systems
     case 'buttons:solid-outline':
       body = (
         <div
@@ -735,7 +727,6 @@ export function BlockThumbnail({
       );
       break;
 
-    // 6. Headers & Footers
     case 'headers-footers:minimal-header':
       body = (
         <div className="flex h-full w-full flex-col" style={{ backgroundColor: colors.bg }}>
@@ -815,7 +806,6 @@ export function BlockThumbnail({
       );
       break;
 
-    // 7. Pricing & Plan Cards
     case 'pricing:flat-two-col':
       body = (
         <div
@@ -954,7 +944,6 @@ export function BlockThumbnail({
       );
       break;
 
-    // 8. Forms, Auth & Empty States
     case 'forms-states:stacked-form':
       body = (
         <div
@@ -1057,7 +1046,6 @@ export function BlockThumbnail({
       );
       break;
 
-    // 9. Alerts, Banners & Overlays
     case 'overlays-feedback:inline-alert':
       body = (
         <div
@@ -1133,7 +1121,6 @@ export function BlockThumbnail({
               />
             </div>
           </div>
-          {/* Floating bottom-right toast pill */}
           <div
             className="absolute bottom-1.5 right-1.5 flex items-center gap-1 border px-1.5 py-[2px]"
             style={{
@@ -1149,7 +1136,6 @@ export function BlockThumbnail({
       );
       break;
 
-    // 10. Navigation Tabs & Breadcrumbs
     case 'nav-patterns:underline-tabs':
       body = (
         <div

@@ -169,14 +169,12 @@ describe('schema validation, contradictions & OKLab ΔE dedup', () => {
       defaultPreviewMode: 'light',
     });
 
-    // 1. Mode-flip clone (identical colors, flipped defaultPreviewMode)
     const modeFlip = makeFlagshipKit('monochrome-studio-dark-clone', 'Monochrome Dark Clone', {
       defaultPreviewMode: 'dark',
     });
     expect(computeKitDeltaE(base.config, modeFlip.config).isNearDuplicate).toBe(true);
     expect(checkKitDuplicates(modeFlip, [base]).ok).toBe(false);
 
-    // 2. Single-border tweak + 1 preset change (5/6 match, tiny ΔE)
     const borderTweak = makeFlagshipKit('monochrome-border-clone', 'Monochrome Border Clone', {
       table: 'zebra-striped',
     });
@@ -185,7 +183,6 @@ describe('schema validation, contradictions & OKLab ΔE dedup', () => {
     expect(computeKitDeltaE(base.config, borderTweak.config).isNearDuplicate).toBe(true);
     expect(checkKitDuplicates(borderTweak, [base]).ok).toBe(false);
 
-    // 3. Status-only tweak (warning/danger changed, 5 core tokens identical)
     const statusTweak = makeFlagshipKit('monochrome-status-clone', 'Monochrome Status Clone', {});
     statusTweak.config.colors.light.warning = '#A16207';
     statusTweak.config.colors.dark.danger = '#EF4444';

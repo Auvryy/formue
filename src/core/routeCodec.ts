@@ -28,10 +28,6 @@ export interface RouteDescriptor {
   token?: string | null;
 }
 
-/**
- * Parses canonical routes (`#/`, `#/kits`, `#/workbench?kit=&t=`, `#/submit`, `#/account`, `#/privacy`)
- * and normalizes legacy hashes (`#workbench`, `#t=<token>`). Rejects malformed slugs or >2KB tokens.
- */
 export function parseHashRoute(hash: string): ParsedHashRoute {
   const raw = (hash || '').trim();
   if (!raw || raw === '#' || raw === '#/') {
@@ -45,7 +41,6 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
     };
   }
 
-  // Legacy `#t=<token>`
   if (raw.startsWith('#t=')) {
     const token = raw.slice(3);
     const validToken = token.length > 0 && token.length <= MAX_HASH_TOKEN_BYTES ? token : null;
@@ -59,7 +54,6 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
     };
   }
 
-  // Legacy `#workbench` (with optional query)
   if (raw === '#workbench' || raw.startsWith('#workbench?')) {
     const queryStr = raw.includes('?') ? raw.slice(raw.indexOf('?') + 1) : '';
     const params = new URLSearchParams(queryStr);
@@ -79,7 +73,6 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
     };
   }
 
-  // Canonical `#/...`
   const withoutHash = raw.startsWith('#') ? raw.slice(1) : raw;
   const qIndex = withoutHash.indexOf('?');
   const pathPart =
@@ -197,9 +190,6 @@ export function parseHashRoute(hash: string): ParsedHashRoute {
   };
 }
 
-/**
- * Formats canonical hash routes (`#/`, `#/kits`, `#/kits/:slug`, `#/u/:handle`, `#/workbench`, `#/submit`, `#/account`, `#/privacy`).
- */
 export function formatHashRoute(route: RouteDescriptor): string {
   if (route.view === 'landing') return '#/';
   if (route.view === 'kits') return '#/kits';

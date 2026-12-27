@@ -159,7 +159,6 @@ async function main() {
       } else if (file !== `${res.value.slug}.json`) {
         errors.push(`addons/${file}: filename must match slug "${res.value.slug}.json"`);
       } else {
-        // Verify worst-case SKILL.md budget with this addon attached to a flagship kit
         const baseKit = acceptedKits[0];
         if (baseKit) {
           const cfg = schemaMod.kitToTasteConfig(baseKit);

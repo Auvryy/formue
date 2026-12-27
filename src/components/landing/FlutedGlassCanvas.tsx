@@ -14,8 +14,6 @@ const VERTEX_SHADER = `
   }
 `;
 
-// Sculpted Liquid Metal with subtle glacial-blue & warm champagne-pearl iridescence
-// refracted behind light-mode vertical architectural fluted glass panels
 const FRAGMENT_SHADER = `
   precision highp float;
   varying vec2 v_uv;
@@ -44,12 +42,10 @@ const FRAGMENT_SHADER = `
   float liquidHeight(vec2 p, float t, vec2 mouse) {
     vec2 q = p;
 
-    // Gentle liquid ripple around pointer
     vec2 dm = p - mouse;
     float md = length(dm);
     float ripple = exp(-md * 4.5) * 0.14 * sin(md * 16.0 - t * 3.2);
 
-    // Domain-warped organic mercury waves
     float wx = sin(q.y * 2.9 - t * 0.44) * 0.36 + cos(q.x * 2.1 + t * 0.36) * 0.22;
     float wy = cos(q.x * 3.1 + t * 0.40) * 0.34 + sin(q.y * 2.3 - t * 0.31) * 0.24;
     vec2 warped = q + vec2(wx, wy) * 0.48;
@@ -77,16 +73,13 @@ const FRAGMENT_SHADER = `
     vec3 V = vec3(0.0, 0.0, 1.0);
     vec3 R = reflect(-V, N);
 
-    // Fresnel grazing factor drives subtle metallic edge iridescence
     float fresnel = pow(max(0.0001, 1.0 - clamp(dot(N, V), 0.0, 0.999)), 2.4);
 
-    // Sculpted chrome reflection bands (smooth dark-silver troughs -> razor-bright specular crests)
     float band1 = smoothstep(-0.35, 0.55, R.y * 0.9 + R.x * 0.45);
     float band2 = exp(-sq((R.y - 0.28 + sin(p.x * 2.2 + t * 0.35) * 0.18) * 4.2));
     float band3 = exp(-sq((R.x + 0.32 - cos(p.y * 2.5 - t * 0.30) * 0.2) * 4.8));
     float ridge = exp(-sq((R.y + R.x * 0.6 - 0.08) * 7.5));
 
-    // Palette: liquid platinum-silver, glacial sapphire-blue, warm champagne-peach, smoked slate chrome
     vec3 slateChrome = vec3(0.56, 0.60, 0.69);
     vec3 liquidSilver = vec3(0.91, 0.92, 0.95);
     vec3 pureSpecular = vec3(1.00, 1.00, 1.00);
@@ -96,7 +89,6 @@ const FRAGMENT_SHADER = `
 
     vec3 col = mix(slateChrome, liquidSilver, band1);
 
-    // Flowing subtle color ribbons carried inside the molten metal reflection
     float blueFlow  = smoothstep(-0.2, 0.8, sin(p.x * 2.6 - p.y * 1.4 + t * 0.35 + R.x * 2.0));
     float peachFlow = smoothstep(-0.1, 0.9, cos(p.x * 2.2 + p.y * 1.8 - t * 0.30 + R.y * 2.2));
 
@@ -104,10 +96,8 @@ const FRAGMENT_SHADER = `
     col = mix(col, champagne,   band3 * peachFlow * 0.54);
     col = mix(col, coolLilac,   fresnel * 0.38);
 
-    // Crisp liquid-chrome specular crest
     col = mix(col, pureSpecular, clamp(ridge * 0.88 + pow(max(0.0, R.z), 4.0) * 0.25, 0.0, 0.96));
 
-    // Keep overall key bright & airy so #18181B hero ink stays effortlessly readable
     vec3 alabaster = vec3(0.961, 0.961, 0.957); // #F5F5F4
     col = mix(alabaster, col, 0.64);
 
@@ -122,10 +112,8 @@ const FRAGMENT_SHADER = `
     float ribIndex = floor(uv.x * ribs);
     float localX = fract(uv.x * ribs);
 
-    // Vertical fluted architectural glass lens normal (-1..1)
     float nx = (localX - 0.5) * 2.0;
 
-    // Physical-inspired optical refraction across each vertical glass rib
     float curve = sin(nx * 1.5707963);
     float edgeBend = sign(nx) * pow(abs(nx), 3.0) * 0.085;
     float refractX = curve * 0.095 + edgeBend;
@@ -137,28 +125,23 @@ const FRAGMENT_SHADER = `
       uv.y + refractY + ribStepY
     );
 
-    // Subtle prism chromatic dispersion through the fluted glass
     float disp = 0.010 * (0.35 + 0.65 * abs(nx));
     float r = sampleLiquidMetal(baseSample + vec2(disp, 0.003), t, u_mouse).r;
     float g = sampleLiquidMetal(baseSample, t, u_mouse).g;
     float b = sampleLiquidMetal(baseSample - vec2(disp, -0.003), t, u_mouse).b;
     vec3 col = vec3(r, g, b);
 
-    // Tactile glass rib bevels (crisp white catchlight left, subtle architectural shadow right)
     float bevelLight  = exp(-sq((localX - 0.055) * 26.0)) * 0.10;
     float bevelShadow = exp(-sq((1.0 - localX) * 30.0)) * 0.085;
     col = col * (0.97 + 0.035 * cos(nx * 1.5707963)) + bevelLight - bevelShadow;
 
-    // Fine vertical glass panel seam
     float seam = smoothstep(0.0, 0.018, localX) * smoothstep(0.0, 0.018, 1.0 - localX);
     col = mix(col * 0.89, col, seam);
 
-    // Melt smoothly into #F5F5F4 paper at bottom edge of hero
     vec3 paperBg = vec3(0.961, 0.961, 0.957);
     float bottomFade = smoothstep(0.0, 0.24, uv.y);
     col = mix(paperBg, col, bottomFade);
 
-    // Micro optical grain (zero banding)
     float grain = (hash(uv * u_res + fract(t) * 100.0) - 0.5) * 0.016;
     col = clamp(col + grain, 0.0, 1.0);
 

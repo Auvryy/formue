@@ -69,7 +69,6 @@ export async function resolveSessionUser(
     .first();
 
   if (banned) {
-    // Immediately revoke all active sessions for banned identity
     await env.DB.prepare(`DELETE FROM sessions WHERE github_id = ?`).bind(row.githubId).run();
     return { status: 'banned' };
   }
@@ -101,7 +100,7 @@ export async function handleGithubAuthStart(
   const ghUrl = new URL('https://github.com/login/oauth/authorize');
   ghUrl.searchParams.set('client_id', env.GITHUB_CLIENT_ID);
   ghUrl.searchParams.set('redirect_uri', redirectUri);
-  ghUrl.searchParams.set('scope', ''); // Zero repo permissions: public profile only
+  ghUrl.searchParams.set('scope', '');
   ghUrl.searchParams.set('state', state);
   ghUrl.searchParams.set('code_challenge', codeChallenge);
   ghUrl.searchParams.set('code_challenge_method', 'S256');
@@ -156,7 +155,6 @@ export async function handleGithubAuthCallback(
   const safeReturn = ALLOWED_RETURN_HASHES.has(decodedReturn) ? decodedReturn : '#/account';
   const fetchImpl = env.fetchFn ?? fetch;
 
-  // Exchange authorization code + PKCE code_verifier + client_secret
   const tokenRes = await fetchImpl('https://github.com/login/oauth/access_token', {
     method: 'POST',
     headers: {
@@ -187,7 +185,6 @@ export async function handleGithubAuthCallback(
     });
   }
 
-  // Fetch public GitHub profile and immediately discard access_token (never persisted)
   const userRes = await fetchImpl('https://api.github.com/user', {
     headers: {
       Accept: 'application/vnd.github+json',
@@ -227,7 +224,6 @@ export async function handleGithubAuthCallback(
     });
   }
 
-  // Check ban-evasion tombstone before creating any session
   const banHash = await computeBanHash(env.BAN_PEPPER, ghUser.id);
   const banned = await env.DB.prepare(
     `SELECT identity_hash FROM banned_identities WHERE identity_hash = ?`
@@ -247,7 +243,6 @@ export async function handleGithubAuthCallback(
   const sessionTokenHash = await sha256Hex(rawSessionToken);
   const expiresAt = now + SESSION_TTL_SECONDS;
 
-  // Atomic handle-rename defense + user upsert + max-5-session eviction + new session insert
   await env.DB.batch([
     env.DB.prepare(
       `UPDATE users
@@ -351,7 +346,6 @@ export async function handleDeleteMe(request: Request, env: WorkerEnv): Promise<
     });
   }
 
-  // Atomic wipe: revoke sessions, detach published CC0-1.0 kits, delete user row
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM sessions WHERE github_id = ?`).bind(session.user.githubId),
     env.DB.prepare(
@@ -368,10 +362,6 @@ export async function handleDeleteMe(request: Request, env: WorkerEnv): Promise<
   });
 }
 
-/**
- * Utility used by maintainer moderation actions: inserts a ban tombstone keyed by
- * SHA-256(BAN_PEPPER || github_id) and revokes all active sessions atomically.
- */
 export async function banUserIdentity(env: WorkerEnv, githubId: number): Promise<void> {
   const banHash = await computeBanHash(env.BAN_PEPPER, githubId);
   const now = nowSeconds(env);

@@ -126,7 +126,6 @@ export function WorkspacePreview({
       )}
 
       <div className="flex flex-1">
-        {/* Simulated Workspace Sidebar */}
         {!isTopbarOnly && !isMobileFrame && (
           <div
             data-pv-sidebar={sidebarPreset}
@@ -196,7 +195,6 @@ export function WorkspacePreview({
           </div>
         )}
 
-        {/* Main Workspace Area */}
         <div className="flex min-w-0 flex-1 flex-col">
           {(isTopbarOnly || isMobileFrame) && (
             <div className="pv-topbar flex h-12 sm:h-13 items-center justify-between gap-2 px-3 sm:px-5">
@@ -342,7 +340,6 @@ export function WorkspacePreview({
                   </div>
                 )}
 
-                {/* KPI Strip OR Bento Summary */}
                 {hasBentoSummary ? (
                   <div
                     className={`pv-bento-summary ${isMobileFrame ? '' : 'pv-bento-summary-desktop'}`}
@@ -416,7 +413,6 @@ export function WorkspacePreview({
                   </div>
                 )}
 
-                {/* Asymmetric Lower Section: Recent Orders + Activity Feed */}
                 <div
                   className={`grid grid-cols-1 gap-5 ${isMobileFrame ? '' : 'lg:grid-cols-12'}`}
                 >

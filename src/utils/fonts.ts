@@ -1,10 +1,5 @@
 import type { FontPairingId } from '../presets/types';
 
-/**
- * Static hardcoded allowlist of extra workbench Google Font pairings.
- * Landing (`#/`) and Gallery (`#/kits`) load only Inter, JetBrains Mono, and Newsreader;
- * extra workbench pairings are lazy-loaded strictly on workbench entry.
- */
 const WORKBENCH_FONT_URLS: Partial<Record<FontPairingId, string>> = {
   'geometric-product':
     'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap',

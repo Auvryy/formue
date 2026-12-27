@@ -176,7 +176,6 @@ export function ExportModal({
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => setCopied(false), 1600);
     } catch {
-      // Clipboard blocked
     }
   };
 
@@ -240,7 +239,6 @@ export function ExportModal({
     try {
       await navigator.clipboard.writeText(shareUrl);
     } catch {
-      // Clipboard blocked
     }
 
     if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
@@ -271,7 +269,6 @@ export function ExportModal({
       />
 
       <div className="sheet-enter relative z-10 flex max-h-[86dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-2xl border border-[#e5e5e2] bg-white shadow-[0_24px_60px_-20px_rgba(24,24,27,0.22)]">
-        {/* Top Row: Compact 4-Tab Track + Close (0px overflow at 360px 360px mobile) */}
         <div className="flex items-center justify-between gap-1.5 border-b border-[#efefec] px-2.5 py-2.5 sm:gap-2 sm:px-5 sm:py-3">
           <div
             role="tablist"
@@ -312,7 +309,6 @@ export function ExportModal({
           </button>
         </div>
 
-        {/* 32px Quiet Metadata Sub-Bar */}
         <div className="flex shrink-0 min-h-[32px] flex-wrap items-center justify-between gap-2 border-b border-[#efefec] bg-[#fafaf9] px-4 py-1.5 sm:px-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-code text-[11.5px] font-medium text-[#18181b]">
@@ -386,7 +382,6 @@ export function ExportModal({
           </div>
         </div>
 
-        {/* Optional Base-Kit Diff Breakdown */}
         {showDiff && diffs.length > 0 && (
           <div
             data-testid="export-diff-panel"
@@ -408,14 +403,12 @@ export function ExportModal({
           </div>
         )}
 
-        {/* Existing-App Mode explicit notice on tokens.css */}
         {tab === 'tokens' && config.importedMode && (
           <div className="border-b border-[#efefec] bg-[#f5f5f4] px-4 py-2 text-[12px] text-[#63636b] sm:px-5">
             Color tokens omitted — your existing globals.css stays the source of truth.
           </div>
         )}
 
-        {/* Body Viewport */}
         <div className="flex-1 overflow-auto bg-[#fafaf9] p-4 sm:p-5">
           {tab === 'install' ? (
             <div className="space-y-4">
@@ -461,7 +454,6 @@ export function ExportModal({
           )}
         </div>
 
-        {/* Inline Copy-Link Safety Toast */}
         {linkNotice && (
           <div
             role="status"
@@ -474,7 +466,6 @@ export function ExportModal({
           </div>
         )}
 
-        {/* Footer: Wrapping Secondary Group Left + Crisp Short Primary Copy Right */}
         <div className="flex flex-col gap-2.5 border-t border-[#efefec] bg-white px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
           <div className="flex flex-wrap items-center gap-1.5">
             <button

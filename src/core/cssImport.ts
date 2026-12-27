@@ -1,7 +1,7 @@
 import type { ColorTokens, TasteConfig, ThemeMode } from '../presets/types';
 import { normalizeHex, oklchToHex, rgbToHex } from './color';
 
-export const MAX_CSS_IMPORT_BYTES = 51200; // 50 KB
+export const MAX_CSS_IMPORT_BYTES = 51200;
 
 export type ExtractedTokenMap = Partial<Record<keyof ColorTokens, string>>;
 
@@ -31,9 +31,6 @@ const ROLE_ALIASES: Array<{ role: keyof ColorTokens; names: ReadonlyArray<string
 
 const UTF8_ENCODER = new TextEncoder();
 
-/**
- * Linear-time comment stripper (zero backtracking regexes).
- */
 export function stripCssComments(css: string): string {
   let out = '';
   let i = 0;
@@ -130,14 +127,10 @@ function splitCssColorArgs(rawInner: string): string[] {
     .filter(Boolean);
 }
 
-/**
- * Parses #RGB/#RRGGBB/#RGBA/#RRGGBBAA, rgb(), hsl(), bare shadcn HSL triplets, and oklch().
- */
 export function parseCssColorToHex(rawValue: string): string | null {
   const trimmed = rawValue.replace(/!important\b/i, '').trim();
   if (!trimmed) return null;
 
-  // Hex (#RGB, #RRGGBB, #RGBA, #RRGGBBAA)
   if (trimmed.startsWith('#')) {
     if (trimmed.length === 4 || trimmed.length === 7) {
       return normalizeHex(trimmed);
@@ -153,7 +146,6 @@ export function parseCssColorToHex(rawValue: string): string | null {
 
   const lower = trimmed.toLowerCase();
 
-  // rgb(...) / rgba(...)
   if ((lower.startsWith('rgb(') || lower.startsWith('rgba(')) && trimmed.endsWith(')')) {
     const inner = trimmed.slice(trimmed.indexOf('(') + 1, -1);
     const parts = splitCssColorArgs(inner);
@@ -169,7 +161,6 @@ export function parseCssColorToHex(rawValue: string): string | null {
     return rgbToHex(channels[0], channels[1], channels[2]);
   }
 
-  // hsl(...) / hsla(...)
   if ((lower.startsWith('hsl(') || lower.startsWith('hsla(')) && trimmed.endsWith(')')) {
     const inner = trimmed.slice(trimmed.indexOf('(') + 1, -1);
     const parts = splitCssColorArgs(inner);
@@ -181,7 +172,6 @@ export function parseCssColorToHex(rawValue: string): string | null {
     return hslToHex(h, s, l);
   }
 
-  // oklch(L C H [/ a])
   if (lower.startsWith('oklch(') && trimmed.endsWith(')')) {
     const inner = trimmed.slice(6, -1);
     const parts = splitCssColorArgs(inner);
@@ -199,7 +189,6 @@ export function parseCssColorToHex(rawValue: string): string | null {
     return oklchToHex(L, C, H);
   }
 
-  // Bare shadcn/ui HSL triplet: "222.2 47.4% 11.2%" (optional "/ 0.8")
   const bareParts = splitCssColorArgs(trimmed);
   if (bareParts.length === 3 && bareParts[1].endsWith('%') && bareParts[2].endsWith('%')) {
     const h = parseAngleDeg(bareParts[0]);
@@ -261,7 +250,6 @@ function extractRolesFromScope(
       if (!rawVal) continue;
 
       let resolved = rawVal;
-      // Resolve simple single-hop var(--other) within the same scope if present
       if (resolved.toLowerCase().startsWith('var(') && resolved.endsWith(')')) {
         const inner = resolved.slice(4, -1).split(',')[0]?.trim().toLowerCase() ?? '';
         const aliasVal = rawVars.get(inner);
@@ -285,10 +273,6 @@ function extractRolesFromScope(
   return extracted;
 }
 
-/**
- * Linear-time ReDoS-safe CSS variable scanner (50KB cap).
- * Scans `:root`, `.dark`, `[data-theme="dark"]`, and `@media (prefers-color-scheme: dark)`.
- */
 export function parseGlobalsCssImport(rawCss: string): CssImportResult {
   const byteLength = UTF8_ENCODER.encode(rawCss).byteLength;
   if (byteLength > MAX_CSS_IMPORT_BYTES) {
@@ -392,9 +376,6 @@ export function parseGlobalsCssImport(rawCss: string): CssImportResult {
   };
 }
 
-/**
- * Applies imported tokens onto a TasteConfig and activates Existing-App Mode (`importedMode = true`).
- */
 export function applyImportedCssToConfig(
   baseConfig: TasteConfig,
   imported: CssImportResult

@@ -88,7 +88,6 @@ describe('cssImport (ReDoS-safe, oklch, shadcn bare HSL, 50KB cap)', () => {
     expect(over.ok).toBe(false);
     expect(over.oversized).toBe(true);
 
-    // 45KB pathological comment + brace stress fixture
     const stress = `:root { ${`/* ${'*'.repeat(120)} */ `.repeat(320)} --bg: #F5F5F4; }`;
     expect(Buffer.byteLength(stress, 'utf8')).toBeLessThan(MAX_CSS_IMPORT_BYTES);
     const t0 = performance.now();

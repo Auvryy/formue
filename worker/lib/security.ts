@@ -2,9 +2,9 @@ import { KIT_SLUG_REGEX } from '../../src/core/schema';
 
 export const SESSION_COOKIE_NAME = '__Host-fm_session';
 export const OAUTH_STATE_COOKIE_NAME = 'fm_oauth_state';
-export const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60; // 14 days
-export const OAUTH_STATE_TTL_SECONDS = 600; // 10 minutes
-export const MIN_ACCOUNT_AGE_SECONDS = 30 * 24 * 60 * 60; // 30 days strict gate
+export const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60;
+export const OAUTH_STATE_TTL_SECONDS = 600;
+export const MIN_ACCOUNT_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 const TRADEMARK_TERMS = [
   'formue',

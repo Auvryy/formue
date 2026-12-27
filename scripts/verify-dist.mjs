@@ -12,7 +12,6 @@ const RAW_BASE_PATH = process.env.BASE_PATH || '/';
 const BASE_PATH = RAW_BASE_PATH.endsWith('/') ? RAW_BASE_PATH : `${RAW_BASE_PATH}/`;
 const EXPECTED_OG_PREFIX = `${SITE_ORIGIN}${BASE_PATH}`;
 
-// Construct personal path patterns dynamically so this script never triggers on itself
 const PERSONAL_PATH_PATTERNS = [
   new RegExp(['/', 'home', '/[A-Za-z0-9._-]+'].join('')),
   new RegExp(['/', 'Users', '/[A-Za-z0-9._-]+'].join('')),
@@ -65,7 +64,6 @@ function isTextFile(pathStr) {
 
 const errors = [];
 
-// 1. Check built dist/index.html exists + strict prod CSP + absolute og:image
 if (!existsSync(DIST_HTML)) {
   errors.push('dist/index.html is missing (run npm run build first)');
 } else {
@@ -98,7 +96,6 @@ if (!existsSync(DIST_HTML)) {
   }
 }
 
-// 2. Check git ls-files for forbidden local-only planning/eval/QA artifacts
 let trackedFiles = [];
 try {
   const raw = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' });
@@ -119,7 +116,6 @@ for (const file of trackedFiles) {
   }
 }
 
-// 3. Check dist/ for leaked local artifacts, QA PNGs, and JS chunk size budget (<450 KB)
 const MAX_JS_CHUNK_BYTES = 450 * 1024;
 for (const full of walkFiles(DIST_DIR)) {
   const rel = relative(DIST_DIR, full).replace(/\\/g, '/');
@@ -138,7 +134,6 @@ for (const full of walkFiles(DIST_DIR)) {
   }
 }
 
-// 4. Scan tracked files, src/, public/, and dist/ for leaked personal filesystem paths
 const selfRel = relative(ROOT, fileURLToPath(import.meta.url)).replace(/\\/g, '/');
 const filesToScan = new Set([
   ...trackedFiles.map((f) => join(ROOT, f)),

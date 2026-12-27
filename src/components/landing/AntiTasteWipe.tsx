@@ -61,7 +61,6 @@ export function AntiTasteWipe() {
         </div>
       </div>
 
-      {/* Clip-Path Scrub Comparison Stage */}
       <div
         ref={stageRef}
         onPointerDown={(e) => {
@@ -96,7 +95,6 @@ export function AntiTasteWipe() {
         }}
         className="relative h-[390px] sm:h-[410px] w-full select-none overflow-hidden rounded-2xl border border-[#e3e3de] bg-white shadow-[0_18px_48px_-28px_rgba(24,24,27,0.16)] cursor-ew-resize touch-pan-y"
       >
-        {/* UNDERNEATH: Generic AI Slop */}
         <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-br from-[#eef2ff] via-[#f5f3ff] to-[#fdf4ff] p-4 sm:p-10">
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full bg-purple-100 px-2.5 py-1 text-[10.5px] sm:px-3 sm:text-[11px] font-semibold text-purple-700">
@@ -137,7 +135,6 @@ export function AntiTasteWipe() {
           </div>
         </div>
 
-        {/* REVEALED: formue Calibrated Light Taste */}
         <div
           className="absolute inset-0 flex flex-col justify-between bg-white p-4 sm:p-10"
           style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
@@ -188,7 +185,6 @@ export function AntiTasteWipe() {
           </div>
         </div>
 
-        {/* Crisp Vertical Drafting Hairline & Grip */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#18181b]"

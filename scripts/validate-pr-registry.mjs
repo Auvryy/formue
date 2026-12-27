@@ -8,11 +8,6 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const ALLOWED_REGISTRY_PATH_RE = /^registry\/(kits|addons)\/([a-z0-9-]{2,48})\.json$/;
 const MAINTAINERS = new Set(['auvryy']);
 
-/**
- * Pure validator for community registry PR diffs.
- * Rejects any file outside `registry/{kits,addons}/<slug>.json`, enforces author === PR author
- * on external PRs, and blocks reserved `"formue"` impersonation.
- */
 export function validatePrRegistryChanges({
   changedFiles,
   prAuthor,

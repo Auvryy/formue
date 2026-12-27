@@ -116,7 +116,6 @@ export async function enforceWriteGuards(
   request: Request,
   env: WorkerEnv
 ): Promise<{ ok: true; user: AuthenticatedUser } | { ok: false; response: Response }> {
-  // 1. Kill-switch
   if (isSubmissionsPaused(env)) {
     return {
       ok: false,
@@ -130,7 +129,6 @@ export async function enforceWriteGuards(
     };
   }
 
-  // 2. CSRF checks
   const csrf = verifyCsrf(request, env.SITE_ORIGIN, true);
   if (!csrf.ok) {
     return {
@@ -139,7 +137,6 @@ export async function enforceWriteGuards(
     };
   }
 
-  // 3. Valid session + ban tombstone check
   const session = await resolveSessionUser(request, env);
   if (session.status === 'banned') {
     return {
@@ -159,7 +156,6 @@ export async function enforceWriteGuards(
     };
   }
 
-  // 4. Strict >= 30-day GitHub account age gate (never bypassed by repo count)
   const now = nowSeconds(env);
   if (now - session.user.ghCreatedAt < MIN_ACCOUNT_AGE_SECONDS) {
     return {
@@ -193,10 +189,6 @@ async function countRecentActions(
   return Number(row?.count ?? 0);
 }
 
-/**
- * Indexed pigeonhole SQL pre-filter: if >= 4 of 6 presets match, at least one of
- * (sidebar, card, table_preset) MUST match. Runs exact OKLab ΔE only on matched rows.
- */
 async function checkD1NearDuplicates(
   env: WorkerEnv,
   candidate: TasteKitV1,
@@ -264,7 +256,6 @@ export async function handleListKits(request: Request, env: WorkerEnv): Promise<
 }
 
 export async function handleGetKit(slug: string, env: WorkerEnv): Promise<Response> {
-  // Pre-D1 slug regex guard: rejects invalid probes before hitting D1
   if (!isValidSlug(slug)) {
     return jsonResponse({ error: 'Invalid kit slug' }, 400, {
       'Cache-Control': 'public, s-maxage=60',
@@ -337,7 +328,6 @@ export async function handleSubmitKit(request: Request, env: WorkerEnv): Promise
     return jsonResponse({ error: 'Missing kit object' }, 400, { 'Cache-Control': 'no-store' });
   }
 
-  // Force authoritative handle from verified GitHub session
   const candidateInput = { ...(body.kit as Record<string, unknown>), author: user.handle };
   const validation = validateTasteKit(candidateInput);
   if (!validation.ok || !validation.value) {
@@ -357,7 +347,6 @@ export async function handleSubmitKit(request: Request, env: WorkerEnv): Promise
 
   const now = nowSeconds(env);
 
-  // Enforce quotas & 24h publish rate limit
   const [recentPublishes, lifetimeRow, activeRow, existingSlug] = await Promise.all([
     countRecentActions(env, user.githubId, 'publish', now),
     env.DB.prepare(`SELECT COUNT(*) AS count FROM kits WHERE author_github_id = ?`)
@@ -510,7 +499,6 @@ export async function handlePatchKit(
   }
 
   const prevKit = JSON.parse(existing.payload_json) as TasteKitV1;
-  // Immutable fields: slug, license, forkedFrom, tier
   const merged = {
     schema: prevKit.schema,
     slug: existing.slug,
@@ -695,7 +683,6 @@ export async function handleReportKit(
   const reportCount = Number(countRow?.count ?? 0);
   let quarantined = false;
 
-  // Curated & official kits are immune to auto-quarantine
   if (existing.tier === 'community' && reportCount >= QUARANTINE_REPORT_THRESHOLD) {
     await env.DB.prepare(
       `UPDATE kits SET status = 'quarantined', updated_at = ? WHERE slug = ? AND tier = 'community'`

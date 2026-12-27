@@ -41,7 +41,6 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
           </p>
         </div>
 
-        {/* Quiet Interactive Live Controls */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-[10px] bg-[#eaeae6] p-1 text-[12px] font-medium">
             <button
@@ -90,10 +89,8 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
         </div>
       </div>
 
-      {/* Flat, Crisp, Un-Tilted Workbench Product Preview Frame */}
       <div className="rounded-3xl border border-[#e3e3de] bg-[#efefec]/70 p-3 sm:p-5 shadow-[0_24px_64px_-34px_rgba(24,24,27,0.18)]">
         <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[248px_minmax(0,1fr)]">
-          {/* Left Miniature formue Control Panel */}
           <div className="flex flex-col justify-between rounded-2xl border border-[#e6e6e2] bg-white p-4">
             <div>
               <div className="mb-4 flex items-center justify-between px-1">
@@ -199,7 +196,6 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
             </button>
           </div>
 
-          {/* Right Live App Overview Canvas */}
           <div
             className="flex min-h-[420px] flex-col overflow-hidden rounded-2xl"
             style={{
@@ -304,7 +300,6 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                   </span>
                 </div>
 
-                {/* Target Card */}
                 <div
                   className="mt-5 rounded-xl p-4"
                   style={{
@@ -344,7 +339,6 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                   </div>
                 </div>
 
-                {/* Closing This Week Rows */}
                 <div className="mt-4 space-y-2">
                   {[
                     { name: 'Bremner Paper', stage: 'Contract review', val: '$24,600', due: 'Today' },

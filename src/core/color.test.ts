@@ -65,8 +65,8 @@ describe('color math & WCAG 2.1 AA', () => {
 
   it('auto-fixes low-contrast palettes while preserving brand accent when only text fails', () => {
     const broken = structuredClone(COLOR_PALETTES[2].colors);
-    broken.light.textMuted = '#A1A1AA'; // fails AA on #F8FAFC and #FFFFFF
-    broken.dark.text = '#475569'; // fails AA on #161B24
+    broken.light.textMuted = '#A1A1AA';
+    broken.dark.text = '#475569';
 
     const beforeAudit = auditPaletteContrast(broken);
     expect(beforeAudit.passing).toBe(false);
@@ -81,8 +81,8 @@ describe('color math & WCAG 2.1 AA', () => {
 
   it('auto-fixes low-contrast accent minimally when accent itself fails', () => {
     const broken = structuredClone(COLOR_PALETTES[0].colors);
-    broken.light.accent = '#E4E4E7'; // low contrast on #FFFFFF surface
-    broken.dark.accent = '#222226'; // low contrast on #151519 surface
+    broken.light.accent = '#E4E4E7';
+    broken.dark.accent = '#222226';
 
     const fixed = autoFixPaletteContrast(broken);
     expect(auditPaletteContrast(fixed.colors).passing).toBe(true);

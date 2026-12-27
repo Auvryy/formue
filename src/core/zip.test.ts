@@ -23,11 +23,9 @@ describe('fflate zip bundle with real unzip UTF-8 verification', () => {
     try {
       writeFileSync(zipPath, zipBytes);
 
-      // 1. Archive integrity test via real unzip CLI
       const testOut = execFileSync('unzip', ['-t', zipPath], { encoding: 'utf8' });
       expect(testOut).toContain('No errors detected');
 
-      // 2. Exact byte-for-byte UTF-8 roundtrip check for every bundled file
       for (const [name, content] of Object.entries(expected)) {
         const extracted = execFileSync('unzip', ['-p', zipPath, name], { encoding: 'utf8' });
         expect(extracted).toBe(content);

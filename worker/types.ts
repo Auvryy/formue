@@ -1,7 +1,3 @@
-/**
- * Minimal Cloudflare D1 & Worker runtime types so worker/ compiles cleanly
- * under strict TypeScript and runs in Vitest with zero extra dependencies.
- */
 
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -23,10 +19,8 @@ export interface WorkerEnv {
   TURNSTILE_SECRET_KEY?: string;
   BAN_PEPPER: string;
   SUBMISSIONS_PAUSED?: string;
-  /** Optional least-privilege Bot GitHub App token & owner/repo for Lane 2 add-on PRs. */
   BOT_GITHUB_TOKEN?: string;
   BOT_GITHUB_REPO?: string;
-  /** Optional dependency injection for unit/integration tests. */
   fetchFn?: typeof fetch;
   nowEpoch?: () => number;
 }

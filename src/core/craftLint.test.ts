@@ -37,7 +37,6 @@ describe('scripts/craft-lint.mjs safety', () => {
     expect(ids).toContain('no-h-screen');
     expect(ids).toContain('no-motion-slop');
     expect(ids).toContain('no-placeholder-copy');
-    // Line 3 (bg-black/25), line 4 (craft-lint-allow), line 5 (comment) produce zero violations
     expect(violations.every((v: { line: number }) => v.line <= 2)).toBe(true);
   });
 });

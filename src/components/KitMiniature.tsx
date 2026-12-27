@@ -19,10 +19,6 @@ function getSystemSpecimenFont(fontPairing: TasteKitV1['config']['fontPairing'])
   return '"Inter", system-ui, -apple-system, sans-serif';
 }
 
-/**
- * Zero-webfont, zero-image architectural miniature rendered strictly from the
- * kit's palette, 6 structural presets, and website archetype silhouette.
- */
 export function KitMiniature({ kit, modeOverride }: KitMiniatureProps) {
   const { config } = kit;
   const activeMode = modeOverride ?? config.defaultPreviewMode;
@@ -215,7 +211,6 @@ export function KitMiniature({ kit, modeOverride }: KitMiniatureProps) {
       case 'technical':
         return (
           <div className="flex flex-1 flex-col justify-between" style={{ gap: `${Math.max(4, rowGap)}px` }}>
-            {/* Telemetry bar */}
             <div
               className="flex items-center justify-between gap-2 px-2 py-1"
               style={{
@@ -248,7 +243,6 @@ export function KitMiniature({ kit, modeOverride }: KitMiniatureProps) {
               </div>
             </div>
 
-            {/* Bordered tabular cell matrix */}
             <div
               className="flex flex-1 flex-col overflow-hidden"
               style={{
@@ -332,7 +326,6 @@ export function KitMiniature({ kit, modeOverride }: KitMiniatureProps) {
             </div>
 
             <div className="grid flex-1 grid-cols-12" style={{ gap: `${rowGap}px` }}>
-              {/* Primary asymmetric showcase frame */}
               <div
                 className="col-span-7 flex min-h-0 flex-col justify-between p-2"
                 style={{
@@ -350,7 +343,6 @@ export function KitMiniature({ kit, modeOverride }: KitMiniatureProps) {
                 </div>
               </div>
 
-              {/* Two smaller stacked exhibition frames */}
               <div className="col-span-5 flex min-h-0 flex-col" style={{ gap: `${rowGap}px` }}>
                 <div className="flex flex-1 flex-col justify-end p-1.5" style={tileFrameStyle}>
                   <span className="h-1.5 w-8 rounded-full opacity-55" style={{ backgroundColor: c.text }} />
@@ -374,7 +366,6 @@ export function KitMiniature({ kit, modeOverride }: KitMiniatureProps) {
       default:
         return (
           <>
-            {/* Header row with zero-network system Aa type cue + accent CTA pip */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-baseline gap-1.5">
                 <span
@@ -397,7 +388,6 @@ export function KitMiniature({ kit, modeOverride }: KitMiniatureProps) {
               </span>
             </div>
 
-            {/* Density-faithful surface blocks */}
             <div className="mt-2 flex flex-1 flex-col justify-center" style={{ gap: `${rowGap}px` }}>
               {rowCount === 1 ? (
                 <div
@@ -531,7 +521,6 @@ export function KitMiniature({ kit, modeOverride }: KitMiniatureProps) {
             </div>
           )}
 
-          {/* Main miniature area varied by website archetype */}
           <div
             className="flex min-w-0 flex-1 flex-col justify-between"
             style={{ padding: `${contentPad}px` }}

@@ -14,7 +14,6 @@ const MAX_DROPS = 6;
 const INTERACTIVE_SELECTOR =
   'button, a, input, textarea, select, label, [role="button"], [role="slider"], [role="tab"], [role="dialog"]';
 
-// Draw a softly wobbling organic liquid ring path around (cx, cy)
 function traceLiquidLoop(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -87,7 +86,6 @@ export function LiquidDropOverlay() {
         const life = Math.min(1, ageMs / DURATION_MS);
         const t = ageMs * 0.001;
 
-        // Smooth ease-out expansion — compact & subtle (max ~115px)
         const ease = 1 - Math.pow(1 - life, 3);
         const fadeIn = Math.min(1, life / 0.08);
         const fadeOut = Math.pow(1 - Math.max(0, (life - 0.16) / 0.84), 1.75);
@@ -99,7 +97,6 @@ export function LiquidDropOverlay() {
 
         ctx.save();
 
-        // 1. Subtle iridescent liquid-metal pool glow (glacial blue + warm champagne + silver)
         const bloomGrad = ctx.createRadialGradient(
           drop.x - rOuter * 0.18,
           drop.y - rOuter * 0.16,
@@ -119,7 +116,6 @@ export function LiquidDropOverlay() {
         traceLiquidLoop(ctx, drop.x, drop.y, rOuter, t, drop.seed, 4.2 * (1 - life * 0.4));
         ctx.fill();
 
-        // 2. Sculpted outer molten-chrome wave crest (linear iridescent metallic stroke)
         const ringGrad = ctx.createLinearGradient(
           drop.x - rOuter,
           drop.y - rOuter,
@@ -138,7 +134,6 @@ export function LiquidDropOverlay() {
         traceLiquidLoop(ctx, drop.x, drop.y, rOuter * 0.88, t, drop.seed, 3.6 * (1 - life * 0.35));
         ctx.stroke();
 
-        // 3. Delicate inner capillary ripple ring + crisp specular catchlight
         ctx.filter = 'blur(1px)';
         ctx.strokeStyle = `rgba(255, 255, 255, ${(0.62 * alpha * (1 - life * 0.4)).toFixed(3)})`;
         ctx.lineWidth = Math.max(0.8, 2.2 * (1 - life * 0.6));

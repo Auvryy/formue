@@ -64,7 +64,6 @@ async function waitForServer(url, timeoutMs = 15000) {
       const res = await fetch(url);
       if (res.ok) return;
     } catch {
-      // retry
     }
     await new Promise((r) => setTimeout(r, 200));
   }
@@ -133,7 +132,6 @@ async function main() {
       return { context, page };
     };
 
-    // 1. Landing `#/` (1440x900 + reduced-motion WebGL resize + 375x812)
     {
       const { context, page } = await createPage({ width: 1440, height: 900 }, 'reduce');
       await page.goto(`${BASE_URL}/#/`, { waitUntil: 'networkidle' });
@@ -165,7 +163,6 @@ async function main() {
       await context.close();
     }
 
-    // 2. Gallery `#/kits` (12 cards + Taste Finder + Dark preview toggle + 375x812 Grab -> ExportModal)
     {
       const { context, page } = await createPage({ width: 1440, height: 900 }, 'reduce');
       await page.goto(`${BASE_URL}/#/kits`, { waitUntil: 'networkidle' });
@@ -178,7 +175,6 @@ async function main() {
       assert(cardCount === 12, `Expected 12 kit cards on #/kits, found ${cardCount}`);
       await page.screenshot({ path: join(OUT_DIR, 'kits-1440.png'), animations: 'disabled' });
 
-      // Test inline collapsible Taste Finder ("Find your style")
       const finderBtn = page.getByRole('button', { name: /Find your style/i });
       if ((await finderBtn.count()) > 0) {
         await finderBtn.click();
@@ -193,10 +189,9 @@ async function main() {
           `Taste Finder (Editorial+Warm+Airy) expected Laid Sheet first, got "${firstCardHeading}"`
         );
         await page.getByRole('button', { name: 'Reset', exact: true }).click();
-        await finderBtn.click(); // Collapse Taste Finder before Dark gallery capture
+        await finderBtn.click();
       }
 
-      // Test gallery Dark preview toggle (miniatures flip, chrome stays light)
       const darkPreviewBtn = page.getByRole('button', { name: 'Dark', exact: true }).first();
       if ((await darkPreviewBtn.count()) > 0) {
         await darkPreviewBtn.click();
@@ -205,7 +200,6 @@ async function main() {
         await page.getByRole('button', { name: 'Default', exact: true }).first().click();
       }
 
-      // Check Add-ons tab renders all 3 official domain add-ons with 0px overflow
       await page.getByRole('tab', { name: /Add-ons/i }).click();
       await page.getByText('Data Table Ergonomics').waitFor({ state: 'visible' });
       await checkNoOverflow(page, 'kits-addons-1440');
@@ -215,7 +209,6 @@ async function main() {
       await page.waitForTimeout(100);
       await checkNoOverflow(page, 'kits-375');
 
-      // Grab first kit -> ExportModal at 375x812
       await page.getByRole('button', { name: 'Grab' }).first().click();
       const dialog = page.getByRole('dialog', { name: 'Export design taste' });
       await dialog.waitFor({ state: 'visible' });
@@ -237,7 +230,6 @@ async function main() {
       await context.close();
     }
 
-    // 3. Workbench Desktop 1440x900 & 1280x720 + All 12 Kits + 3 Archetypes + Variants + Overlays
     {
       const { context, page } = await createPage({ width: 1440, height: 900 }, 'reduce');
       await page.goto(`${BASE_URL}/#/workbench?kit=pumice-desk`, { waitUntil: 'networkidle' });
@@ -246,7 +238,6 @@ async function main() {
       const asideCount = await page.locator('aside').count();
       assert(asideCount === 1, `Expected exactly 1 <aside> in DOM, found ${asideCount}`);
 
-      // Verify 3-pane order: Left Library | Center Stage | Right Style Inspector
       const leftBox = await page.getByTestId('component-library-rail').boundingBox();
       const stageBox = await page.getByTestId('studio-artboard-stage').boundingBox();
       const rightBox = await page.locator('aside').boundingBox();
@@ -260,7 +251,6 @@ async function main() {
         animations: 'disabled',
       });
 
-      // Test live Storefront interaction: Add to bag + switch Product Card variant
       await page.getByTestId('block-toggle-product-card:alabaster-tile').click();
       await page.waitForTimeout(100);
       await page.screenshot({
@@ -269,7 +259,6 @@ async function main() {
       });
       await page.getByTestId('block-toggle-product-card:alabaster-tile').click();
 
-      // Switch to Editorial archetype
       await page.getByRole('tab', { name: 'Editorial', exact: true }).click();
       await page.waitForTimeout(100);
       await checkNoOverflow(page, 'workbench-1440-editorial');
@@ -278,7 +267,6 @@ async function main() {
         animations: 'disabled',
       });
 
-      // Switch to Workspace archetype + Dark mode
       await page.getByRole('tab', { name: 'Workspace', exact: true }).click();
       await page.getByRole('button', { name: /Switch preview to dark mode/i }).click();
       await checkNoOverflow(page, 'workbench-1440-workspace-dark');
@@ -287,7 +275,6 @@ async function main() {
         animations: 'disabled',
       });
 
-      // 1280x720 laptop rail scroll area >= 400px
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.waitForTimeout(100);
       const scrollBox = await page.getByTestId('sidebar-scroll-body').boundingBox();
@@ -298,7 +285,6 @@ async function main() {
       await page.screenshot({ path: join(OUT_DIR, 'workbench-720p.png'), animations: 'disabled' });
       await page.setViewportSize({ width: 1440, height: 900 });
 
-      // Test WCAG Popover
       assert(
         (await page.getByTestId('wcag-warning-trigger').count()) === 0,
         'WCAG badge must be hidden when palette passes AA'
@@ -326,7 +312,6 @@ async function main() {
       await wcagPop.getByRole('button', { name: 'Undo fix' }).waitFor({ state: 'visible' });
       await page.keyboard.press('Escape');
 
-      // Test CssImportModal
       await page.getByRole('button', { name: /Import globals\.css/i }).click();
       const importDialog = page.getByRole('dialog', { name: 'Import globals.css tokens' });
       await importDialog.waitFor({ state: 'visible' });
@@ -343,14 +328,12 @@ async function main() {
       await importDialog.waitFor({ state: 'hidden' });
       await page.getByText('Imported · globals.css').waitFor({ state: 'visible' });
 
-      // Clicking a built-in palette exits importedMode
       await page.getByRole('button', { name: /Limestone & Soot/i }).click();
       assert(
         (await page.getByText('Imported · globals.css').count()) === 0,
         'Selecting built-in palette must clear Imported mode'
       );
 
-      // Verify Domain add-on compiles into ExportModal SKILL.md (<= 100 lines)
       await page.getByRole('tab', { name: 'Rules' }).click();
       const addonTrigger = page.getByTestId('addon-picker-trigger');
       await addonTrigger.waitFor({ state: 'visible' });
@@ -368,7 +351,6 @@ async function main() {
       await page.keyboard.press('Escape');
       await addonExportDialog.waitFor({ state: 'hidden' });
 
-      // Verify Ctrl+K command palette
       await page.keyboard.press('Control+k');
       const cmdDialog = page.getByRole('dialog', { name: 'Quick command palette' });
       await cmdDialog.waitFor({ state: 'visible' });
@@ -376,17 +358,14 @@ async function main() {
       await page.keyboard.press('Escape');
       await cmdDialog.waitFor({ state: 'hidden' });
 
-      // Verify all 12 canonical kits load cleanly with 0px overflow
       for (const slug of KIT_SLUGS) {
         await page.goto(`${BASE_URL}/#/workbench?kit=${slug}`, { waitUntil: 'networkidle' });
         await checkNoOverflow(page, `workbench-1440-${slug}`);
       }
 
-      // Verify legacy slug alias redirects cleanly
       await page.goto(`${BASE_URL}/#/workbench?kit=monochrome-studio`, { waitUntil: 'networkidle' });
       await checkNoOverflow(page, 'workbench-1440-legacy-alias');
 
-      // Capture warm Storefront showcase on turned-ash (sandstone/sage + Fraunces)
       await page.goto(`${BASE_URL}/#/workbench?kit=turned-ash`, { waitUntil: 'networkidle' });
       await checkNoOverflow(page, 'workbench-1440-turned-ash');
       await page.screenshot({
@@ -394,7 +373,6 @@ async function main() {
         animations: 'disabled',
       });
 
-      // Test Workspace Orders -> filter -> modal -> Settings -> toast on fiducial-ops
       await page.goto(`${BASE_URL}/#/workbench?kit=fiducial-ops`, { waitUntil: 'networkidle' });
       await page.getByRole('tab', { name: 'Workspace', exact: true }).click();
       await page.getByRole('button', { name: 'Orders', exact: true }).first().click();
@@ -421,7 +399,6 @@ async function main() {
       await pvToast.waitFor({ state: 'visible' });
       assert((await pvToast.getAttribute('role')) === 'status', 'preview-toast must have role="status"');
 
-      // Test Component focus stage & Sibling Variants strip
       await page.getByTestId('library-preview-product-card:editorial-portrait').click();
       await page.getByTestId('preview-blocks-catalog').waitFor({ state: 'visible' });
       await checkNoOverflow(page, 'workbench-component-1440');
@@ -429,7 +406,6 @@ async function main() {
       await page.screenshot({ path: join(OUT_DIR, 'component-variants-1440.png'), animations: 'disabled' });
       await page.getByTestId('block-toggle-headers-footers:editorial-footer').click();
 
-      // Open Spec Bag drawer & verify selected blocks
       await page.getByTestId('header-spec-bag-btn').click();
       const bagDrawer = page.getByTestId('spec-bag-drawer');
       await bagDrawer.waitFor({ state: 'visible' });
@@ -439,14 +415,12 @@ async function main() {
       await page.keyboard.press('Escape');
       await bagDrawer.waitFor({ state: 'hidden' });
 
-      // Fullscreen preview expand & Escape exit
       await page.getByRole('tab', { name: 'Site Preview' }).click();
       await page.getByRole('button', { name: 'Expand fullscreen preview' }).click();
       await page.getByRole('button', { name: 'Exit fullscreen preview' }).waitFor({ state: 'visible' });
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: 'Expand fullscreen preview' }).waitFor({ state: 'visible' });
 
-      // Public Kit Detail & Creator Profile
       await page.goto(`${BASE_URL}/#/kits/pumice-desk`, { waitUntil: 'networkidle' });
       await checkNoOverflow(page, 'kit-detail-1440');
       await page.getByRole('heading', { name: 'Pumice Desk' }).waitFor({ state: 'visible' });
@@ -458,7 +432,6 @@ async function main() {
       await context.close();
     }
 
-    // 4. 360px mobile Phone (360x800 CSS px, 2x DPR) Mobile Compatibility Audit
     {
       const context = await browser.newContext({
         viewport: { width: 360, height: 800 },
@@ -488,7 +461,6 @@ async function main() {
       assert((await page.locator('aside').getAttribute('inert')) !== null, 'Mobile closed <aside> must be inert');
       await page.screenshot({ path: join(OUT_DIR, 'workbench-mobile-360.png'), animations: 'disabled' });
 
-      // Left Library drawer on 360px mobile
       await page.getByTestId('mobile-open-library-btn').click();
       await page.waitForTimeout(150);
       await page.screenshot({ path: join(OUT_DIR, 'library-drawer-mobile-360.png'), animations: 'disabled' });
@@ -497,7 +469,6 @@ async function main() {
       await checkNoOverflow(page, 'component-mobile-360');
       await page.screenshot({ path: join(OUT_DIR, 'component-mobile-360.png'), animations: 'disabled' });
 
-      // Right Style drawer on 360px mobile
       await page.getByRole('tab', { name: 'Site Preview' }).click();
       await page.getByRole('button', { name: 'Open controls' }).click();
       await page.waitForTimeout(150);
@@ -506,7 +477,6 @@ async function main() {
       await page.keyboard.press('Escape');
       assert((await page.locator('aside').getAttribute('inert')) !== null, 'Mobile <aside> must be inert after Escape');
 
-      // Trigger preview-modal in Workspace on 360px mobile
       await page.getByRole('tab', { name: 'Workspace', exact: true }).click();
       await page.getByRole('button', { name: 'Orders', exact: true }).first().click();
       await page.getByTestId('preview-trigger-modal').click();

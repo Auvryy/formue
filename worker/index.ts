@@ -40,7 +40,6 @@ export async function handleWorkerRequest(request: Request, env: WorkerEnv): Pro
 
   let response: Response;
 
-  // Auth endpoints
   if (pathname === '/api/auth/github' && method === 'GET') {
     response = await handleGithubAuthStart(request, env);
   } else if (pathname === '/api/auth/callback' && method === 'GET') {
@@ -103,9 +102,6 @@ export async function handleWorkerRequest(request: Request, env: WorkerEnv): Pro
   return applyEdgeSecurityHeaders(response, pathname);
 }
 
-/**
- * Daily Cloudflare Cron handler: prunes expired sessions from D1.
- */
 export async function handleWorkerScheduled(env: WorkerEnv): Promise<void> {
   const now = env.nowEpoch ? env.nowEpoch() : Math.floor(Date.now() / 1000);
   await env.DB.prepare(`DELETE FROM sessions WHERE expires_at < ?`).bind(now).run();

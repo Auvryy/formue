@@ -137,7 +137,6 @@ export function EditorialPreview({
         </div>
       )}
 
-      {/* Minimal Monograph Header */}
       <header
         className={`pv-topbar flex items-center justify-between gap-2 px-4 sm:px-6 ${
           isMobileFrame ? 'min-h-[52px] py-2' : 'h-13'
@@ -166,7 +165,6 @@ export function EditorialPreview({
       </header>
 
       <div className="pv-workspace pv-stack flex-1">
-        {/* Calm Editorial Masthead */}
         <section className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-[52ch]">
@@ -181,7 +179,6 @@ export function EditorialPreview({
           </div>
         </section>
 
-        {/* Category Filter Row */}
         <div
           role="group"
           aria-label="Filter essays by topic"
@@ -201,7 +198,6 @@ export function EditorialPreview({
           ))}
         </div>
 
-        {/* Asymmetric Featured Essay Layout */}
         <article
           className={`pv-editorial-split ${isMobileFrame ? '' : 'pv-editorial-split-desktop'}`}
         >
@@ -248,7 +244,6 @@ export function EditorialPreview({
           </div>
         </article>
 
-        {/* Remaining Essays Hairline Index */}
         {secondaryEssays.length > 0 && (
           <section className="pv-hairline-top pt-2">
             <div className="divide-y divide-[var(--pv-border)]">
@@ -300,7 +295,6 @@ export function EditorialPreview({
           </section>
         )}
 
-        {/* Hairline Pull-Quote */}
         <figure className="pv-pullquote">
           <blockquote className="pv-heading text-[22px] font-medium leading-[1.3] sm:text-[26px]">
             “A well-spaced hairline tells the eye where to pause without asking for applause.”
@@ -310,7 +304,6 @@ export function EditorialPreview({
           </figcaption>
         </figure>
 
-        {/* Interactive Newsletter / Dispatch Form */}
         <section className="pv-dispatch-card">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="max-w-[40ch]">
@@ -380,7 +373,6 @@ export function EditorialPreview({
         </section>
       </div>
 
-      {/* Footer */}
       {hasEditorialFooter ? (
         <footer className="pv-divider-top px-6 py-8 text-[12.5px]">
           <div className={`grid grid-cols-2 gap-6 ${isMobileFrame ? '' : 'sm:grid-cols-4'}`}>

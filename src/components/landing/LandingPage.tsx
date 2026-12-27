@@ -44,9 +44,7 @@ export function LandingPage({
 
   return (
     <div className="relative min-h-[100dvh] bg-[#f5f5f4] text-[#18181b] overflow-x-clip">
-      {/* Invisible Liquid-Metal Drop Layer: activates when clicking blank white areas */}
       <LiquidDropOverlay />
-      {/* Minimal Sticky Top Navigation floating cleanly over the Fluted Glass Hero */}
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
           scrolled
@@ -138,17 +136,14 @@ export function LandingPage({
         </div>
       </header>
 
-      {/* Full-Viewport Light-Mode Hero with Living Fluted Glass Flowing Behind the Typography */}
       <section
         id="top"
         className="relative flex min-h-[100dvh] flex-col justify-center overflow-hidden pt-20 pb-16"
       >
-        {/* Full-Bleed Architectural Fluted Glass Background */}
         <div className="pointer-events-none absolute inset-0">
           <FlutedGlassCanvas ribCount={14} />
         </div>
 
-        {/* Soft readability veil behind typography (keeps liquid glass crisp around & through text) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -158,7 +153,6 @@ export function LandingPage({
           }}
         />
 
-        {/* Hero Typography & Actions */}
         <div className="relative z-10 mx-auto w-full max-w-[1120px] px-4 sm:px-8">
           <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
@@ -202,11 +196,9 @@ export function LandingPage({
         </div>
       </section>
 
-      {/* Section 2: Interactive Flat Workbench Overview Showcase */}
       <div className="relative z-10">
         <WorkbenchShowcase onOpenWorkbench={onOpenWorkbench} />
 
-        {/* Section 2.5: 3-Kit Flagship Starter Strip (Post-Showcase) */}
         <section
           id="starter-kits"
           className="mx-auto w-full max-w-[1120px] border-t border-[#e5e5e1] px-5 py-20 sm:px-8 sm:py-24"
@@ -242,13 +234,10 @@ export function LandingPage({
           </div>
         </section>
 
-        {/* Section 3: Light-Mode Clip-Path Anti-Taste Wipe */}
         <AntiTasteWipe />
 
-        {/* Section 4: Live ASCII Scramble -> Lean SKILL.md Spec Compilation */}
         <AsciiSpecCompile onOpenWorkbench={onOpenWorkbench} />
 
-        {/* Minimal Light Finale */}
         <footer className="mx-auto w-full max-w-[1120px] border-t border-[#e5e5e1] px-5 py-24 sm:px-8 sm:py-28">
         <div className="flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end">
           <div className="max-w-lg">
