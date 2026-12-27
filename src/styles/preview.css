@@ -247,11 +247,13 @@
 
 /* Switches */
 .pv-switch {
-  background-color: var(--pv-border);
+  background-color: var(--pv-muted);
+  border: 1px solid var(--pv-border);
 }
 
 .pv-switch[aria-checked='true'] {
   background-color: var(--pv-accent);
+  border-color: var(--pv-accent);
 }
 
 .pv-switch-thumb {
@@ -577,7 +579,7 @@
 .pv-pill-filter {
   height: 28px;
   padding: 0 11px;
-  border-radius: 9999px;
+  border-radius: var(--pv-badge-radius);
   border: 1px solid var(--pv-border);
   background-color: transparent;
   color: var(--pv-text-muted);
@@ -928,7 +930,7 @@
 .pv-bag-pill {
   height: 30px;
   padding: 0 11px;
-  border-radius: 9999px;
+  border-radius: var(--pv-btn-radius);
   border: 1px solid var(--pv-border);
   background-color: var(--pv-surface);
   color: var(--pv-text);

@@ -88,6 +88,8 @@ export function WorkspacePreview({
   const [tableSortDesc, setTableSortDesc] = useState(true);
   const [autoSave, setAutoSave] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(true);
+  const [webhookUrl, setWebhookUrl] = useState('https://hooks.penwith.test/tamar');
+  const webhookInvalid = !webhookUrl.trim().startsWith('https://');
 
   const isIconRail = sidebarPreset === 'compact-icon';
   const isTopbarOnly = sidebarPreset === 'topbar-only';
@@ -703,6 +705,10 @@ export function WorkspacePreview({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (webhookInvalid) {
+                    onShowToast('Fix the webhook URL (must start with https://) before saving.');
+                    return;
+                  }
                   onShowToast('Workspace settings saved.');
                 }}
                 className="pv-stack max-w-[560px]"
@@ -740,13 +746,20 @@ export function WorkspacePreview({
                     <input
                       id="pv-workspace-webhook"
                       type="text"
-                      defaultValue="http://insecure.local/hook"
-                      aria-invalid="true"
-                      className="pv-input pv-input-error"
+                      value={webhookUrl}
+                      onChange={(e) => setWebhookUrl(e.target.value)}
+                      aria-invalid={webhookInvalid}
+                      className={webhookInvalid ? 'pv-input pv-input-error' : 'pv-input'}
                     />
-                    <div className="pv-danger-text mt-1 text-[11.5px]">
-                      Endpoint must use HTTPS before enabling retries.
-                    </div>
+                    {webhookInvalid ? (
+                      <div className="pv-danger-text mt-1 text-[11.5px]" role="alert">
+                        Endpoint must use HTTPS before enabling retries.
+                      </div>
+                    ) : (
+                      <div className="pv-muted-text mt-1 text-[11.5px]">
+                        Verified HTTPS endpoint for Tamar Pay payout events.
+                      </div>
+                    )}
                   </div>
 
                   <div className="pv-divider-top flex items-center justify-between pt-3">
@@ -809,7 +822,7 @@ export function WorkspacePreview({
           </div>
 
           {hasEditorialFooter ? (
-            <footer className="pv-divider-top px-6 py-8 text-[12.5px]">
+            <footer className="pv-divider-top mt-auto px-6 py-8 text-[12.5px]">
               <div className={`grid grid-cols-2 gap-6 ${isMobileFrame ? '' : 'sm:grid-cols-4'}`}>
                 <div>
                   <div className="flex items-center gap-2 font-semibold">
@@ -840,7 +853,7 @@ export function WorkspacePreview({
               </div>
             </footer>
           ) : hasStatusBar ? (
-            <footer className="pv-block-status-bar pv-mono flex items-center justify-between rounded-none border-x-0 border-b-0 px-5 py-2 text-[11px]">
+            <footer className="pv-block-status-bar pv-mono mt-auto flex items-center justify-between rounded-none border-x-0 border-b-0 px-5 py-2 text-[11px]">
               <span className="flex items-center gap-1.5">
                 <span className="pv-success-dot h-1.5 w-1.5 rounded-full" />
                 <span>Synced · production</span>
@@ -848,7 +861,7 @@ export function WorkspacePreview({
               <span className="pv-muted-text">Penwith v2.6</span>
             </footer>
           ) : (
-            <footer className="pv-divider-top flex flex-wrap items-center justify-between gap-2 px-6 py-4 text-[12px]">
+            <footer className="pv-divider-top mt-auto flex flex-wrap items-center justify-between gap-2 px-6 py-4 text-[12px]">
               <span className="pv-muted-text">Penwith Goods · Preview workspace</span>
               <span className="pv-muted-text">Privacy · Terms · Status</span>
             </footer>

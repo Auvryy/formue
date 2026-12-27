@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Search, ShoppingBag, X } from 'lucide-react';
 import { sanitizeSelectedBlocks } from '../../core/schema';
 
@@ -42,6 +42,10 @@ interface StorefrontPreviewProps {
   isMobileFrame: boolean;
   fontName: string;
   densityName: string;
+  bagItems: Array<{ id: string; title: string; priceValue: number }>;
+  onAddBagItem: (item: { id: string; title: string; priceValue: number }) => void;
+  onClearBag: () => void;
+  onSelectCardVariant: (variantId: ProductCardVariant) => void;
   onShowToast: (msg: string) => void;
   onInspectComponent: () => void;
   onSwitchArchetype: (next: PreviewArchetype) => void;
@@ -268,6 +272,10 @@ export function StorefrontPreview({
   isMobileFrame,
   fontName,
   densityName,
+  bagItems,
+  onAddBagItem,
+  onClearBag,
+  onSelectCardVariant,
   onShowToast,
   onInspectComponent,
   onSwitchArchetype,
@@ -276,19 +284,13 @@ export function StorefrontPreview({
   const specHero = resolveActiveHero(cleanBlocks);
   const specCard = resolveActiveCardVariant(cleanBlocks);
 
-  const [cardOverride, setCardOverride] = useState<ProductCardVariant | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [category, setCategory] = useState<StoreCategory>('All');
-  const [bagItems, setBagItems] = useState<Array<{ id: string; title: string; priceValue: number }>>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [posterOrigin, setPosterOrigin] = useState<'Catalog' | 'Small Batch'>('Catalog');
 
-  useEffect(() => {
-    setCardOverride(null);
-  }, [specCard]);
-
-  const activeCardVariant = cardOverride ?? specCard;
+  const activeCardVariant = specCard;
 
   const hasTopBanner = selectedSet.has('overlays-feedback:top-banner') && !bannerDismissed;
   const hasInlineAlert = selectedSet.has('overlays-feedback:inline-alert');
@@ -321,7 +323,7 @@ export function StorefrontPreview({
   );
 
   const addToBag = (item: StorefrontItem) => {
-    setBagItems((prev) => [...prev, { id: item.id, title: item.title, priceValue: item.priceValue }]);
+    onAddBagItem({ id: item.id, title: item.title, priceValue: item.priceValue });
     onShowToast(`Added ${item.title} to bag.`);
   };
 
@@ -360,22 +362,27 @@ export function StorefrontPreview({
               Penwith
             </span>
           </div>
-          {!isMobileFrame && (
-            <nav aria-label="Storefront sections" className="hidden sm:flex items-center gap-4 text-[13px]">
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="font-medium cursor-pointer"
-              >
-                Catalog
-              </button>
-              <button
-                type="button"
-                onClick={() => onSwitchArchetype('editorial')}
-                className="pv-muted-text cursor-pointer"
-              >
-                Journal
-              </button>
+          <nav
+            aria-label="Storefront sections"
+            className={`items-center gap-3 text-[12.5px] sm:gap-4 sm:text-[13px] ${
+              isMobileFrame ? 'flex' : 'hidden sm:flex'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="font-medium cursor-pointer"
+            >
+              Catalog
+            </button>
+            <button
+              type="button"
+              onClick={() => onSwitchArchetype('editorial')}
+              className="pv-muted-text cursor-pointer"
+            >
+              Journal
+            </button>
+            {!isMobileFrame && (
               <button
                 type="button"
                 onClick={() => onSwitchArchetype('workspace')}
@@ -383,8 +390,8 @@ export function StorefrontPreview({
               >
                 Ops
               </button>
-            </nav>
-          )}
+            )}
+          </nav>
         </div>
 
         <button
@@ -423,7 +430,7 @@ export function StorefrontPreview({
               <button
                 type="button"
                 onClick={() => {
-                  setBagItems([]);
+                  onClearBag();
                   setBagOpen(false);
                   onShowToast('Bag cleared.');
                 }}
@@ -624,7 +631,7 @@ export function StorefrontPreview({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search objects, materials, makers…"
+                placeholder="Search objects or makers…"
                 className="pv-input pv-input-search"
               />
               {searchQuery && (
@@ -651,7 +658,7 @@ export function StorefrontPreview({
                   type="button"
                   aria-pressed={activeCardVariant === variant.id}
                   data-active={activeCardVariant === variant.id ? 'true' : 'false'}
-                  onClick={() => setCardOverride(variant.id)}
+                  onClick={() => onSelectCardVariant(variant.id)}
                   className="pv-pill-subtle"
                 >
                   {variant.label}
@@ -824,13 +831,16 @@ export function StorefrontPreview({
                         {item.code} · {item.year}
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => addToBag(item)}
-                      className="pv-muted-text shrink-0 text-[12px] font-medium underline underline-offset-4 cursor-pointer"
-                    >
-                      Add
-                    </button>
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                      <span className="pv-mono text-[13px] font-medium">{item.price}</span>
+                      <button
+                        type="button"
+                        onClick={() => addToBag(item)}
+                        className="pv-muted-text shrink-0 text-[12px] font-medium underline underline-offset-4 cursor-pointer"
+                      >
+                        Add
+                      </button>
+                    </div>
                   </div>
                 </article>
               ))}

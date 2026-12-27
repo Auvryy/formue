@@ -433,14 +433,16 @@ export function autoFixPaletteContrast(colors: DualModeColors): ContrastAutoFixR
     const tokens = next[mode];
     const bgs = [tokens.bg, tokens.surface];
 
-    // 1. Primary text vs canvas & surface
+    // 1. Primary text vs canvas & surface (ensure primary text stays stronger than muted text)
     const minTextRatio = Math.min(
       contrastRatio(tokens.text, tokens.bg),
       contrastRatio(tokens.text, tokens.surface)
     );
+    const mutedRatioAgainstSurface = contrastRatio(tokens.textMuted, tokens.surface);
+    const targetTextRatio = Math.min(14, Math.max(4.6, mutedRatioAgainstSurface + 1.5));
     if (minTextRatio < 4.5) {
       const before = tokens.text.toUpperCase();
-      const after = solveForegroundLightness(before, bgs, 4.6);
+      const after = solveForegroundLightness(before, bgs, targetTextRatio);
       if (after !== before) {
         tokens.text = after;
         changes.push({

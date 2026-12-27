@@ -27,6 +27,7 @@ export function ArtboardStage({
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(getIsMobileViewport);
   const [hostWidth, setHostWidth] = useState<number>(1024);
   const [frameWidth, setFrameWidth] = useState<number>(920);
+  const [frameHeight, setFrameHeight] = useState<number>(720);
   const [contentHeight, setContentHeight] = useState<number>(880);
 
   useEffect(() => {
@@ -57,6 +58,7 @@ export function ArtboardStage({
     if (!el) return;
     const update = () => {
       if (el.clientWidth > 0) setFrameWidth(el.clientWidth);
+      if (el.clientHeight > 0) setFrameHeight(el.clientHeight);
     };
     update();
     const ro = new ResizeObserver(update);
@@ -116,7 +118,8 @@ export function ArtboardStage({
   // Desktop host showing Desktop preview fitted cleanly edge-to-edge (0 horizontal scroll)
   const fitScale = Math.min(1, Math.max(0.35, frameWidth / desktopWidth));
   const scaledWidth = Math.floor(desktopWidth * fitScale);
-  const scaledHeight = Math.ceil(contentHeight * fitScale);
+  const minUnscaledHeight = Math.ceil(frameHeight / fitScale);
+  const scaledHeight = Math.ceil(Math.max(contentHeight, minUnscaledHeight) * fitScale);
 
   return (
     <div
@@ -141,6 +144,9 @@ export function ArtboardStage({
             className="origin-top-left"
             style={{
               width: `${desktopWidth}px`,
+              minHeight: `${minUnscaledHeight}px`,
+              display: 'flex',
+              flexDirection: 'column',
               transform: fitScale >= 0.999 ? undefined : `scale(${fitScale})`,
             }}
           >

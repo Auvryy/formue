@@ -138,59 +138,45 @@ export function EditorialPreview({
       )}
 
       {/* Minimal Monograph Header */}
-      <header className="pv-topbar flex h-13 items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex items-center gap-2">
-          <span className="pv-brand-mark flex h-6 w-6 items-center justify-center text-[11px] font-semibold">
+      <header
+        className={`pv-topbar flex items-center justify-between gap-2 px-4 sm:px-6 ${
+          isMobileFrame ? 'min-h-[52px] py-2' : 'h-13'
+        }`}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="pv-brand-mark flex h-6 w-6 shrink-0 items-center justify-center text-[11px] font-semibold">
             P
           </span>
-          <span className="pv-heading text-[15px] font-semibold tracking-[-0.01em]">
-            Penwith Journal
+          <span className="pv-heading truncate text-[14.5px] font-semibold tracking-[-0.01em] sm:text-[15px]">
+            {isMobileFrame ? 'Penwith' : 'Penwith Journal'}
           </span>
         </div>
-        <div className="flex items-center gap-4 text-[12.5px]">
-          <span className="pv-mono pv-muted-text hidden sm:inline">Issue 12 · Autumn 2026</span>
+        <div className="flex shrink-0 items-center gap-3 text-[12px] sm:gap-4 sm:text-[12.5px]">
+          {!isMobileFrame && (
+            <span className="pv-mono pv-muted-text hidden sm:inline">Issue 12 · Autumn 2026</span>
+          )}
           <button
             type="button"
             onClick={() => onSwitchArchetype('storefront')}
-            className="font-medium cursor-pointer"
+            className="whitespace-nowrap font-medium cursor-pointer"
           >
-            Shop objects →
+            {isMobileFrame ? 'Shop →' : 'Shop objects →'}
           </button>
         </div>
       </header>
 
       <div className="pv-workspace pv-stack flex-1">
-        {/* Masthead & Active Typography Pairing Readout */}
-        <section className="flex flex-col gap-5">
+        {/* Calm Editorial Masthead */}
+        <section className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-[52ch]">
-              <span className="pv-eyebrow">Monograph · Essays &amp; Field Notes</span>
-              <h1 className="pv-heading mt-2 text-[32px] font-semibold leading-[1.06] sm:text-[42px]">
+              <span className="pv-eyebrow">Issue 12 · Autumn 2026</span>
+              <h1 className="pv-heading mt-2 text-[30px] font-semibold leading-[1.08] sm:text-[42px]">
                 Quiet notes on material, type, and toolmaking.
               </h1>
             </div>
             <div className="pv-muted-text pv-mono text-[11.5px]">
-              4 essays · Updated Oct 2026
-            </div>
-          </div>
-
-          <div className="pv-type-specimen-band flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[12.5px]">
-              <div>
-                <span className="pv-eyebrow mr-2">Heading</span>
-                <span className="pv-heading font-semibold">{fonts.headingFont}</span>
-              </div>
-              <div>
-                <span className="pv-eyebrow mr-2">Body</span>
-                <span>{fonts.bodyFont}</span>
-              </div>
-              <div>
-                <span className="pv-eyebrow mr-2">Mono</span>
-                <span className="pv-mono">{fonts.monoFont}</span>
-              </div>
-            </div>
-            <div className="pv-mono pv-muted-text text-[11.5px]">
-              {fonts.name} · tracking {fonts.headingTracking}
+              4 essays · {fonts.headingFont}
             </div>
           </div>
         </section>

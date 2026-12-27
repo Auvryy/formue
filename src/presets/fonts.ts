@@ -71,7 +71,7 @@ export const FONT_PAIRINGS: FontPairing[] = [
     headingCss: '"Instrument Serif", Georgia, serif',
     bodyCss: '"Inter", system-ui, -apple-system, sans-serif',
     monoCss: '"JetBrains Mono", ui-monospace, monospace',
-    headingTracking: '-0.02em',
+    headingTracking: '-0.005em',
   },
   {
     id: 'tactile-fraunces',
