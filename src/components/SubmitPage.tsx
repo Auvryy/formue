@@ -57,9 +57,13 @@ export function SubmitPage({
   onGoPrivacy,
   onOpenAuth,
 }: SubmitPageProps) {
+  const baseKit = useMemo(
+    () => STARTER_KITS.find((k) => k.slug === config.activeKitSlug) ?? null,
+    [config.activeKitSlug]
+  );
   const [lane, setLane] = useState<SubmitLane>('kit');
-  const [name, setName] = useState('Studio Graphite');
-  const [slug, setSlug] = useState('studio-graphite');
+  const [name, setName] = useState(() => (baseKit ? `${baseKit.name} Remix` : 'Studio Graphite'));
+  const [slug, setSlug] = useState(() => (baseKit ? `${baseKit.slug}-remix` : 'studio-graphite'));
   const [summary, setSummary] = useState(
     'Calibrated application workspace built from the formue workbench.'
   );
@@ -177,7 +181,7 @@ export function SubmitPage({
                     {config.previewMode === 'dark' ? 'Dark' : 'Light'}
                   </span>
                 </div>
-                <p className="mt-1 text-[13px] leading-[1.5] text-[#63636b]">
+                <p className="mt-1 break-words [overflow-wrap:anywhere] text-[13px] leading-[1.5] text-[#63636b]">
                   {candidateKit.summary}
                 </p>
                 <button

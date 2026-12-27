@@ -107,8 +107,12 @@ export function ExportModal({
     };
   }, []);
 
+  const siteOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
   const skill = useMemo(() => compileSkillMd(config, { kitName, addon }), [config, kitName, addon]);
-  const design = useMemo(() => compileDesignMd(config, { kitName, addon }), [config, kitName, addon]);
+  const design = useMemo(
+    () => compileDesignMd(config, { kitName, addon, siteOrigin }),
+    [config, kitName, addon, siteOrigin]
+  );
   const componentsMd = useMemo(
     () => compileComponentsMd(config, { kitName, addon }),
     [config, kitName, addon]
@@ -177,7 +181,7 @@ export function ExportModal({
   };
 
   const handleDownloadZip = () => {
-    const zipBytes = buildTasteBundleZip(config, { kitName, addon });
+    const zipBytes = buildTasteBundleZip(config, { kitName, addon, siteOrigin });
     const blob = new Blob([zipBytes.buffer as ArrayBuffer], { type: 'application/zip' });
     const url = URL.createObjectURL(blob);
     const slug = config.activeKitSlug ?? config.paletteId ?? 'formue';
@@ -286,7 +290,7 @@ export function ExportModal({
                     setTab(t.id);
                     setCopied(false);
                   }}
-                  className={`font-code rounded-[7px] px-1.5 py-1 text-[10.5px] sm:px-2.5 sm:text-[12px] font-medium cursor-pointer whitespace-nowrap ${
+                  className={`font-code min-h-[32px] sm:min-h-0 rounded-[7px] px-1.5 py-1 text-[10.5px] sm:px-2.5 sm:text-[12px] font-medium cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                       : 'text-[#6e6e73] hover:text-[#18181b]'
@@ -341,7 +345,7 @@ export function ExportModal({
                       setDesignFormat(fmt.id);
                       setCopied(false);
                     }}
-                    className={`rounded-[5px] px-2 py-0.5 font-medium cursor-pointer ${
+                    className={`min-h-[28px] sm:min-h-[24px] rounded-[5px] px-2.5 py-1 sm:py-0.5 font-medium cursor-pointer ${
                       designFormat === fmt.id
                         ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                         : 'text-[#6e6e73] hover:text-[#18181b]'
@@ -367,7 +371,7 @@ export function ExportModal({
                       setTokensFormat(fmt.id);
                       setCopied(false);
                     }}
-                    className={`rounded-[5px] px-2 py-0.5 font-medium cursor-pointer ${
+                    className={`min-h-[28px] sm:min-h-[24px] rounded-[5px] px-2.5 py-1 sm:py-0.5 font-medium cursor-pointer ${
                       tokensFormat === fmt.id
                         ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                         : 'text-[#6e6e73] hover:text-[#18181b]'
@@ -451,7 +455,7 @@ export function ExportModal({
               </pre>
             </div>
           ) : (
-            <pre className="font-code whitespace-pre-wrap break-words text-[12px] leading-relaxed text-[#27272a]">
+            <pre className="font-code whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[12px] leading-relaxed text-[#27272a]">
               <code>{activeContent}</code>
             </pre>
           )}

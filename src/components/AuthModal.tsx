@@ -91,7 +91,7 @@ export function AuthModal({
 
           {githubClicked && !IS_V2_API_ENABLED && (
             <div className="disclosure-enter rounded-xl border border-[#e7e7e4] bg-[#fafaf9] p-3 text-[12px] leading-[1.5] text-[#63636b]">
-              Running in static zero-backend mode. Enable Cloudflare Workers API (VITE_API_ENABLED=true) for live GitHub OAuth, or preview signed-in contributor views below.
+              Live GitHub sign-in is disabled in this local preview. Exporting specs and tokens works immediately without an account, or use contributor preview below.
             </div>
           )}
 

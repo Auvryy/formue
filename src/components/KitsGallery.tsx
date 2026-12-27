@@ -505,6 +505,7 @@ export function KitsGallery({
                 </div>
               )}
 
+              {(directoryTab === 'curated' || communityKits.length > 0) && (
               <div
                 role="group"
                 aria-label="Preview polarity"
@@ -534,12 +535,13 @@ export function KitsGallery({
                   </button>
                 ))}
               </div>
+              )}
             </div>
           )}
         </div>
 
-        {/* Archetype filter pills — wraps cleanly with zero horizontal overflow at 360px/375px */}
-        {directoryTab === 'curated' && (
+        {/* Archetype filter pills — hidden while Find your style is open to avoid duplicating choices */}
+        {directoryTab === 'curated' && !finderOpen && (
           <div
             role="group"
             aria-label="Filter by archetype"

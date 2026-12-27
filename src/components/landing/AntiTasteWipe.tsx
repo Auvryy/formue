@@ -171,7 +171,7 @@ export function AntiTasteWipe() {
                 <div key={row.name} className="flex items-center justify-between text-[13px]">
                   <div>
                     <span className="font-code font-medium text-[#18181b]">{row.name}</span>
-                    <span className="ml-2 hidden sm:inline text-[12px] text-[#8a8a90]">
+                    <span className="ml-2 hidden sm:inline text-[12px] text-[#6e6e73]">
                       {row.meta}
                     </span>
                   </div>

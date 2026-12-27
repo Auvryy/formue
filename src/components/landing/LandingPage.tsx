@@ -50,7 +50,7 @@ export function LandingPage({
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
           scrolled
-            ? 'border-b border-[#e5e5e1] bg-[#f5f5f4]/85 backdrop-blur-md'
+            ? 'border-b border-[#e5e5e1] bg-[#f5f5f4]'
             : 'border-b border-transparent bg-transparent'
         }`}
       >
@@ -191,7 +191,7 @@ export function LandingPage({
                 Mix real application components, strict 4px/8px density, and explicit Anti-Taste bans inside a quiet live sandbox—then export a lean SKILL.md.
               </p>
               <div className="font-code mt-4 sm:mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 sm:gap-x-4 text-[11.5px] text-[#63636b]">
-                <span>Zero login</span>
+                <span>No account needed to export</span>
                 <span className="h-3 w-px bg-[#18181b]/15" />
                 <span>≤ 100 lines</span>
                 <span className="h-3 w-px bg-[#18181b]/15" />
