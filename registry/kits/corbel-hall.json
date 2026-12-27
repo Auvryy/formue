@@ -1,0 +1,56 @@
+{
+  "schema": "formue/v1",
+  "slug": "corbel-hall",
+  "name": "Corbel Hall",
+  "summary": "Architectural exhibition catalog with taut proportions and a single vermilion accent.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "topbar-only",
+    "card": "minimal-hairline",
+    "table": "bordered-grid",
+    "control": "sharp",
+    "density": "comfortable",
+    "fontPairing": "placard-archivo",
+    "paletteId": "kaolin-vermilion",
+    "defaultPreviewMode": "light",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-glassmorphism"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#BF2D14",
+        "bg": "#F8F7F4",
+        "surface": "#FFFFFF",
+        "muted": "#EFECE6",
+        "border": "#DDD9D0",
+        "text": "#191513",
+        "textMuted": "#5F5752",
+        "success": "#1C6B43",
+        "warning": "#9C4F0C",
+        "danger": "#9F1E2E"
+      },
+      "dark": {
+        "accent": "#F26344",
+        "bg": "#111011",
+        "surface": "#181718",
+        "muted": "#222022",
+        "border": "#322F32",
+        "text": "#F5F2EE",
+        "textMuted": "#A09996",
+        "success": "#45CA87",
+        "warning": "#F5B44A",
+        "danger": "#F47882"
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "formue/v1",
+  "slug": "flax-ledger",
+  "name": "Flax Ledger",
+  "summary": "Steady treasury and invoicing workspace pairing linen warmth with tabular clarity.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "flush-left",
+    "card": "flat-tint",
+    "table": "zebra-striped",
+    "control": "rounded",
+    "density": "comfortable",
+    "fontPairing": "geometric-product",
+    "paletteId": "loden-flax",
+    "defaultPreviewMode": "light",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-centered-dashboards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#4E5A2B",
+        "bg": "#F9F7F1",
+        "surface": "#FFFFFF",
+        "muted": "#F0EDE3",
+        "border": "#DFDACB",
+        "text": "#202119",
+        "textMuted": "#5F604F",
+        "success": "#236B42",
+        "warning": "#965A0E",
+        "danger": "#A12A24"
+      },
+      "dark": {
+        "accent": "#B0BF7E",
+        "bg": "#12130F",
+        "surface": "#1A1B16",
+        "muted": "#23251E",
+        "border": "#33362C",
+        "text": "#F3F2EC",
+        "textMuted": "#9FA192",
+        "success": "#5BC782",
+        "warning": "#EAB651",
+        "danger": "#ED7E73"
+      }
+    }
+  }
+}

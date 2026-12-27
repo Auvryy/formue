@@ -1,0 +1,55 @@
+{
+  "schema": "formue/v1",
+  "slug": "shale-ledger",
+  "name": "Shale Ledger",
+  "summary": "Midnight executive billing suite with cool nickel ink and measured card elevation.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "floating-rail",
+    "card": "soft-elevated",
+    "table": "card-row",
+    "control": "pill",
+    "density": "comfortable",
+    "fontPairing": "geometric-product",
+    "paletteId": "woad-nickel",
+    "defaultPreviewMode": "dark",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#2D3F73",
+        "bg": "#F5F6F9",
+        "surface": "#FFFFFF",
+        "muted": "#E9ECF2",
+        "border": "#D4DAE5",
+        "text": "#141824",
+        "textMuted": "#525A6D",
+        "success": "#166E4B",
+        "warning": "#9A560E",
+        "danger": "#A42334"
+      },
+      "dark": {
+        "accent": "#8EA4E8",
+        "bg": "#0E1118",
+        "surface": "#151A24",
+        "muted": "#1D2432",
+        "border": "#2C3548",
+        "text": "#EFF2F8",
+        "textMuted": "#959EB3",
+        "success": "#42CA8D",
+        "warning": "#F0B64D",
+        "danger": "#F07882"
+      }
+    }
+  }
+}

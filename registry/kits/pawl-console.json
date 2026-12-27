@@ -1,0 +1,57 @@
+{
+  "schema": "formue/v1",
+  "slug": "pawl-console",
+  "name": "Pawl Console",
+  "summary": "Keyboard-first issue tracker tuned for rapid scanning inside a calm graphite shell.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "topbar-only",
+    "card": "crisp-border",
+    "table": "card-row",
+    "control": "pill",
+    "density": "compact",
+    "fontPairing": "modern-display",
+    "paletteId": "limestone-soot",
+    "defaultPreviewMode": "dark",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-glassmorphism",
+      "no-centered-dashboards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#181816",
+        "bg": "#F6F5F2",
+        "surface": "#FFFFFF",
+        "muted": "#EEEDE8",
+        "border": "#DCDBD4",
+        "text": "#181816",
+        "textMuted": "#61605A",
+        "success": "#166534",
+        "warning": "#9A3412",
+        "danger": "#991B1B"
+      },
+      "dark": {
+        "accent": "#E8E6E1",
+        "bg": "#101012",
+        "surface": "#17171A",
+        "muted": "#1F1F24",
+        "border": "#2D2D34",
+        "text": "#F4F3F0",
+        "textMuted": "#9C9B95",
+        "success": "#4ADE80",
+        "warning": "#FBBF24",
+        "danger": "#F87171"
+      }
+    }
+  }
+}

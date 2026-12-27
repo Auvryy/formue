@@ -1,0 +1,55 @@
+{
+  "schema": "formue/v1",
+  "slug": "turned-ash",
+  "name": "Turned Ash",
+  "summary": "Sunlit craft storefront framing small-batch objects on matte alabaster tiles.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "topbar-only",
+    "card": "flat-tint",
+    "table": "hairline-rows",
+    "control": "rounded",
+    "density": "spacious",
+    "fontPairing": "tactile-fraunces",
+    "paletteId": "sandstone-lichen",
+    "defaultPreviewMode": "light",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#4F6550",
+        "bg": "#FCF9F2",
+        "surface": "#FFFFFF",
+        "muted": "#F3EFE6",
+        "border": "#E3DCCE",
+        "text": "#2C2621",
+        "textMuted": "#685E54",
+        "success": "#2E6B47",
+        "warning": "#9A5B14",
+        "danger": "#A13328"
+      },
+      "dark": {
+        "accent": "#9AB598",
+        "bg": "#131210",
+        "surface": "#1B1916",
+        "muted": "#25221E",
+        "border": "#35312B",
+        "text": "#F4F1EA",
+        "textMuted": "#A49C91",
+        "success": "#5EC486",
+        "warning": "#E5B356",
+        "danger": "#EA7D72"
+      }
+    }
+  }
+}

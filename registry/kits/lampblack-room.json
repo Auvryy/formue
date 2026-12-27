@@ -1,0 +1,55 @@
+{
+  "schema": "formue/v1",
+  "slug": "lampblack-room",
+  "name": "Lampblack Room",
+  "summary": "Nocturnal creative studio balancing plum-charcoal depth with refined serif headlines.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "floating-rail",
+    "card": "soft-elevated",
+    "table": "card-row",
+    "control": "rounded",
+    "density": "spacious",
+    "fontPairing": "editorial-software",
+    "paletteId": "damson-charcoal",
+    "defaultPreviewMode": "dark",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#6E3552",
+        "bg": "#F9F6F7",
+        "surface": "#FFFFFF",
+        "muted": "#F0EAEC",
+        "border": "#DFD5D9",
+        "text": "#21191D",
+        "textMuted": "#63555C",
+        "success": "#256B49",
+        "warning": "#985412",
+        "danger": "#A42434"
+      },
+      "dark": {
+        "accent": "#C98CAA",
+        "bg": "#131013",
+        "surface": "#1B171B",
+        "muted": "#251F25",
+        "border": "#372F37",
+        "text": "#F4EFF2",
+        "textMuted": "#A498A0",
+        "success": "#56C78A",
+        "warning": "#E6B05A",
+        "danger": "#EE7A86"
+      }
+    }
+  }
+}

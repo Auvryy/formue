@@ -1,0 +1,56 @@
+{
+  "schema": "formue/v1",
+  "slug": "slipcase-index",
+  "name": "Slipcase Index",
+  "summary": "Quiet technical documentation system shaped by bookbinding margins and crisp rules.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "flush-left",
+    "card": "minimal-hairline",
+    "table": "bordered-grid",
+    "control": "subtle",
+    "density": "spacious",
+    "fontPairing": "technical-plex",
+    "paletteId": "hemlock-loam",
+    "defaultPreviewMode": "light",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-centered-dashboards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#2D5441",
+        "bg": "#F7F6F1",
+        "surface": "#FEFEFC",
+        "muted": "#ECECE3",
+        "border": "#D9D9CC",
+        "text": "#1A1E19",
+        "textMuted": "#585F54",
+        "success": "#1F6B43",
+        "warning": "#96540F",
+        "danger": "#9E2B25"
+      },
+      "dark": {
+        "accent": "#76BA99",
+        "bg": "#0F1411",
+        "surface": "#161C18",
+        "muted": "#1E2621",
+        "border": "#2D3831",
+        "text": "#F0F4F0",
+        "textMuted": "#96A398",
+        "success": "#4DCB86",
+        "warning": "#E6B34F",
+        "danger": "#EE7B73"
+      }
+    }
+  }
+}

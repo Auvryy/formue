@@ -1,0 +1,55 @@
+{
+  "schema": "formue/v1",
+  "slug": "baryta-dark",
+  "name": "Baryta Dark",
+  "summary": "Atmospheric darkroom gallery framed in kiln clay accents and fiber-print contrast.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "compact-icon",
+    "card": "crisp-border",
+    "table": "zebra-striped",
+    "control": "subtle",
+    "density": "spacious",
+    "fontPairing": "monograph-instrument",
+    "paletteId": "redware-gesso",
+    "defaultPreviewMode": "dark",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#9B4830",
+        "bg": "#FBF5F0",
+        "surface": "#FFFEFC",
+        "muted": "#F3E9E0",
+        "border": "#E3D3C6",
+        "text": "#261A15",
+        "textMuted": "#6A584F",
+        "success": "#286B46",
+        "warning": "#9C560D",
+        "danger": "#A12628"
+      },
+      "dark": {
+        "accent": "#DE8B6F",
+        "bg": "#17110F",
+        "surface": "#211916",
+        "muted": "#2B211D",
+        "border": "#3E302A",
+        "text": "#F6EFEA",
+        "textMuted": "#AC9A91",
+        "success": "#56C485",
+        "warning": "#E8B154",
+        "danger": "#F07A74"
+      }
+    }
+  }
+}

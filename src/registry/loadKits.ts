@@ -1,23 +1,38 @@
 import { validateTasteKit, type TasteKitV1 } from '../core/schema';
 
 const CURATED_ORDER = [
-  'monochrome-studio',
-  'anodized-ops',
-  'editorial-atlas',
-  'slate-console',
-  'archival-ledger',
-  'nordic-billing',
-  'atelier-crm',
-  'signal-telemetry',
-  'ivory-docs',
-  'carbon-studio',
+  'pumice-desk',
+  'vernier-ops',
+  'laid-sheet',
+  'turned-ash',
+  'lampblack-room',
+  'corbel-hall',
+  'shale-ledger',
+  'slipcase-index',
+  'pawl-console',
+  'flax-ledger',
+  'baryta-dark',
+  'fiducial-ops',
 ];
 
 export const LANDING_FLAGSHIP_SLUGS = [
-  'monochrome-studio',
-  'anodized-ops',
-  'editorial-atlas',
+  'pumice-desk',
+  'vernier-ops',
+  'laid-sheet',
 ] as const;
+
+export const LEGACY_KIT_ALIASES: Readonly<Record<string, string>> = {
+  'monochrome-studio': 'pumice-desk',
+  'anodized-ops': 'vernier-ops',
+  'editorial-atlas': 'laid-sheet',
+  'slate-console': 'baryta-dark',
+  'archival-ledger': 'flax-ledger',
+  'nordic-billing': 'shale-ledger',
+  'atelier-crm': 'lampblack-room',
+  'signal-telemetry': 'fiducial-ops',
+  'ivory-docs': 'slipcase-index',
+  'carbon-studio': 'pawl-console',
+};
 
 const rawKitModules = import.meta.glob<unknown>('/registry/kits/*.json', {
   eager: true,
@@ -51,5 +66,6 @@ export const LANDING_FLAGSHIP_KITS: ReadonlyArray<TasteKitV1> = LANDING_FLAGSHIP
 
 export function getStarterKit(slug: string | null | undefined): TasteKitV1 | null {
   if (!slug) return null;
-  return STARTER_KITS.find((k) => k.slug === slug) ?? null;
+  const resolved = LEGACY_KIT_ALIASES[slug] ?? slug;
+  return STARTER_KITS.find((k) => k.slug === resolved) ?? null;
 }

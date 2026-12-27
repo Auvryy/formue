@@ -1,0 +1,55 @@
+{
+  "schema": "formue/v1",
+  "slug": "laid-sheet",
+  "name": "Laid Sheet",
+  "summary": "Warm cotton-rag layout for essays, print monographs, and unhurried long-form reading.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "topbar-only",
+    "card": "minimal-hairline",
+    "table": "hairline-rows",
+    "control": "subtle",
+    "density": "spacious",
+    "fontPairing": "monograph-instrument",
+    "paletteId": "rag-sepia",
+    "defaultPreviewMode": "light",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#7C4A22",
+        "bg": "#FAF7F1",
+        "surface": "#FFFEFB",
+        "muted": "#F1ECE2",
+        "border": "#E0D8C9",
+        "text": "#241E18",
+        "textMuted": "#665B50",
+        "success": "#2E6A46",
+        "warning": "#9A5810",
+        "danger": "#A22A22"
+      },
+      "dark": {
+        "accent": "#D9A773",
+        "bg": "#14110E",
+        "surface": "#1C1814",
+        "muted": "#26211C",
+        "border": "#383028",
+        "text": "#F5F0E8",
+        "textMuted": "#A99E92",
+        "success": "#55C484",
+        "warning": "#E5B052",
+        "danger": "#EE7B70"
+      }
+    }
+  }
+}

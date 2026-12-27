@@ -1,0 +1,57 @@
+{
+  "schema": "formue/v1",
+  "slug": "vernier-ops",
+  "name": "Vernier Ops",
+  "summary": "Precision release console calibrated in anodized blueprint navy for fast triage.",
+  "author": "formue",
+  "license": "CC0-1.0",
+  "forkedFrom": null,
+  "config": {
+    "sidebar": "flush-left",
+    "card": "flat-tint",
+    "table": "hairline-rows",
+    "control": "sharp",
+    "density": "compact",
+    "fontPairing": "modern-display",
+    "paletteId": "cyanotype-chalk",
+    "defaultPreviewMode": "dark",
+    "bannedRuleIds": [
+      "no-ai-gradients",
+      "no-bouncy-hover",
+      "no-heavy-shadows",
+      "no-emoji-nav",
+      "no-arbitrary-spacing",
+      "no-filler-cards",
+      "no-pure-black",
+      "no-nested-cards",
+      "no-glassmorphism",
+      "no-centered-dashboards"
+    ],
+    "colors": {
+      "light": {
+        "accent": "#1C4E8A",
+        "bg": "#F5F7FA",
+        "surface": "#FFFFFF",
+        "muted": "#EAEFF5",
+        "border": "#D5DDE7",
+        "text": "#121821",
+        "textMuted": "#4F5B6B",
+        "success": "#15704A",
+        "warning": "#9A530C",
+        "danger": "#A82432"
+      },
+      "dark": {
+        "accent": "#6FA8EE",
+        "bg": "#0C1016",
+        "surface": "#131822",
+        "muted": "#1B2230",
+        "border": "#2A3446",
+        "text": "#F0F4F9",
+        "textMuted": "#91A0B5",
+        "success": "#40CC8C",
+        "warning": "#F5B749",
+        "danger": "#F27980"
+      }
+    }
+  }
+}
