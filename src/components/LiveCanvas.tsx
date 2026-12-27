@@ -76,6 +76,7 @@ export function LiveCanvas({
   const [archetype, setArchetype] = useState<PreviewArchetype>('storefront');
   const [frameViewport, setFrameViewport] = useState<FrameViewport>('desktop');
   const [fullscreen, setFullscreen] = useState(false);
+  const [bagItems, setBagItems] = useState<Array<{ id: string; title: string; priceValue: number }>>([]);
   const [archiveTarget, setArchiveTarget] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastFading, setToastFading] = useState(false);
@@ -284,7 +285,7 @@ export function LiveCanvas({
               className={`rounded-[7px] px-2.5 py-1 text-[12px] sm:text-[12.5px] font-medium cursor-pointer ${
                 studioMode === 'site'
                   ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                  : 'text-[#6e6e73] hover:text-[#18181b]'
+                  : 'text-[#52525b] hover:text-[#18181b]'
               }`}
             >
               Site Preview
@@ -297,15 +298,10 @@ export function LiveCanvas({
               className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] sm:text-[12.5px] font-medium cursor-pointer ${
                 studioMode === 'components'
                   ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                  : 'text-[#6e6e73] hover:text-[#18181b]'
+                  : 'text-[#52525b] hover:text-[#18181b]'
               }`}
             >
               <span>Component</span>
-              {selectedBlocks.length > 0 && (
-                <span className="font-code rounded-full bg-[#18181b] px-1.5 text-[10px] leading-[15px] text-white">
-                  {selectedBlocks.length}
-                </span>
-              )}
             </button>
           </div>
         </div>
@@ -326,7 +322,7 @@ export function LiveCanvas({
                   className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
                     !isMobileFrame
                       ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                      : 'text-[#6e6e73] hover:text-[#18181b]'
+                      : 'text-[#52525b] hover:text-[#18181b]'
                   }`}
                 >
                   <Monitor className="h-3.5 w-3.5" />
@@ -340,7 +336,7 @@ export function LiveCanvas({
                   className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium cursor-pointer ${
                     isMobileFrame
                       ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                      : 'text-[#6e6e73] hover:text-[#18181b]'
+                      : 'text-[#52525b] hover:text-[#18181b]'
                   }`}
                 >
                   <Smartphone className="h-3.5 w-3.5" />
@@ -425,7 +421,7 @@ export function LiveCanvas({
                   className={`rounded-[6px] px-2.5 py-1 text-[12px] font-medium whitespace-nowrap cursor-pointer ${
                     active
                       ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
-                      : 'text-[#6e6e73] hover:text-[#18181b]'
+                      : 'text-[#52525b] hover:text-[#18181b]'
                   }`}
                 >
                   {option.label}
@@ -469,7 +465,7 @@ export function LiveCanvas({
             style={pvVars}
             data-pv-card={config.card}
             data-pv-table={config.table}
-            className="pv-root relative flex flex-col overflow-hidden rounded-xl md:rounded-none md:border-0 md:shadow-none"
+            className="pv-root relative flex flex-1 min-h-full flex-col overflow-hidden rounded-xl md:rounded-none md:border-0 md:shadow-none"
           >
             {archetype === 'storefront' && (
               <StorefrontPreview
@@ -478,6 +474,10 @@ export function LiveCanvas({
                 isMobileFrame={isMobileFrame}
                 fontName={fonts.name}
                 densityName={density.name}
+                bagItems={bagItems}
+                onAddBagItem={(item) => setBagItems((prev) => [...prev, item])}
+                onClearBag={() => setBagItems([])}
+                onSelectCardVariant={(variantId) => onToggleBlock(`product-card:${variantId}`)}
                 onShowToast={showToast}
                 onInspectComponent={() => onChangeStudioMode('components')}
                 onSwitchArchetype={setArchetype}

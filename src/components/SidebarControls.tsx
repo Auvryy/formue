@@ -348,8 +348,15 @@ export function SidebarControls({
 
   const kitPopoverRef = useRef<HTMLDivElement | null>(null);
   const addonPopoverRef = useRef<HTMLDivElement | null>(null);
+  const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const prevMobileOpenRef = useRef(false);
   const prevFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+  }, [tab]);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -531,7 +538,7 @@ export function SidebarControls({
     <>
       {mobileOpen && !isDesktop && (
         <div
-          className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-40 touch-none bg-black/25 backdrop-blur-[1px] lg:hidden"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -812,11 +819,18 @@ export function SidebarControls({
         </div>
 
         {/* Scrollable Inspector Body */}
-        <div data-testid="sidebar-scroll-body" className="flex-1 overflow-y-auto px-3.5 py-3.5">
+        <div
+          ref={scrollBodyRef}
+          data-testid="sidebar-scroll-body"
+          className="flex-1 overflow-y-auto overscroll-contain px-3.5 py-3.5"
+        >
           {tab === 'surface' && (
             <div className="space-y-5">
               <section>
-                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Navigation</div>
+                <div className="mb-1.5 flex items-center justify-between px-1">
+                  <span className="text-[12px] font-medium text-[#6e6e73]">Navigation</span>
+                  <span className="text-[10.5px] text-[#6e6e73]">Workspace</span>
+                </div>
                 <div className="space-y-0.5">
                   {SIDEBAR_PRESETS.map((preset) => {
                     const active = config.sidebar === preset.id;
@@ -1436,7 +1450,7 @@ export function SidebarControls({
           >
             <span>Export SKILL.md</span>
             <span className="inline-flex items-center gap-1.5">
-              <kbd className="font-code text-[11px] font-normal text-white/75">Ctrl+E</kbd>
+              <kbd className="font-code hidden sm:inline text-[11px] font-normal text-white/75">Ctrl+E</kbd>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
             </span>
           </button>

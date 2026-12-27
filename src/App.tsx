@@ -119,12 +119,42 @@ export default function App() {
   } | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Lazy-load extra workbench Google Fonts ONLY when entering the workbench
+  // Lazy-load extra workbench Google Fonts & warm modal chunks before user clicks
   useEffect(() => {
-    if (view === 'workbench') {
+    if (view === 'landing' || view === 'kits') {
+      void import('./components/ExportModal');
+    } else if (view === 'workbench') {
       ensureAllWorkbenchFontsLoaded();
+      void import('./components/BlockCatalogView');
+      void import('./components/ExportModal');
+      void import('./components/SpecBagDrawer');
+      void import('./components/CommandPalette');
     }
   }, [view]);
+
+  // Close transient overlays/drawers when switching routes (prevents stale modals on Back)
+  useEffect(() => {
+    setExportOpen(false);
+    setGrabbedExport(null);
+    setAuthOpen(false);
+    setCssImportOpen(false);
+    setSpecBagOpen(false);
+    setCommandOpen(false);
+    setMobileOpen(false);
+    setLibraryMobileOpen(false);
+  }, [view]);
+
+  // Lock background scroll while a mobile drawer is open
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (mobileOpen || libraryMobileOpen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [mobileOpen, libraryMobileOpen]);
 
   // Hydrate V2 live GitHub session & restore any pending OAuth submit payload (no-op in static mode)
   useEffect(() => {

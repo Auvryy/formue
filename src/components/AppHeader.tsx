@@ -49,6 +49,10 @@ export function AppHeader({
     else onGoSubmit();
   };
 
+  const visibleNavItems = activeView === 'workbench'
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) => item.id !== 'workbench');
+
   return (
     <header className="sticky top-0 z-30 w-full border-b border-[#e7e7e4] bg-white">
       <div className="flex h-[52px] w-full items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5">
@@ -76,7 +80,7 @@ export function AppHeader({
           <span className="hidden md:inline h-4 w-px bg-[#e7e7e4]" aria-hidden="true" />
 
           <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const active = activeView === item.id;
               return (
                 <button
@@ -202,7 +206,7 @@ export function AppHeader({
         aria-label="Mobile navigation"
         className="flex md:hidden items-center gap-1 border-t border-[#efefec] bg-[#fafaf9] px-3 py-1.5"
       >
-        {NAV_ITEMS.map((item) => {
+        {visibleNavItems.map((item) => {
           const active = activeView === item.id;
           return (
             <button
@@ -210,7 +214,7 @@ export function AppHeader({
               type="button"
               aria-current={active ? 'page' : undefined}
               onClick={() => handleNav(item.id)}
-              className={`flex-1 rounded-md py-1 text-center text-[12px] font-medium cursor-pointer ${
+              className={`flex-1 min-h-[34px] rounded-md py-1.5 text-center text-[12px] font-medium cursor-pointer ${
                 active
                   ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                   : 'text-[#6e6e73] hover:text-[#18181b]'

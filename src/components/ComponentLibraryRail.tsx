@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Plus, Search, ShoppingBag, X } from 'lucide-react';
+import { Check, Plus, Search, ShoppingBag, X } from 'lucide-react';
 import {
   BLOCK_CATEGORIES,
   BLOCK_VARIANTS,
@@ -132,7 +132,7 @@ export function ComponentLibraryRail({
     <>
       {mobileOpen && !isDesktop && (
         <div
-          className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-40 touch-none bg-black/25 backdrop-blur-[1px] lg:hidden"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -140,6 +140,8 @@ export function ComponentLibraryRail({
 
       <section
         aria-label="Component library"
+        role={!isDesktop && mobileOpen ? 'dialog' : undefined}
+        aria-modal={!isDesktop && mobileOpen ? true : undefined}
         data-testid="component-library-rail"
         inert={!isDesktop && !mobileOpen}
         className={`drawer-slide fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-[min(300px,calc(100vw-32px))] shrink-0 flex-col border-r border-[#e7e7e4] bg-white max-lg:shadow-[16px_0_40px_-20px_rgba(24,24,27,0.22)] max-lg:transition-transform max-lg:duration-200 lg:static lg:z-auto lg:h-full lg:w-[244px] xl:w-[256px] lg:translate-x-0 lg:shadow-none lg:transition-none ${
@@ -230,7 +232,7 @@ export function ComponentLibraryRail({
                 aria-label="Filter component categories"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value as CategoryFilter)}
-                className="h-7 w-full appearance-none rounded-md border border-[#e5e5e2] bg-[#fafaf9] pl-2 pr-6 text-[11px] font-medium text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none cursor-pointer"
+                className="h-8 sm:h-7 w-full rounded-md border border-[#e5e5e2] bg-[#fafaf9] px-2 text-[11.5px] sm:text-[11px] font-medium text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none cursor-pointer"
               >
                 <option value="all">All categories ({BLOCK_VARIANTS.length})</option>
                 <option value="selected">Added ({selectedBlocks.length})</option>
@@ -240,10 +242,6 @@ export function ComponentLibraryRail({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-[#6e6e73]"
-              />
             </div>
           </div>
         </div>
@@ -251,7 +249,7 @@ export function ComponentLibraryRail({
         {/* Scrollable Visual Component List */}
         <div
           data-testid="component-library-scroll"
-          className="min-h-0 flex-1 overflow-y-auto px-2.5 py-2.5"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-2.5"
         >
           {groupedBlocks.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[#e5e5e2] bg-[#fafaf9] p-4 text-center">

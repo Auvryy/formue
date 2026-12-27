@@ -214,10 +214,7 @@ export function useTasteConfig(syncToUrl = true) {
   }, []);
 
   const loadKit = useCallback((kit: TasteKitV1) => {
-    setConfig((prev) => ({
-      ...kitToTasteConfig(kit),
-      customBans: prev.customBans,
-    }));
+    setConfig(kitToTasteConfig(kit));
   }, []);
 
   const applyAddon = useCallback((addonSlug: string | null) => {
