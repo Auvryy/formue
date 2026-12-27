@@ -4,15 +4,9 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
-  Columns2,
   FileCode2,
-  Layers,
-  PanelLeft,
-  PanelTop,
   Redo2,
   RotateCcw,
-  Square,
-  Table2,
   Undo2,
   X,
 } from 'lucide-react';
@@ -25,8 +19,10 @@ import {
   FONT_PAIRINGS,
   SIDEBAR_PRESETS,
   TABLE_PRESETS,
+  type CardPresetId,
   type ColorTokens,
   type SidebarPresetId,
+  type TablePresetId,
   type TasteConfig,
 } from '../presets';
 import { contrastRatio, normalizeHex } from '../core/color';
@@ -66,11 +62,13 @@ interface SidebarControlsProps {
 type PanelTab = 'surface' | 'style' | 'rules';
 
 const ACCENT_SWATCHES = [
-  { id: 'ink', name: 'Black', light: '#18181B', dark: '#E4E4E7' },
-  { id: 'blue', name: 'Blue', light: '#1D4ED8', dark: '#60A5FA' },
-  { id: 'pine', name: 'Pine', light: '#0F766E', dark: '#2DD4BF' },
-  { id: 'ochre', name: 'Ochre', light: '#B45309', dark: '#E5A952' },
-  { id: 'clay', name: 'Clay', light: '#C2410C', dark: '#F06543' },
+  { id: 'ink', name: 'Ink', light: '#1B1B1F', dark: '#E3E5E9' },
+  { id: 'pine', name: 'Pine', light: '#1E5647', dark: '#5EC2A6' },
+  { id: 'cobalt', name: 'Cobalt', light: '#1C4E9E', dark: '#6FA8F5' },
+  { id: 'ochre', name: 'Ochre', light: '#8C5214', dark: '#DFA459' },
+  { id: 'vermilion', name: 'Vermilion', light: '#BF2D14', dark: '#F26344' },
+  { id: 'plum', name: 'Plum', light: '#7D2F57', dark: '#D480AB' },
+  { id: 'olive', name: 'Olive', light: '#4F5D24', dark: '#AEB866' },
 ];
 
 const FINE_TUNE_FIELDS: ReadonlyArray<{ key: keyof ColorTokens; label: string }> = [
@@ -81,17 +79,235 @@ const FINE_TUNE_FIELDS: ReadonlyArray<{ key: keyof ColorTokens; label: string }>
   { key: 'accent', label: 'Accent' },
 ];
 
-function sidebarIcon(id: SidebarPresetId) {
-  switch (id) {
-    case 'flush-left':
-      return PanelLeft;
-    case 'floating-rail':
-      return Columns2;
-    case 'compact-icon':
-      return Layers;
-    case 'topbar-only':
-      return PanelTop;
+function NavigationPreview({ id, active }: { id: SidebarPresetId; active: boolean }) {
+  const frameBorder = active ? 'border-[#18181b]/55' : 'border-[#d4d4d0]';
+  const stroke = active ? 'border-[#18181b]/55' : 'border-[#b4b4ae]';
+  const barStrong = active ? 'bg-[#18181b]' : 'bg-[#6e6e73]';
+  const barSoft = active ? 'bg-[#18181b]/30' : 'bg-[#6e6e73]/30';
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative inline-block h-[18px] w-[28px] shrink-0 overflow-hidden rounded-[3px] border bg-[#f5f5f4] ${frameBorder}`}
+    >
+      {id === 'flush-left' && (
+        <>
+          <span
+            className={`absolute inset-y-0 left-0 flex w-[8px] flex-col gap-[2px] border-r bg-white px-[1.5px] pt-[3px] ${stroke}`}
+          >
+            <span className={`h-[1.5px] w-full rounded-[0.5px] ${barStrong}`} />
+            <span className={`h-[1.5px] w-[4px] rounded-[0.5px] ${barSoft}`} />
+            <span className={`h-[1.5px] w-[3px] rounded-[0.5px] ${barSoft}`} />
+          </span>
+          <span className={`absolute top-[4px] left-[11px] h-[2px] w-[9px] rounded-[0.5px] ${barSoft}`} />
+          <span className={`absolute top-[8px] left-[11px] h-[5px] w-[12px] rounded-[1px] bg-white border ${stroke}`} />
+        </>
+      )}
+
+      {id === 'floating-rail' && (
+        <>
+          <span
+            className={`absolute inset-y-[2px] left-[2px] flex w-[7px] flex-col gap-[1.5px] rounded-[1.5px] border bg-white px-[1px] pt-[2px] ${stroke}`}
+          >
+            <span className={`h-[1.5px] w-full rounded-[0.5px] ${barStrong}`} />
+            <span className={`h-[1.5px] w-[3px] rounded-[0.5px] ${barSoft}`} />
+          </span>
+          <span className={`absolute top-[4px] left-[12px] h-[2px] w-[9px] rounded-[0.5px] ${barSoft}`} />
+          <span className={`absolute top-[8px] left-[12px] h-[5px] w-[11px] rounded-[1px] border bg-white ${stroke}`} />
+        </>
+      )}
+
+      {id === 'compact-icon' && (
+        <>
+          <span
+            className={`absolute inset-y-0 left-0 flex w-[5.5px] flex-col items-center gap-[2px] border-r bg-white pt-[3px] ${stroke}`}
+          >
+            <span className={`h-[2px] w-[2px] rounded-[0.5px] ${barStrong}`} />
+            <span className={`h-[2px] w-[2px] rounded-[0.5px] ${barSoft}`} />
+            <span className={`h-[2px] w-[2px] rounded-[0.5px] ${barSoft}`} />
+          </span>
+          <span className={`absolute top-[4px] left-[8.5px] h-[2px] w-[11px] rounded-[0.5px] ${barSoft}`} />
+          <span className={`absolute top-[8px] left-[8.5px] h-[5px] w-[14.5px] rounded-[1px] border bg-white ${stroke}`} />
+        </>
+      )}
+
+      {id === 'topbar-only' && (
+        <>
+          <span
+            className={`absolute inset-x-0 top-0 flex h-[5px] items-center justify-between border-b bg-white px-[2.5px] ${stroke}`}
+          >
+            <span className={`h-[2px] w-[3px] rounded-[0.5px] ${barStrong}`} />
+            <span className="flex items-center gap-[1.5px]">
+              <span className={`h-[1.5px] w-[3.5px] rounded-[0.5px] ${barSoft}`} />
+              <span className={`h-[1.5px] w-[3.5px] rounded-[0.5px] ${barSoft}`} />
+            </span>
+          </span>
+          <span className={`absolute top-[8px] left-[3px] h-[6px] w-[20px] rounded-[1px] border bg-white ${stroke}`} />
+        </>
+      )}
+    </span>
+  );
+}
+
+function CardPreview({ id, active }: { id: CardPresetId; active: boolean }) {
+  const barStrong = active ? 'bg-[#18181b]' : 'bg-[#6e6e73]';
+  const barSoft = active ? 'bg-[#18181b]/28' : 'bg-[#6e6e73]/28';
+
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-flex h-[18px] w-[28px] shrink-0 items-center justify-center"
+    >
+      {id === 'crisp-border' && (
+        <span
+          className={`flex h-[14px] w-[24px] flex-col justify-center gap-[2.5px] rounded-[3px] border bg-white px-[3.5px] ${
+            active ? 'border-[#18181b]' : 'border-[#6e6e73]'
+          }`}
+        >
+          <span className={`h-[1.5px] w-[10px] rounded-[0.5px] ${barStrong}`} />
+          <span className={`h-[1.5px] w-[14px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+      )}
+
+      {id === 'flat-tint' && (
+        <span
+          className={`flex h-[14px] w-[24px] flex-col justify-center gap-[2.5px] rounded-[3px] px-[3.5px] ${
+            active ? 'bg-[#d0d0ca]' : 'bg-[#e1e1dc]'
+          }`}
+        >
+          <span className={`h-[1.5px] w-[10px] rounded-[0.5px] ${barStrong}`} />
+          <span className={`h-[1.5px] w-[14px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+      )}
+
+      {id === 'soft-elevated' && (
+        <span
+          className={`flex h-[13px] w-[22px] -translate-y-[0.5px] flex-col justify-center gap-[2px] rounded-[3px] border bg-white px-[3px] shadow-[0_2px_4px_-1px_rgba(24,24,27,0.28),0_1px_1.5px_rgba(24,24,27,0.12)] ${
+            active ? 'border-[#18181b]/30' : 'border-[#d4d4d0]'
+          }`}
+        >
+          <span className={`h-[1.5px] w-[9px] rounded-[0.5px] ${barStrong}`} />
+          <span className={`h-[1.5px] w-[13px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+      )}
+
+      {id === 'brutalist' && (
+        <span
+          className={`flex h-[12px] w-[21px] -translate-x-[1px] -translate-y-[1px] flex-col justify-center gap-[2px] rounded-none border bg-white px-[3px] ${
+            active
+              ? 'border-[#18181b] shadow-[2px_2px_0_0_#18181b]'
+              : 'border-[#52525b] shadow-[2px_2px_0_0_#52525b]'
+          }`}
+        >
+          <span className={`h-[1.5px] w-[9px] rounded-none ${barStrong}`} />
+          <span className={`h-[1.5px] w-[12px] rounded-none ${barSoft}`} />
+        </span>
+      )}
+
+      {id === 'minimal-hairline' && (
+        <span
+          className={`flex h-[14px] w-[24px] flex-col justify-start gap-[3px] border-t-[1.5px] pt-[3.5px] ${
+            active ? 'border-[#18181b]' : 'border-[#6e6e73]'
+          }`}
+        >
+          <span className={`h-[1.5px] w-[12px] rounded-[0.5px] ${barStrong}`} />
+          <span className={`h-[1.5px] w-[18px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+      )}
+    </span>
+  );
+}
+
+function TablePreview({ id, active }: { id: TablePresetId; active: boolean }) {
+  const line = active ? 'border-[#18181b]/55' : 'border-[#b4b4ae]';
+  const lineStrong = active ? 'border-[#18181b]' : 'border-[#6e6e73]';
+  const barStrong = active ? 'bg-[#18181b]' : 'bg-[#6e6e73]';
+  const barSoft = active ? 'bg-[#18181b]/28' : 'bg-[#6e6e73]/28';
+
+  if (id === 'hairline-rows') {
+    return (
+      <span
+        aria-hidden="true"
+        className={`inline-flex h-[18px] w-[28px] shrink-0 flex-col border-y bg-white ${lineStrong}`}
+      >
+        <span className={`flex flex-1 items-center justify-between border-b px-[2.5px] ${line}`}>
+          <span className={`h-[1.5px] w-[8px] rounded-[0.5px] ${barStrong}`} />
+          <span className={`h-[1.5px] w-[4px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+        <span className={`flex flex-1 items-center justify-between border-b px-[2.5px] ${line}`}>
+          <span className={`h-[1.5px] w-[11px] rounded-[0.5px] ${barSoft}`} />
+          <span className={`h-[1.5px] w-[4px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+        <span className="flex flex-1 items-center justify-between px-[2.5px]">
+          <span className={`h-[1.5px] w-[7px] rounded-[0.5px] ${barSoft}`} />
+          <span className={`h-[1.5px] w-[4px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+      </span>
+    );
   }
+
+  if (id === 'zebra-striped') {
+    const band = active ? 'bg-[#dcdcd6]' : 'bg-[#e6e6e1]';
+    return (
+      <span
+        aria-hidden="true"
+        className="inline-flex h-[18px] w-[28px] shrink-0 flex-col overflow-hidden rounded-[2px] border border-[#d4d4d0] bg-white"
+      >
+        <span className={`flex flex-1 items-center px-[2.5px] ${band}`}>
+          <span className={`h-[1.5px] w-[10px] rounded-[0.5px] ${barStrong}`} />
+        </span>
+        <span className="flex flex-1 items-center px-[2.5px] bg-white">
+          <span className={`h-[1.5px] w-[13px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+        <span className={`flex flex-1 items-center px-[2.5px] ${band}`}>
+          <span className={`h-[1.5px] w-[8px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+      </span>
+    );
+  }
+
+  if (id === 'bordered-grid') {
+    const gridBg = active ? 'bg-[#18181b]/55' : 'bg-[#a1a1aa]';
+    const headerCell = active ? 'bg-[#e4e4df]' : 'bg-[#ededeb]';
+    return (
+      <span
+        aria-hidden="true"
+        className={`inline-grid h-[18px] w-[28px] shrink-0 grid-cols-3 grid-rows-3 gap-px overflow-hidden rounded-[1.5px] border p-0 ${gridBg} ${
+          active ? 'border-[#18181b]/65' : 'border-[#a1a1aa]'
+        }`}
+      >
+        <span className={headerCell} />
+        <span className={headerCell} />
+        <span className={headerCell} />
+        <span className="bg-white" />
+        <span className="bg-white" />
+        <span className="bg-white" />
+        <span className="bg-white" />
+        <span className="bg-white" />
+        <span className="bg-white" />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex h-[18px] w-[28px] shrink-0 flex-col justify-between"
+    >
+      <span className={`flex h-[4.5px] w-full items-center justify-between rounded-[1.5px] border bg-white px-[2.5px] ${line}`}>
+        <span className={`h-[1.5px] w-[9px] rounded-[0.5px] ${barStrong}`} />
+        <span className={`h-[1.5px] w-[3px] rounded-[0.5px] ${barSoft}`} />
+      </span>
+      <span className={`flex h-[4.5px] w-full items-center justify-between rounded-[1.5px] border bg-white px-[2.5px] ${line}`}>
+        <span className={`h-[1.5px] w-[11px] rounded-[0.5px] ${barSoft}`} />
+        <span className={`h-[1.5px] w-[3px] rounded-[0.5px] ${barSoft}`} />
+      </span>
+      <span className={`flex h-[4.5px] w-full items-center justify-between rounded-[1.5px] border bg-white px-[2.5px] ${line}`}>
+        <span className={`h-[1.5px] w-[7px] rounded-[0.5px] ${barSoft}`} />
+        <span className={`h-[1.5px] w-[3px] rounded-[0.5px] ${barSoft}`} />
+      </span>
+    </span>
+  );
 }
 
 function getInitialIsDesktop(): boolean {
@@ -299,6 +515,9 @@ export function SidebarControls({
 
   const modeColors = config.colors[config.previewMode];
   const activeAccent = modeColors.accent.toUpperCase();
+  const activeSwatch = ACCENT_SWATCHES.find(
+    (sw) => (config.previewMode === 'light' ? sw.light : sw.dark).toUpperCase() === activeAccent
+  );
   const activeAddon = getDomainAddon(config.activeAddonSlug);
   const defaultRules = ANTI_TASTE_RULES.filter((r) => r.defaultEnabled);
   const optionalRules = ANTI_TASTE_RULES.filter((r) => !r.defaultEnabled);
@@ -326,9 +545,9 @@ export function SidebarControls({
           mobileOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        {/* Docked Rail Header: Kit Switcher + Reset + Surface|Style|Rules */}
-        <div className="shrink-0 border-b border-[#efefec] px-4 pt-3 pb-3">
-          <div className="mb-2.5 flex items-center gap-1.5">
+        {/* Docked Rail Header: Full-width Kit Switcher + Undo/Redo/Reset micro-row + Surface|Style|Rules */}
+        <div className="shrink-0 border-b border-[#efefec] px-3.5 pt-2.5 pb-2.5">
+          <div className="flex items-center gap-1.5">
             <div ref={kitPopoverRef} className="relative min-w-0 flex-1">
               <button
                 type="button"
@@ -338,14 +557,14 @@ export function SidebarControls({
                 className="pressable flex h-8 w-full items-center justify-between gap-2 rounded-[9px] border border-[#eaeae7] bg-[#f7f7f5] px-2.5 text-left hover:bg-[#f0f0ee] cursor-pointer"
               >
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <span className="text-[11.5px] font-medium text-[#6e6e73]">Kit</span>
+                  <span className="shrink-0 text-[11px] font-medium text-[#6e6e73]">Kit</span>
                   <span className="truncate text-[13px] font-medium text-[#18181b]">
                     {activeKit ? activeKit.name : 'Custom'}
                   </span>
                   {isDirty && (
                     <span
                       aria-label="Modified from kit"
-                      className="h-1 w-1 shrink-0 rounded-full bg-[#18181b]"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#18181b]"
                     />
                   )}
                 </span>
@@ -360,8 +579,8 @@ export function SidebarControls({
                 <div
                   role="menu"
                   aria-label="Switch starter kit"
-                  style={{ transformOrigin: 'top right' }}
-                  className="popover-enter absolute right-0 top-9 z-30 max-h-[420px] w-[min(264px,calc(100vw-48px))] overflow-y-auto rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
+                  style={{ transformOrigin: 'top center' }}
+                  className="popover-enter absolute left-0 top-9 z-30 max-h-[420px] w-[min(264px,calc(100vw-48px))] lg:w-full overflow-y-auto rounded-xl border border-[#e5e5e2] bg-white py-1 shadow-[0_14px_34px_-14px_rgba(24,24,27,0.2)]"
                 >
                   <form
                     onSubmit={(e) => {
@@ -504,51 +723,53 @@ export function SidebarControls({
 
             <button
               type="button"
-              disabled={!canUndo}
-              onClick={onUndo}
-              title="Undo (Ctrl+Z)"
-              aria-label="Undo change"
-              className="pressable inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
-            >
-              <Undo2 className="h-3.5 w-3.5" />
-            </button>
-
-            <button
-              type="button"
-              disabled={!canRedo}
-              onClick={onRedo}
-              title="Redo (Ctrl+Shift+Z)"
-              aria-label="Redo change"
-              className="pressable inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
-            >
-              <Redo2 className="h-3.5 w-3.5" />
-            </button>
-
-            <button
-              type="button"
-              disabled={!isDirty}
-              onClick={onReset}
-              title={isDirty ? 'Reset to kit defaults' : 'Matches kit defaults'}
-              aria-label="Reset to kit defaults"
-              className="pressable relative inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-[8px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              {isDirty && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-[#18181b]"
-                />
-              )}
-            </button>
-
-            <button
-              type="button"
               onClick={onCloseMobile}
               aria-label="Close panel"
               className="pressable inline-flex lg:hidden h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-[#eaeae7] bg-white text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
+          </div>
+
+          <div className="mt-1.5 mb-2 flex h-6 items-center justify-between gap-2 px-0.5">
+            <span className="truncate text-[11px] text-[#6e6e73]">
+              {isDirty ? 'Modified' : activeKit ? 'Matches kit' : 'Custom setup'}
+            </span>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                disabled={!canUndo}
+                onClick={onUndo}
+                title="Undo (Ctrl+Z)"
+                aria-label="Undo change"
+                className="pressable inline-flex h-6 w-6 items-center justify-center rounded-[6px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+              >
+                <Undo2 className="h-3 w-3" />
+              </button>
+
+              <button
+                type="button"
+                disabled={!canRedo}
+                onClick={onRedo}
+                title="Redo (Ctrl+Shift+Z)"
+                aria-label="Redo change"
+                className="pressable inline-flex h-6 w-6 items-center justify-center rounded-[6px] border border-[#eaeae7] bg-white text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+              >
+                <Redo2 className="h-3 w-3" />
+              </button>
+
+              <button
+                type="button"
+                disabled={!isDirty}
+                onClick={onReset}
+                title={isDirty ? 'Reset to kit defaults' : 'Matches kit defaults'}
+                aria-label="Reset to kit defaults"
+                className="pressable inline-flex h-6 items-center gap-1 rounded-[6px] border border-[#eaeae7] bg-white px-2 text-[11px] font-medium text-[#18181b] hover:bg-[#f5f5f4] disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+              >
+                <RotateCcw className="h-2.5 w-2.5" />
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
 
           <div
@@ -591,35 +812,30 @@ export function SidebarControls({
         </div>
 
         {/* Scrollable Inspector Body */}
-        <div data-testid="sidebar-scroll-body" className="flex-1 overflow-y-auto px-4 py-3.5">
+        <div data-testid="sidebar-scroll-body" className="flex-1 overflow-y-auto px-3.5 py-3.5">
           {tab === 'surface' && (
             <div className="space-y-5">
               <section>
                 <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Navigation</div>
                 <div className="space-y-0.5">
                   {SIDEBAR_PRESETS.map((preset) => {
-                    const Icon = sidebarIcon(preset.id);
                     const active = config.sidebar === preset.id;
                     return (
                       <button
                         key={preset.id}
                         type="button"
                         onClick={() => onChange((prev) => ({ ...prev, sidebar: preset.id }))}
-                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
+                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2 text-[13px] cursor-pointer ${
                           active
                             ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
                             : 'text-[#18181b] hover:bg-[#f7f7f5]'
                         }`}
                       >
-                        <span className="flex items-center gap-2.5">
-                          <Icon
-                            className={`h-4 w-4 stroke-[1.7] ${
-                              active ? 'text-[#18181b]' : 'text-[#6e6e73]'
-                            }`}
-                          />
-                          {preset.shortLabel}
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <NavigationPreview id={preset.id} active={active} />
+                          <span className="truncate">{preset.shortLabel}</span>
                         </span>
-                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
                       </button>
                     );
                   })}
@@ -638,21 +854,17 @@ export function SidebarControls({
                         key={preset.id}
                         type="button"
                         onClick={() => onChange((prev) => ({ ...prev, card: preset.id }))}
-                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
+                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2 text-[13px] cursor-pointer ${
                           active
                             ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
                             : 'text-[#18181b] hover:bg-[#f7f7f5]'
                         }`}
                       >
-                        <span className="flex items-center gap-2.5">
-                          <Square
-                            className={`h-3.5 w-3.5 stroke-[1.7] ${
-                              active ? 'text-[#18181b]' : 'text-[#6e6e73]'
-                            }`}
-                          />
-                          {preset.shortLabel}
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <CardPreview id={preset.id} active={active} />
+                          <span className="truncate">{preset.shortLabel}</span>
                         </span>
-                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
                       </button>
                     );
                   })}
@@ -671,21 +883,17 @@ export function SidebarControls({
                         key={preset.id}
                         type="button"
                         onClick={() => onChange((prev) => ({ ...prev, table: preset.id }))}
-                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
+                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2 text-[13px] cursor-pointer ${
                           active
                             ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
                             : 'text-[#18181b] hover:bg-[#f7f7f5]'
                         }`}
                       >
-                        <span className="flex items-center gap-2.5">
-                          <Table2
-                            className={`h-3.5 w-3.5 stroke-[1.7] ${
-                              active ? 'text-[#18181b]' : 'text-[#6e6e73]'
-                            }`}
-                          />
-                          {preset.shortLabel}
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <TablePreview id={preset.id} active={active} />
+                          <span className="truncate">{preset.shortLabel}</span>
                         </span>
-                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
                       </button>
                     );
                   })}
@@ -757,24 +965,37 @@ export function SidebarControls({
                         key={fp.id}
                         type="button"
                         onClick={() => onChange((prev) => ({ ...prev, fontPairing: fp.id }))}
-                        className={`pressable flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left cursor-pointer ${
+                        className={`pressable flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left cursor-pointer ${
                           active
                             ? 'bg-[#f0f0ee] text-[#18181b]'
                             : 'text-[#18181b] hover:bg-[#f7f7f5]'
                         }`}
                       >
-                        <div>
-                          <div
-                            className="text-[14px] font-medium leading-tight"
-                            style={{ fontFamily: fp.headingCss }}
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border text-[13px] leading-none ${
+                              active
+                                ? 'border-[#18181b]/20 bg-white text-[#18181b]'
+                                : 'border-[#eaeae7] bg-[#f7f7f5] text-[#18181b]'
+                            }`}
+                            style={{ fontFamily: fp.headingCss, letterSpacing: fp.headingTracking }}
                           >
-                            {fp.headingFont}
-                          </div>
-                          <div className="mt-0.5 text-[11.5px] text-[#6e6e73]">
-                            {fp.bodyFont} &amp; {fp.monoFont}
+                            Aa
+                          </span>
+                          <div className="min-w-0">
+                            <div
+                              className="truncate text-[13.5px] font-medium leading-tight"
+                              style={{ fontFamily: fp.headingCss, letterSpacing: fp.headingTracking }}
+                            >
+                              {fp.headingFont}
+                            </div>
+                            <div className="mt-0.5 truncate text-[10.5px] text-[#6e6e73]">
+                              {fp.bodyFont} · {fp.monoFont}
+                            </div>
                           </div>
                         </div>
-                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
                       </button>
                     );
                   })}
@@ -815,30 +1036,30 @@ export function SidebarControls({
                         key={pal.id}
                         type="button"
                         onClick={() => selectBuiltInPalette(pal.id)}
-                        className={`pressable flex h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] cursor-pointer ${
+                        className={`pressable flex h-[34px] w-full items-center justify-between gap-2 rounded-lg px-2 text-[13px] cursor-pointer ${
                           active
                             ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
                             : 'text-[#18181b] hover:bg-[#f7f7f5]'
                         }`}
                       >
-                        <span className="flex items-center gap-2.5">
-                          <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span className="inline-flex shrink-0 items-center gap-0.5" aria-hidden="true">
                             <span
-                              className="h-3 w-3 rounded-full border border-black/15"
+                              className="h-3 w-3 rounded-full border border-[#18181b]/15"
                               style={{ backgroundColor: pc.bg }}
                             />
                             <span
-                              className="h-3 w-3 rounded-full border border-black/15"
+                              className="h-3 w-3 rounded-full border border-[#18181b]/15"
                               style={{ backgroundColor: pc.text }}
                             />
                             <span
-                              className="h-3 w-3 rounded-full border border-black/15"
+                              className="h-3 w-3 rounded-full border border-[#18181b]/15"
                               style={{ backgroundColor: pc.accent }}
                             />
                           </span>
-                          <span>{pal.name}</span>
+                          <span className="truncate">{pal.name}</span>
                         </span>
-                        {active && <Check className="h-3.5 w-3.5 text-[#18181b]" />}
+                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
                       </button>
                     );
                   })}
@@ -849,9 +1070,14 @@ export function SidebarControls({
                     Colors locked to imported globals.css
                   </p>
                 ) : (
-                  <div className="mt-2 flex h-8 items-center justify-between px-1">
-                    <span className="text-[12px] font-medium text-[#6e6e73]">Accent</span>
-                    <div className="flex items-center gap-0.5">
+                  <div className="mt-2.5 px-1">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="text-[12px] font-medium text-[#6e6e73]">Accent</span>
+                      <span className="text-[11px] text-[#6e6e73]">
+                        {activeSwatch ? activeSwatch.name : activeAccent}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
                       {ACCENT_SWATCHES.map((sw) => {
                         const hex = config.previewMode === 'light' ? sw.light : sw.dark;
                         const active = activeAccent === hex.toUpperCase();
@@ -868,14 +1094,14 @@ export function SidebarControls({
                               className={`flex h-5 w-5 items-center justify-center rounded-full border ${
                                 active
                                   ? 'border-[#18181b] ring-2 ring-[#18181b]/20'
-                                  : 'border-black/15'
+                                  : 'border-[#18181b]/15'
                               }`}
                               style={{ backgroundColor: hex }}
                             >
                               {active && (
                                 <Check
                                   className={`h-2.5 w-2.5 stroke-[3] ${
-                                    sw.id === 'ink' && config.previewMode === 'dark'
+                                    config.previewMode === 'dark'
                                       ? 'text-[#18181b]'
                                       : 'text-white'
                                   }`}
@@ -1202,7 +1428,7 @@ export function SidebarControls({
         </div>
 
         {/* Docked Rail Footer */}
-        <div className="shrink-0 border-t border-[#efefec] px-4 py-2.5">
+        <div className="shrink-0 border-t border-[#efefec] px-3.5 py-2.5">
           <button
             type="button"
             onClick={onOpenExport}
