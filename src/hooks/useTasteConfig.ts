@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { DEFAULT_CONFIG, type TasteConfig } from '../presets';
+import {
+  getBlockVariant,
+  isSingleActiveSlot,
+  DEFAULT_CONFIG,
+  type TasteConfig,
+} from '../presets';
 import { formatHashRoute, parseHashRoute } from '../core/routeCodec';
 import {
   getEffectiveBannedRuleIds,
@@ -41,7 +46,7 @@ function writeLocalCustomBans(bans: string[]): void {
 }
 
 function getDefaultBaseConfig(): TasteConfig {
-  const flagship = getStarterKit('monochrome-studio') ?? STARTER_KITS[0] ?? null;
+  const flagship = getStarterKit('pumice-desk') ?? STARTER_KITS[0] ?? null;
   if (flagship) return kitToTasteConfig(flagship);
   return structuredClone(DEFAULT_CONFIG);
 }
@@ -227,8 +232,14 @@ export function useTasteConfig(syncToUrl = true) {
         if (curr.includes(blockId)) {
           return { ...prev, selectedBlocks: curr.filter((id) => id !== blockId) };
         }
-        if (curr.length >= MAX_SELECTED_BLOCKS) return prev;
-        return { ...prev, selectedBlocks: sanitizeSelectedBlocks([...curr, blockId]) };
+        const targetVariant = getBlockVariant(blockId);
+        let nextList = curr;
+        if (targetVariant && isSingleActiveSlot(targetVariant.category)) {
+          nextList = curr.filter((id) => getBlockVariant(id)?.category !== targetVariant.category);
+        } else if (curr.length >= MAX_SELECTED_BLOCKS) {
+          return prev;
+        }
+        return { ...prev, selectedBlocks: sanitizeSelectedBlocks([...nextList, blockId]) };
       });
     },
     [setConfig]

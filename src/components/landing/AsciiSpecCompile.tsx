@@ -24,11 +24,11 @@ export function AsciiSpecCompile({ onOpenWorkbench }: AsciiSpecCompileProps) {
   const [inView, setInView] = useState(false);
 
   const specFiles = useMemo(() => {
-    const flagship = getStarterKit('monochrome-studio');
+    const flagship = getStarterKit('pumice-desk');
     const cfg = flagship ? kitToTasteConfig(flagship) : DEFAULT_CONFIG;
-    const skillFull = compileSkillMd(cfg, { kitName: flagship?.name ?? 'Monochrome Studio' }).trimEnd();
+    const skillFull = compileSkillMd(cfg, { kitName: flagship?.name ?? 'Pumice Desk' }).trimEnd();
     const skillLines = skillFull.split('\n').length;
-    const designFull = compileDesignMd(cfg, { kitName: flagship?.name ?? 'Monochrome Studio' })
+    const designFull = compileDesignMd(cfg, { kitName: flagship?.name ?? 'Pumice Desk' })
       .trimEnd()
       .split('\n')
       .slice(0, 26)

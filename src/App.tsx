@@ -425,6 +425,7 @@ export default function App() {
           {/* 3-Pane Website Creator Studio: Left Component Library | Center Live Stage | Right Style Inspector */}
           <div className="flex min-h-0 flex-1 overflow-hidden">
             <ComponentLibraryRail
+              config={config}
               selectedBlocks={sanitizeSelectedBlocks(config.selectedBlocks)}
               activeBlockId={activeBlockId}
               studioMode={studioMode}

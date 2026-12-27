@@ -217,7 +217,7 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                 }}
               >
                 <div className="flex items-center gap-5 text-[12.5px]">
-                  <span className="font-semibold">Atelier</span>
+                  <span className="font-semibold">Penwith</span>
                   <span
                     className="rounded-md px-2 py-1 font-medium"
                     style={{ backgroundColor: mutedBg }}
@@ -228,7 +228,7 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                   <span style={{ color: mutedInk }}>Settings</span>
                 </div>
                 <span className="text-[11.5px]" style={{ color: mutedInk }}>
-                  Rose Li
+                  Nadia Okafor
                 </span>
               </div>
             )}
@@ -249,9 +249,9 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                           className="flex h-5 w-5 items-center justify-center rounded-[5px] text-[10px] font-semibold"
                           style={{ backgroundColor: accentBg, color: accentFg }}
                         >
-                          A
+                          P
                         </span>
-                        <span className="text-[13.5px] font-semibold">Atelier</span>
+                        <span className="text-[13.5px] font-semibold">Penwith</span>
                       </div>
                       <Search className="h-3.5 w-3.5" style={{ color: mutedInk }} />
                     </div>
@@ -283,7 +283,7 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                     className="pt-3 text-[11.5px]"
                     style={{ borderTop: `1px solid ${borderCol}`, color: mutedInk }}
                   >
-                    Rose Li · Product lead
+                    Nadia Okafor · Product lead
                   </div>
                 </div>
               )}
@@ -347,9 +347,9 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
                 {/* Closing This Week Rows */}
                 <div className="mt-4 space-y-2">
                   {[
-                    { name: 'Nordic Pay', stage: 'Contract review', val: '$24,000', due: 'Today' },
-                    { name: 'Linear Ops', stage: 'Proposal sent', val: '$18,500', due: 'Thu' },
-                    { name: 'Kestrel Cloud', stage: 'Security audit', val: '$14,200', due: 'Fri' },
+                    { name: 'Bremner Paper', stage: 'Contract review', val: '$24,600', due: 'Today' },
+                    { name: 'Ostenberg Mill', stage: 'Proposal sent', val: '$18,200', due: 'Thu' },
+                    { name: 'Haldor Freight', stage: 'Security audit', val: '$13,800', due: 'Fri' },
                   ].map((item) => (
                     <div
                       key={item.name}
