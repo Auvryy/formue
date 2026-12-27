@@ -18,6 +18,7 @@ import { SiteFooter } from './SiteFooter';
 
 interface KitsGalleryProps {
   user: DemoUser | null;
+  specBagCount?: number;
   onGoHome: () => void;
   onGoWorkbench: () => void;
   onGoKits: () => void;
@@ -25,6 +26,9 @@ interface KitsGalleryProps {
   onGoAccount: () => void;
   onGoPrivacy: () => void;
   onOpenAuth: () => void;
+  onOpenCommandPalette?: () => void;
+  onOpenSpecBag?: () => void;
+  onOpenExport?: () => void;
   onInspectKit: (kit: TasteKitV1) => void;
   onGrabKit: (kit: TasteKitV1) => void;
   onCustomizeKit: (kit: TasteKitV1) => void;
@@ -75,6 +79,7 @@ interface RankedKitEntry {
 
 export function KitsGallery({
   user,
+  specBagCount,
   onGoHome,
   onGoWorkbench,
   onGoKits,
@@ -82,6 +87,9 @@ export function KitsGallery({
   onGoAccount,
   onGoPrivacy,
   onOpenAuth,
+  onOpenCommandPalette,
+  onOpenSpecBag,
+  onOpenExport,
   onInspectKit,
   onGrabKit,
   onCustomizeKit,
@@ -93,7 +101,6 @@ export function KitsGallery({
   const [query, setQuery] = useState('');
   const [communityKits, setCommunityKits] = useState<CommunityKitItem[]>([]);
 
-  // Inline Taste Finder state (zero-modal, collapsible, skippable)
   const [finderOpen, setFinderOpen] = useState(false);
   const [tasteBuilding, setTasteBuilding] = useState<KitArchetype | null>(null);
   const [tasteAtmosphere, setTasteAtmosphere] = useState<KitWarmth | null>(null);
@@ -226,21 +233,25 @@ export function KitsGallery({
       <AppHeader
         activeView="kits"
         user={user}
+        specBagCount={specBagCount}
         onGoHome={onGoHome}
         onGoWorkbench={onGoWorkbench}
         onGoKits={onGoKits}
         onGoSubmit={onGoSubmit}
         onGoAccount={onGoAccount}
         onOpenAuth={onOpenAuth}
+        onOpenCommandPalette={onOpenCommandPalette}
+        onOpenSpecBag={onOpenSpecBag}
+        onOpenExport={onOpenExport}
       />
 
-      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-8 sm:px-8 sm:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e7e7e4] pb-7">
+      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 sm:px-8 sm:py-9">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e7e7e4] pb-5">
           <div className="max-w-xl">
-            <h1 className="font-wordmark text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-[#18181b] sm:text-[44px]">
+            <h1 className="font-wordmark text-[30px] font-medium leading-[1.08] tracking-[-0.025em] text-[#18181b] sm:text-[38px]">
               Starter kits
             </h1>
-            <p className="mt-2 text-[15px] leading-[1.6] text-[#63636b]">
+            <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[#63636b]">
               Calibrated application archetypes verified for dual-mode WCAG 2.1 AA contrast. Grab any spec immediately or customize it in the workbench.
             </p>
           </div>
@@ -255,7 +266,6 @@ export function KitsGallery({
           </button>
         </div>
 
-        {/* Collapsible zero-modal inline Taste Finder strip */}
         {directoryTab === 'curated' && (
           <div className="mt-5 rounded-2xl border border-[#e7e7e4] bg-white">
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
@@ -438,7 +448,6 @@ export function KitsGallery({
           </div>
         )}
 
-        {/* Directory Controls Bar: Curated | Add-ons | Community + Search + Light/Dark Preview Toggle */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -540,7 +549,6 @@ export function KitsGallery({
           )}
         </div>
 
-        {/* Archetype filter pills — hidden while Find your style is open to avoid duplicating choices */}
         {directoryTab === 'curated' && !finderOpen && (
           <div
             role="group"

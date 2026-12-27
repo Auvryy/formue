@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Search, ShoppingBag, SlidersHorizontal } from 'lucide-react';
 import type { AppView } from '../core/routeCodec';
 
@@ -43,21 +44,31 @@ export function AppHeader({
   onOpenExport,
   onOpenMobileControls,
 }: AppHeaderProps) {
+  const prevBagCountRef = useRef(specBagCount);
+  const [bagBumpKey, setBagBumpKey] = useState(0);
+  const [bagAnimating, setBagAnimating] = useState(false);
+
+  useEffect(() => {
+    if (specBagCount > prevBagCountRef.current) {
+      setBagBumpKey((k) => k + 1);
+      setBagAnimating(true);
+      const timer = window.setTimeout(() => setBagAnimating(false), 650);
+      prevBagCountRef.current = specBagCount;
+      return () => window.clearTimeout(timer);
+    }
+    prevBagCountRef.current = specBagCount;
+  }, [specBagCount]);
+
   const handleNav = (id: 'workbench' | 'kits' | 'submit') => {
     if (id === 'workbench') onGoWorkbench();
     else if (id === 'kits') onGoKits();
     else onGoSubmit();
   };
 
-  const visibleNavItems = activeView === 'workbench'
-    ? NAV_ITEMS
-    : NAV_ITEMS.filter((item) => item.id !== 'workbench');
-
   return (
     <header className="sticky top-0 z-30 w-full border-b border-[#e7e7e4] bg-white">
-      <div className="flex h-[52px] w-full items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-5">
-        {/* Left: Brand + Primary Nav */}
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <div className="flex h-[52px] w-full items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-4 md:grid md:grid-cols-[1fr_minmax(180px,440px)_1fr] md:items-center md:gap-3 lg:px-5">
+        <div className="flex shrink-0 items-center gap-2 md:justify-self-start lg:gap-3">
           <button
             type="button"
             onClick={onGoHome}
@@ -66,21 +77,21 @@ export function AppHeader({
           >
             <svg
               viewBox="0 0 24 24"
-              className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px] text-[#18181b]"
+              className="h-[16px] w-[16px] sm:h-[18px] sm:w-[18px] text-[#18181b]"
               fill="currentColor"
               aria-hidden="true"
             >
               <path d="M4 5.5C4 4.67 4.67 4 5.5 4h13c.83 0 1.5.67 1.5 1.5S19.33 7 18.5 7H7v4h8.5c.83 0 1.5.67 1.5 1.5S16.33 14 15.5 14H7v4.5c0 .83-.67 1.5-1.5 1.5S4 19.33 4 18.5v-13Z" />
             </svg>
-            <span className="font-wordmark text-[17.5px] sm:text-[19px] font-semibold leading-none tracking-[-0.02em]">
+            <span className="font-wordmark text-[16.5px] sm:text-[19px] font-semibold leading-none tracking-[-0.02em]">
               formue
             </span>
           </button>
 
           <span className="hidden md:inline h-4 w-px bg-[#e7e7e4]" aria-hidden="true" />
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
-            {visibleNavItems.map((item) => {
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-0.5 lg:gap-1">
+            {NAV_ITEMS.map((item) => {
               const active = activeView === item.id;
               return (
                 <button
@@ -88,7 +99,7 @@ export function AppHeader({
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => handleNav(item.id)}
-                  className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium cursor-pointer ${
+                  className={`whitespace-nowrap rounded-lg px-2 py-1.5 text-[12.5px] lg:px-2.5 lg:text-[13px] font-medium cursor-pointer ${
                     active
                       ? 'bg-[#f2f2f0] text-[#18181b]'
                       : 'text-[#6e6e73] hover:bg-[#f7f7f5] hover:text-[#18181b]'
@@ -101,25 +112,46 @@ export function AppHeader({
           </nav>
         </div>
 
-        {/* Right: Quick Command + Sign in / Account + Spec Bag + Export + Mobile Right Controls */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="hidden sm:flex min-w-0 flex-1 items-center justify-center md:w-full">
           {onOpenCommandPalette && (
             <button
               type="button"
               onClick={onOpenCommandPalette}
+              title="Quick search (Ctrl+K)"
               aria-label="Open quick command palette"
-              className="pressable hidden sm:inline-flex h-8 items-center gap-2 rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-2.5 text-[12px] text-[#6e6e73] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
+              className="group pressable relative hidden sm:flex h-8 w-full max-w-[440px] items-center gap-2 rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-2.5 text-left text-[12.5px] text-[#6e6e73] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
             >
-              <Search className="h-3.5 w-3.5" />
-              <kbd className="font-code text-[10.5px]">Ctrl+K</kbd>
+              <Search className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Search kits, blocks, actions…</span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-full z-40 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#18181b] px-2 py-1 font-code text-[10.5px] font-medium text-white opacity-0 shadow-[0_6px_16px_-6px_rgba(24,24,27,0.35)] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
+                Ctrl+K
+              </span>
             </button>
           )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 md:justify-self-end lg:gap-2">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              title="Quick search (Ctrl+K)"
+              aria-label="Open quick command palette"
+              className="pressable inline-flex sm:hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#e5e5e2] bg-[#fafaf9] text-[#6e6e73] hover:bg-[#f2f2f0] hover:text-[#18181b] cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5" />
+            </button>
+          )}
+
           {user ? (
             <button
               type="button"
               onClick={onGoAccount}
               aria-current={activeView === 'account' ? 'page' : undefined}
-              className={`pressable inline-flex h-8 items-center gap-1.5 sm:gap-2 rounded-lg border px-2 sm:px-2.5 text-[12px] sm:text-[12.5px] font-medium cursor-pointer ${
+              className={`pressable inline-flex h-8 items-center gap-1.5 sm:gap-2 rounded-lg border px-1.5 sm:px-2.5 text-[12px] sm:text-[12.5px] font-medium cursor-pointer ${
                 activeView === 'account'
                   ? 'border-[#18181b] bg-[#f5f5f4] text-[#18181b]'
                   : 'border-[#e5e5e2] bg-white text-[#18181b] hover:bg-[#f5f5f4]'
@@ -143,13 +175,15 @@ export function AppHeader({
             </button>
           )}
 
-          {activeView === 'workbench' && onOpenSpecBag && (
+          {onOpenSpecBag && (
             <button
               type="button"
               onClick={onOpenSpecBag}
               data-testid="header-spec-bag-btn"
               aria-label={`Open Spec Bag (${specBagCount} selected)`}
-              className="pressable inline-flex h-8 items-center gap-1 sm:gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-2 sm:px-2.5 text-[12px] sm:text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer"
+              className={`pressable relative inline-flex h-8 items-center gap-1 sm:gap-1.5 rounded-lg border border-[#e5e5e2] bg-white px-1.5 sm:px-2.5 text-[12px] sm:text-[12.5px] font-medium text-[#18181b] hover:bg-[#f5f5f4] cursor-pointer ${
+                bagAnimating ? 'bag-pop' : ''
+              }`}
             >
               <ShoppingBag className="h-3.5 w-3.5 text-[#6e6e73]" />
               <span className="hidden sm:inline">Spec</span>
@@ -162,19 +196,32 @@ export function AppHeader({
               >
                 {specBagCount}
               </span>
+              {bagAnimating && (
+                <span
+                  key={bagBumpKey}
+                  aria-hidden="true"
+                  className="bag-float-up pointer-events-none absolute -top-2 right-1 rounded-full bg-[#18181b] px-1.5 py-0.5 font-code text-[10px] font-semibold leading-none text-white"
+                >
+                  +1
+                </span>
+              )}
             </button>
           )}
 
-          {activeView === 'workbench' && onOpenExport ? (
+          {onOpenExport ? (
             <button
               type="button"
               onClick={onOpenExport}
-              className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#18181b] px-2.5 sm:px-3 text-[12px] sm:text-[12.5px] font-medium text-white hover:bg-[#27272a] cursor-pointer whitespace-nowrap"
+              title="Export SKILL.md (Ctrl+E)"
+              className="group pressable relative inline-flex h-8 items-center rounded-lg bg-[#18181b] px-2.5 sm:px-3 text-[12px] sm:text-[12.5px] font-medium text-white hover:bg-[#27272a] cursor-pointer whitespace-nowrap"
             >
               <span>Export</span>
-              <kbd className="font-code hidden sm:inline text-[10.5px] font-normal text-white/75">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-full z-40 mt-1.5 whitespace-nowrap rounded-md bg-[#18181b] px-2 py-1 font-code text-[10.5px] font-medium text-white opacity-0 shadow-[0_6px_16px_-6px_rgba(24,24,27,0.35)] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              >
                 Ctrl+E
-              </kbd>
+              </span>
             </button>
           ) : (
             <button
@@ -201,12 +248,11 @@ export function AppHeader({
         </div>
       </div>
 
-      {/* Compact Mobile Navigation Row (<md) so every route is 1-tap navigable on 375px */}
       <nav
         aria-label="Mobile navigation"
         className="flex md:hidden items-center gap-1 border-t border-[#efefec] bg-[#fafaf9] px-3 py-1.5"
       >
-        {visibleNavItems.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const active = activeView === item.id;
           return (
             <button

@@ -15,6 +15,7 @@ import { SiteFooter } from './SiteFooter';
 interface CreatorProfilePageProps {
   handle: string;
   user: LiveUser | null;
+  specBagCount?: number;
   onGoHome: () => void;
   onGoWorkbench: () => void;
   onGoKits: () => void;
@@ -22,6 +23,9 @@ interface CreatorProfilePageProps {
   onGoAccount: () => void;
   onGoPrivacy: () => void;
   onOpenAuth: () => void;
+  onOpenCommandPalette?: () => void;
+  onOpenSpecBag?: () => void;
+  onOpenExport?: () => void;
   onInspectKit: (kit: TasteKitV1) => void;
   onGrabKit: (kit: TasteKitV1) => void;
   onCustomizeKit: (kit: TasteKitV1) => void;
@@ -30,6 +34,7 @@ interface CreatorProfilePageProps {
 export function CreatorProfilePage({
   handle,
   user,
+  specBagCount,
   onGoHome,
   onGoWorkbench,
   onGoKits,
@@ -37,6 +42,9 @@ export function CreatorProfilePage({
   onGoAccount,
   onGoPrivacy,
   onOpenAuth,
+  onOpenCommandPalette,
+  onOpenSpecBag,
+  onOpenExport,
   onInspectKit,
   onGrabKit,
   onCustomizeKit,
@@ -80,12 +88,16 @@ export function CreatorProfilePage({
       <AppHeader
         activeView="creator"
         user={user}
+        specBagCount={specBagCount}
         onGoHome={onGoHome}
         onGoWorkbench={onGoWorkbench}
         onGoKits={onGoKits}
         onGoSubmit={onGoSubmit}
         onGoAccount={onGoAccount}
         onOpenAuth={onOpenAuth}
+        onOpenCommandPalette={onOpenCommandPalette}
+        onOpenSpecBag={onOpenSpecBag}
+        onOpenExport={onOpenExport}
       />
 
       <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 py-10 sm:px-8 sm:py-14">

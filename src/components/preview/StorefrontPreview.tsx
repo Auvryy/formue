@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Search, ShoppingBag, X } from 'lucide-react';
 import { sanitizeSelectedBlocks } from '../../core/schema';
 
@@ -289,6 +289,37 @@ export function StorefrontPreview({
   const [bagOpen, setBagOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [posterOrigin, setPosterOrigin] = useState<'Catalog' | 'Small Batch'>('Catalog');
+  const [bagBurstId, setBagBurstId] = useState<number | null>(null);
+
+  const prevBagCountRef = useRef(bagItems.length);
+  const burstSeqRef = useRef(0);
+  const burstTimerRef = useRef<number | null>(null);
+  const burstRafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (bagItems.length > prevBagCountRef.current) {
+      if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
+      if (burstRafRef.current) window.cancelAnimationFrame(burstRafRef.current);
+      burstSeqRef.current += 1;
+      const nextSeq = burstSeqRef.current;
+      setBagBurstId(null);
+      burstRafRef.current = window.requestAnimationFrame(() => {
+        setBagBurstId(nextSeq);
+        burstTimerRef.current = window.setTimeout(() => {
+          setBagBurstId(null);
+          burstTimerRef.current = null;
+        }, 660);
+      });
+    }
+    prevBagCountRef.current = bagItems.length;
+  }, [bagItems.length]);
+
+  useEffect(() => {
+    return () => {
+      if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
+      if (burstRafRef.current) window.cancelAnimationFrame(burstRafRef.current);
+    };
+  }, []);
 
   const activeCardVariant = specCard;
 
@@ -351,7 +382,6 @@ export function StorefrontPreview({
         </div>
       )}
 
-      {/* Minimal Storefront Header */}
       <header className="pv-topbar flex h-13 items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-5">
           <div className="flex shrink-0 items-center gap-2">
@@ -394,26 +424,36 @@ export function StorefrontPreview({
           </nav>
         </div>
 
-        <button
-          type="button"
-          data-has-items={bagItems.length > 0 ? 'true' : 'false'}
-          aria-expanded={bagOpen}
-          onClick={() => {
-            if (bagItems.length === 0) {
-              onShowToast('Your bag is empty. Add an object to test the cart flow.');
-              return;
-            }
-            setBagOpen((v) => !v);
-          }}
-          className="pv-bag-pill pressable"
-        >
-          <ShoppingBag className="h-3.5 w-3.5" />
-          <span>Bag</span>
-          <span className="pv-mono">({bagItems.length})</span>
-        </button>
+        <div className="relative inline-flex shrink-0">
+          <button
+            type="button"
+            data-has-items={bagItems.length > 0 ? 'true' : 'false'}
+            aria-expanded={bagOpen}
+            onClick={() => {
+              if (bagItems.length === 0) {
+                onShowToast('Your bag is empty. Add an object to test the cart flow.');
+                return;
+              }
+              setBagOpen((v) => !v);
+            }}
+            className={`pv-bag-pill pressable ${bagBurstId !== null ? 'bag-pop' : ''}`}
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span>Bag</span>
+            <span className="pv-mono">({bagItems.length})</span>
+          </button>
+          {bagBurstId !== null && (
+            <span
+              key={bagBurstId}
+              aria-hidden="true"
+              className="bag-float-up pv-mono pointer-events-none absolute top-0 right-1.5 rounded-full bg-[var(--pv-text)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--pv-bg)]"
+            >
+              +1
+            </span>
+          )}
+        </div>
       </header>
 
-      {/* Expandable Inline Bag Summary */}
       {bagOpen && bagItems.length > 0 && (
         <div className="pv-hairline-bottom bg-[var(--pv-muted)] px-4 py-3 text-[12.5px] sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -454,7 +494,6 @@ export function StorefrontPreview({
       )}
 
       <div className="pv-workspace pv-stack flex-1">
-        {/* Dynamic Hero (follows Spec Bag heroes:* slot) */}
         {specHero === 'heroes:centered-monograph' ? (
           <section className="pv-hero-monograph">
             <span className="pv-eyebrow">Autumn Edition · No. 12</span>
@@ -599,7 +638,6 @@ export function StorefrontPreview({
           </section>
         )}
 
-        {/* Optional Inline Alert */}
         {hasInlineAlert && (
           <div className="pv-block-alert flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px]">
             <div>
@@ -618,7 +656,6 @@ export function StorefrontPreview({
           </div>
         )}
 
-        {/* Search, Category Filter & Inline Card-Variant Switcher */}
         <section className="pv-hairline-top flex flex-col gap-3 pt-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-full max-w-[340px]">
@@ -646,7 +683,6 @@ export function StorefrontPreview({
               )}
             </div>
 
-            {/* Quiet inline card-variant switcher */}
             <div
               role="group"
               aria-label="Preview product card design"
@@ -729,7 +765,6 @@ export function StorefrontPreview({
           )}
         </section>
 
-        {/* Product Grid (switches across ALL 5 variants) */}
         <section>
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-[14px] font-medium">
@@ -908,7 +943,6 @@ export function StorefrontPreview({
               </div>
             </div>
           ) : (
-            /* Default: editorial-portrait */
             <div className={`grid gap-x-5 gap-y-7 ${gridColsClass}`}>
               {filteredItems.map((item) => (
                 <article key={item.id} className="pv-product-portrait">
@@ -938,7 +972,6 @@ export function StorefrontPreview({
           )}
         </section>
 
-        {/* Optional Live-Composed Pricing / Retainer Section */}
         {hasPricingBlock && (
           <section className="pv-divider-top pt-6">
             <h2 className="pv-heading text-[18px] font-semibold">
@@ -1022,7 +1055,6 @@ export function StorefrontPreview({
         )}
       </div>
 
-      {/* Footer */}
       {hasEditorialFooter ? (
         <footer className="pv-divider-top px-6 py-8 text-[12.5px]">
           <div className={`grid grid-cols-2 gap-6 ${isMobileFrame ? '' : 'sm:grid-cols-4'}`}>

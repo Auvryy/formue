@@ -3,6 +3,7 @@ import { SiteFooter } from './SiteFooter';
 
 interface PrivacyPageProps {
   user: DemoUser | null;
+  specBagCount?: number;
   onGoHome: () => void;
   onGoWorkbench: () => void;
   onGoKits: () => void;
@@ -10,10 +11,14 @@ interface PrivacyPageProps {
   onGoAccount: () => void;
   onGoPrivacy: () => void;
   onOpenAuth: () => void;
+  onOpenCommandPalette?: () => void;
+  onOpenSpecBag?: () => void;
+  onOpenExport?: () => void;
 }
 
 export function PrivacyPage({
   user,
+  specBagCount,
   onGoHome,
   onGoWorkbench,
   onGoKits,
@@ -21,18 +26,25 @@ export function PrivacyPage({
   onGoAccount,
   onGoPrivacy,
   onOpenAuth,
+  onOpenCommandPalette,
+  onOpenSpecBag,
+  onOpenExport,
 }: PrivacyPageProps) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-[#f5f5f4] text-[#18181b]">
       <AppHeader
         activeView="privacy"
         user={user}
+        specBagCount={specBagCount}
         onGoHome={onGoHome}
         onGoWorkbench={onGoWorkbench}
         onGoKits={onGoKits}
         onGoSubmit={onGoSubmit}
         onGoAccount={onGoAccount}
         onOpenAuth={onOpenAuth}
+        onOpenCommandPalette={onOpenCommandPalette}
+        onOpenSpecBag={onOpenSpecBag}
+        onOpenExport={onOpenExport}
       />
 
       <main className="mx-auto w-full max-w-[720px] flex-1 px-5 py-12 sm:px-8 sm:py-16">

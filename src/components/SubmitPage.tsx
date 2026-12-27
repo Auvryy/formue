@@ -27,6 +27,7 @@ import { SiteFooter } from './SiteFooter';
 interface SubmitPageProps {
   config: TasteConfig;
   user: LiveUser | null;
+  specBagCount?: number;
   onGoHome: () => void;
   onGoWorkbench: () => void;
   onGoKits: () => void;
@@ -34,6 +35,9 @@ interface SubmitPageProps {
   onGoAccount: () => void;
   onGoPrivacy: () => void;
   onOpenAuth: () => void;
+  onOpenCommandPalette?: () => void;
+  onOpenSpecBag?: () => void;
+  onOpenExport?: () => void;
 }
 
 type SubmitLane = 'kit' | 'addon';
@@ -49,6 +53,7 @@ function slugifyName(name: string): string {
 export function SubmitPage({
   config,
   user,
+  specBagCount,
   onGoHome,
   onGoWorkbench,
   onGoKits,
@@ -56,6 +61,9 @@ export function SubmitPage({
   onGoAccount,
   onGoPrivacy,
   onOpenAuth,
+  onOpenCommandPalette,
+  onOpenSpecBag,
+  onOpenExport,
 }: SubmitPageProps) {
   const baseKit = useMemo(
     () => STARTER_KITS.find((k) => k.slug === config.activeKitSlug) ?? null,
@@ -149,26 +157,29 @@ export function SubmitPage({
       <AppHeader
         activeView="submit"
         user={user}
+        specBagCount={specBagCount}
         onGoHome={onGoHome}
         onGoWorkbench={onGoWorkbench}
         onGoKits={onGoKits}
         onGoSubmit={onGoSubmit}
         onGoAccount={onGoAccount}
         onOpenAuth={onOpenAuth}
+        onOpenCommandPalette={onOpenCommandPalette}
+        onOpenSpecBag={onOpenSpecBag}
+        onOpenExport={onOpenExport}
       />
 
-      <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 py-10 sm:px-8 sm:py-14">
-        <div className="border-b border-[#e7e7e4] pb-7">
-          <h1 className="font-wordmark text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-[#18181b] sm:text-[44px]">
+      <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6 sm:px-8 sm:py-9">
+        <div className="border-b border-[#e7e7e4] pb-5">
+          <h1 className="font-wordmark text-[30px] font-medium leading-[1.08] tracking-[-0.025em] text-[#18181b] sm:text-[38px]">
             Submit to registry
           </h1>
-          <p className="mt-2 max-w-2xl text-[15px] leading-[1.6] text-[#63636b]">
+          <p className="mt-1.5 max-w-2xl text-[14.5px] leading-[1.55] text-[#63636b]">
             Share your calibrated workbench setup as a starter kit (CC0-1.0) or propose a domain add-on for human review.
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Left Column: Live Kit Preview + Real Core Checks */}
+        <div className="mt-6 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start">
           <div className="space-y-4 lg:col-span-5">
             <div className="overflow-hidden rounded-2xl border border-[#e7e7e4] bg-white">
               <KitMiniature kit={candidateKit} />
@@ -272,7 +283,6 @@ export function SubmitPage({
             </div>
           </div>
 
-          {/* Right Column: Submission Form Shell */}
           <div className="rounded-2xl border border-[#e7e7e4] bg-white p-6 lg:col-span-7">
             <div className="mb-5 inline-flex rounded-[9px] bg-[#f2f2f0] p-0.5 text-[12.5px]">
               <button

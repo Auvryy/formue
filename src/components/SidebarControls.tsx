@@ -19,11 +19,13 @@ import {
   FONT_PAIRINGS,
   SIDEBAR_PRESETS,
   TABLE_PRESETS,
+  THEME_PRESETS,
   type CardPresetId,
   type ColorTokens,
   type SidebarPresetId,
   type TablePresetId,
   type TasteConfig,
+  type ThemeStyleId,
 } from '../presets';
 import { contrastRatio, normalizeHex } from '../core/color';
 import {
@@ -78,6 +80,105 @@ const FINE_TUNE_FIELDS: ReadonlyArray<{ key: keyof ColorTokens; label: string }>
   { key: 'text', label: 'Ink' },
   { key: 'accent', label: 'Accent' },
 ];
+
+function ThemePreview({ id, active }: { id: ThemeStyleId; active: boolean }) {
+  const barStrong = active ? 'bg-[#18181b]' : 'bg-[#6e6e73]';
+  const barSoft = active ? 'bg-[#18181b]/30' : 'bg-[#6e6e73]/30';
+  const borderStrong = active ? 'border-[#18181b]' : 'border-[#6e6e73]';
+  const borderSoft = active ? 'border-[#18181b]/45' : 'border-[#b4b4ae]';
+
+  return (
+    <span
+      aria-hidden="true"
+      className="relative inline-flex h-[18px] w-[28px] shrink-0 items-center justify-center"
+    >
+      {id === 'minimalist' && (
+        <span
+          className={`flex h-[14px] w-[24px] flex-col justify-center gap-[2.5px] rounded-[2px] border bg-white px-[3.5px] ${borderSoft}`}
+        >
+          <span className={`h-[1.5px] w-[9px] rounded-[0.5px] ${barStrong}`} />
+          <span className={`h-[1.5px] w-[14px] rounded-[0.5px] ${barSoft}`} />
+        </span>
+      )}
+
+      {id === 'tonal' && (
+        <span
+          className={`relative flex h-[14px] w-[24px] flex-col justify-center gap-[2px] rounded-[6px] border px-[3.5px] shadow-[0_1.5px_3px_rgba(24,24,27,0.12)] ${
+            active ? 'border-[#18181b]/30 bg-[#e6e6e2]' : 'border-[#d4d4d0] bg-[#efefec]'
+          }`}
+        >
+          <span className={`h-[1.5px] w-[9px] rounded-full ${barStrong}`} />
+          <span className={`h-[1.5px] w-[12px] rounded-full ${barSoft}`} />
+          <span className={`absolute right-[2.5px] bottom-[2.5px] h-[3.5px] w-[3.5px] rounded-full ${barStrong}`} />
+        </span>
+      )}
+
+      {id === 'skeuomorphic' && (
+        <span
+          className={`flex h-[14px] w-[24px] flex-col justify-center gap-[2px] rounded-[4px] border bg-[#f5f5f3] px-[3.5px] shadow-[inset_0_1px_0_#ffffff,0_1.5px_2px_rgba(24,24,27,0.16)] ${borderSoft}`}
+        >
+          <span className={`h-[1.5px] w-[10px] rounded-[1px] ${barStrong}`} />
+          <span className={`h-[1.5px] w-[13px] rounded-[1px] ${barSoft}`} />
+        </span>
+      )}
+
+      {id === 'neubrutalist' && (
+        <span
+          className={`flex h-[12px] w-[22px] -translate-x-[1px] -translate-y-[1px] flex-col justify-center gap-[2px] rounded-none border-[1.5px] bg-white px-[3px] ${
+            active
+              ? 'border-[#18181b] shadow-[2px_2px_0_0_#18181b]'
+              : 'border-[#52525b] shadow-[2px_2px_0_0_#52525b]'
+          }`}
+        >
+          <span className={`h-[1.5px] w-[8px] rounded-none ${barStrong}`} />
+          <span className={`h-[1.5px] w-[12px] rounded-none ${barSoft}`} />
+        </span>
+      )}
+
+      {id === 'glassmorphic' && (
+        <span className="relative inline-flex h-[15px] w-[24px] items-center justify-center overflow-hidden rounded-[4px] border border-[#d4d4d0] bg-[#e5e5e1]">
+          <span className="absolute -left-[2px] -top-[2px] h-[9px] w-[9px] rounded-full bg-[#18181b]/18" />
+          <span className="absolute -right-[1px] -bottom-[2px] h-[8px] w-[8px] rounded-full bg-[#18181b]/14" />
+          <span
+            className={`relative flex h-[11px] w-[18px] flex-col justify-center gap-[2px] rounded-[3px] border bg-white/75 px-[2.5px] ${
+              active ? 'border-[#18181b]/55' : 'border-white/90'
+            }`}
+          >
+            <span className={`h-[1.5px] w-[7px] rounded-full ${barStrong}`} />
+            <span className={`h-[1.5px] w-[10px] rounded-full ${barSoft}`} />
+          </span>
+        </span>
+      )}
+
+      {id === 'bento' && (
+        <span className="grid h-[15px] w-[24px] grid-cols-3 grid-rows-2 gap-[2px]">
+          <span className={`col-span-2 row-span-2 rounded-[3.5px] border bg-[#e8e8e4] ${borderSoft}`} />
+          <span className={`rounded-[2.5px] border bg-white ${borderSoft}`} />
+          <span className={`rounded-[2.5px] ${barStrong}`} />
+        </span>
+      )}
+
+      {id === 'claymorphic' && (
+        <span
+          className={`flex h-[14px] w-[24px] flex-col justify-center gap-[2px] rounded-[7px] border bg-[#f7f7f5] px-[4px] shadow-[inset_0_-2px_2px_rgba(24,24,27,0.12),inset_0_1.5px_1.5px_#ffffff,0_2px_3px_rgba(24,24,27,0.14)] ${borderSoft}`}
+        >
+          <span className={`h-[1.5px] w-[8px] rounded-full ${barStrong}`} />
+          <span className={`h-[1.5px] w-[12px] rounded-full ${barSoft}`} />
+        </span>
+      )}
+
+      {id === 'terminal' && (
+        <span
+          className={`flex h-[14px] w-[24px] items-center gap-[2px] rounded-none border bg-[#18181b] px-[3px] ${borderStrong}`}
+        >
+          <span className="font-code text-[7.5px] font-semibold leading-none text-white">&gt;</span>
+          <span className="h-[1.5px] w-[7px] bg-white/75" />
+          <span className="h-[5px] w-[2px] bg-white" />
+        </span>
+      )}
+    </span>
+  );
+}
 
 function NavigationPreview({ id, active }: { id: SidebarPresetId; active: boolean }) {
   const frameBorder = active ? 'border-[#18181b]/55' : 'border-[#d4d4d0]';
@@ -337,7 +438,7 @@ export function SidebarControls({
   mobileOpen,
   onCloseMobile,
 }: SidebarControlsProps) {
-  const [tab, setTab] = useState<PanelTab>('surface');
+  const [tab, setTab] = useState<PanelTab>('style');
   const [kitPopoverOpen, setKitPopoverOpen] = useState(false);
   const [presetNameDraft, setPresetNameDraft] = useState('');
   const [addonPopoverOpen, setAddonPopoverOpen] = useState(false);
@@ -544,7 +645,6 @@ export function SidebarControls({
         />
       )}
 
-      {/* Flush-Docked Single-Instance Studio Style Inspector Rail (Right Side) */}
       <aside
         aria-label="Design controls"
         inert={!isDesktop && !mobileOpen}
@@ -552,7 +652,6 @@ export function SidebarControls({
           mobileOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
-        {/* Docked Rail Header: Full-width Kit Switcher + Undo/Redo/Reset micro-row + Surface|Style|Rules */}
         <div className="shrink-0 border-b border-[#efefec] px-3.5 pt-2.5 pb-2.5">
           <div className="flex items-center gap-1.5">
             <div ref={kitPopoverRef} className="relative min-w-0 flex-1">
@@ -786,8 +885,8 @@ export function SidebarControls({
           >
             {(
               [
-                { id: 'surface', label: 'Surface' },
                 { id: 'style', label: 'Style' },
+                { id: 'surface', label: 'Surface' },
                 { id: 'rules', label: 'Rules' },
               ] as const
             ).map((item) => {
@@ -818,7 +917,6 @@ export function SidebarControls({
           </div>
         </div>
 
-        {/* Scrollable Inspector Body */}
         <div
           ref={scrollBodyRef}
           data-testid="sidebar-scroll-body"
@@ -827,10 +925,7 @@ export function SidebarControls({
           {tab === 'surface' && (
             <div className="space-y-5">
               <section>
-                <div className="mb-1.5 flex items-center justify-between px-1">
-                  <span className="text-[12px] font-medium text-[#6e6e73]">Navigation</span>
-                  <span className="text-[10.5px] text-[#6e6e73]">Workspace</span>
-                </div>
+                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Navigation</div>
                 <div className="space-y-0.5">
                   {SIDEBAR_PRESETS.map((preset) => {
                     const active = config.sidebar === preset.id;
@@ -917,10 +1012,7 @@ export function SidebarControls({
               <hr className="border-[#efefec]" />
 
               <section>
-                <div className="mb-1.5 flex items-center justify-between px-1">
-                  <span className="text-[12px] font-medium text-[#6e6e73]">Density</span>
-                  <span className="font-code text-[11px] text-[#6e6e73]">4 / 8px</span>
-                </div>
+                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Density</div>
                 <div className="grid grid-cols-3 rounded-[9px] bg-[#f2f2f0] p-0.5">
                   {DENSITY_PRESETS.map((d) => {
                     const active = config.density === d.id;
@@ -969,6 +1061,41 @@ export function SidebarControls({
 
           {tab === 'style' && (
             <div className="space-y-5">
+              <section>
+                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Theme</div>
+                <div className="grid grid-cols-2 gap-1">
+                  {THEME_PRESETS.map((preset) => {
+                    const active = (config.theme ?? 'minimalist') === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        title={preset.name}
+                        aria-pressed={active}
+                        onClick={() =>
+                          onChange((prev) => ({
+                            ...prev,
+                            theme: preset.id,
+                            card: preset.defaultCard,
+                            control: preset.defaultControl,
+                          }))
+                        }
+                        className={`pressable flex h-8 items-center gap-1.5 rounded-lg border px-1.5 text-left text-[12px] cursor-pointer ${
+                          active
+                            ? 'border-[#18181b]/25 bg-[#f0f0ee] font-medium text-[#18181b]'
+                            : 'border-transparent text-[#18181b] hover:bg-[#f7f7f5]'
+                        }`}
+                      >
+                        <ThemePreview id={preset.id} active={active} />
+                        <span className="truncate">{preset.shortLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <hr className="border-[#efefec]" />
+
               <section>
                 <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Typography</div>
                 <div className="space-y-0.5">
@@ -1361,7 +1488,6 @@ export function SidebarControls({
 
               <hr className="border-[#efefec]" />
 
-              {/* V1.5 Official Domain Add-on Picker (max 1 active addon per export) */}
               <section ref={addonPopoverRef} className="relative">
                 <div className="mb-1.5 flex items-center justify-between px-1">
                   <span className="text-[12px] font-medium text-[#6e6e73]">Domain add-on</span>
@@ -1441,17 +1567,20 @@ export function SidebarControls({
           )}
         </div>
 
-        {/* Docked Rail Footer */}
         <div className="shrink-0 border-t border-[#efefec] px-3.5 py-2.5">
           <button
             type="button"
             onClick={onOpenExport}
-            className="pressable flex h-9 w-full items-center justify-between rounded-xl bg-[#18181b] px-3.5 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
+            title="Export SKILL.md (Ctrl+E)"
+            className="group pressable relative flex h-9 w-full items-center justify-between rounded-xl bg-[#18181b] px-3.5 text-[13px] font-medium text-white hover:bg-[#27272a] cursor-pointer"
           >
             <span>Export SKILL.md</span>
-            <span className="inline-flex items-center gap-1.5">
-              <kbd className="font-code hidden sm:inline text-[11px] font-normal text-white/75">Ctrl+E</kbd>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
+            <ArrowUpRight className="h-3.5 w-3.5 opacity-80" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-full right-0 z-40 mb-1.5 whitespace-nowrap rounded-md bg-[#18181b] px-2 py-1 font-code text-[10.5px] font-medium text-white opacity-0 shadow-[0_6px_16px_-6px_rgba(24,24,27,0.35)] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+            >
+              Ctrl+E
             </span>
           </button>
         </div>

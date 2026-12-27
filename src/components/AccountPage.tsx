@@ -12,6 +12,7 @@ import { SiteFooter } from './SiteFooter';
 
 interface AccountPageProps {
   user: LiveUser | null;
+  specBagCount?: number;
   onSignOut: () => void | Promise<void>;
   onDeleteAccount: () => Promise<{ ok: boolean; error?: string }>;
   onGoHome: () => void;
@@ -21,10 +22,14 @@ interface AccountPageProps {
   onGoAccount: () => void;
   onGoPrivacy: () => void;
   onOpenAuth: () => void;
+  onOpenCommandPalette?: () => void;
+  onOpenSpecBag?: () => void;
+  onOpenExport?: () => void;
 }
 
 export function AccountPage({
   user,
+  specBagCount,
   onSignOut,
   onDeleteAccount,
   onGoHome,
@@ -34,6 +39,9 @@ export function AccountPage({
   onGoAccount,
   onGoPrivacy,
   onOpenAuth,
+  onOpenCommandPalette,
+  onOpenSpecBag,
+  onOpenExport,
 }: AccountPageProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [myKits, setMyKits] = useState<CommunityKitItem[]>([]);
@@ -70,12 +78,16 @@ export function AccountPage({
       <AppHeader
         activeView="account"
         user={user}
+        specBagCount={specBagCount}
         onGoHome={onGoHome}
         onGoWorkbench={onGoWorkbench}
         onGoKits={onGoKits}
         onGoSubmit={onGoSubmit}
         onGoAccount={onGoAccount}
         onOpenAuth={onOpenAuth}
+        onOpenCommandPalette={onOpenCommandPalette}
+        onOpenSpecBag={onOpenSpecBag}
+        onOpenExport={onOpenExport}
       />
 
       <main className="mx-auto w-full max-w-[840px] flex-1 px-5 py-12 sm:px-8 sm:py-16">
@@ -106,7 +118,6 @@ export function AccountPage({
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Profile Header */}
             <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e7e7e4] bg-white p-6">
               <div className="flex items-center gap-4">
                 <span
@@ -137,7 +148,6 @@ export function AccountPage({
               </button>
             </section>
 
-            {/* Published Kits */}
             <section className="rounded-2xl border border-[#e7e7e4] bg-white p-6">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[15px] font-medium text-[#18181b]">Published kits</h2>
@@ -188,7 +198,6 @@ export function AccountPage({
               )}
             </section>
 
-            {/* Privacy & Account Controls */}
             <section className="rounded-2xl border border-[#e7e7e4] bg-white p-6">
               <h2 className="text-[15px] font-medium text-[#18181b]">Privacy &amp; account</h2>
               <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#63636b]">

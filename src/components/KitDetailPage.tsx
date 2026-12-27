@@ -27,6 +27,7 @@ import { SiteFooter } from './SiteFooter';
 interface KitDetailPageProps {
   slug: string;
   user: LiveUser | null;
+  specBagCount?: number;
   onGoHome: () => void;
   onGoWorkbench: () => void;
   onGoKits: () => void;
@@ -34,6 +35,9 @@ interface KitDetailPageProps {
   onGoAccount: () => void;
   onGoPrivacy: () => void;
   onOpenAuth: () => void;
+  onOpenCommandPalette?: () => void;
+  onOpenSpecBag?: () => void;
+  onOpenExport?: () => void;
   onOpenCreator: (handle: string) => void;
   onOpenKit: (slug: string) => void;
   onGrabKit: (kit: TasteKitV1) => void;
@@ -53,6 +57,7 @@ const REPORT_REASONS: ReadonlyArray<{
 export function KitDetailPage({
   slug,
   user,
+  specBagCount,
   onGoHome,
   onGoWorkbench,
   onGoKits,
@@ -60,6 +65,9 @@ export function KitDetailPage({
   onGoAccount,
   onGoPrivacy,
   onOpenAuth,
+  onOpenCommandPalette,
+  onOpenSpecBag,
+  onOpenExport,
   onOpenCreator,
   onOpenKit,
   onGrabKit,
@@ -131,12 +139,16 @@ export function KitDetailPage({
       <AppHeader
         activeView="kit-detail"
         user={user}
+        specBagCount={specBagCount}
         onGoHome={onGoHome}
         onGoWorkbench={onGoWorkbench}
         onGoKits={onGoKits}
         onGoSubmit={onGoSubmit}
         onGoAccount={onGoAccount}
         onOpenAuth={onOpenAuth}
+        onOpenCommandPalette={onOpenCommandPalette}
+        onOpenSpecBag={onOpenSpecBag}
+        onOpenExport={onOpenExport}
       />
 
       <main className="mx-auto w-full max-w-[1120px] flex-1 px-5 py-10 sm:px-8 sm:py-14">
@@ -265,7 +277,6 @@ export function KitDetailPage({
             )}
 
             <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {/* Left: Dual-Mode Preview + Architecture */}
               <div className="space-y-6 lg:col-span-5">
                 <section className="overflow-hidden rounded-2xl border border-[#e7e7e4] bg-white">
                   <div className="flex items-center justify-between border-b border-[#efefec] px-4 py-2.5">
@@ -310,7 +321,6 @@ export function KitDetailPage({
                 </section>
               </div>
 
-              {/* Right: Tokens + WCAG 2.1 AA Table + Guardrails */}
               <div className="space-y-6 lg:col-span-7">
                 <section className="rounded-2xl border border-[#e7e7e4] bg-white p-5">
                   <div className="flex items-center justify-between gap-2">

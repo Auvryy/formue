@@ -49,9 +49,14 @@ export function ComponentLibraryRail({
   const [filter, setFilter] = useState<CategoryFilter>('all');
   const [query, setQuery] = useState('');
   const [isDesktop, setIsDesktop] = useState<boolean>(getInitialIsDesktop);
+  const [bagBurstId, setBagBurstId] = useState<number | null>(null);
 
   const prevMobileOpenRef = useRef(false);
   const prevFocusRef = useRef<HTMLElement | null>(null);
+  const prevSelectedCountRef = useRef(selectedBlocks.length);
+  const burstSeqRef = useRef(0);
+  const burstTimerRef = useRef<number | null>(null);
+  const burstRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -73,6 +78,31 @@ export function ComponentLibraryRail({
     }
     prevMobileOpenRef.current = mobileOpen;
   }, [mobileOpen]);
+
+  useEffect(() => {
+    if (selectedBlocks.length > prevSelectedCountRef.current) {
+      if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
+      if (burstRafRef.current) window.cancelAnimationFrame(burstRafRef.current);
+      burstSeqRef.current += 1;
+      const nextSeq = burstSeqRef.current;
+      setBagBurstId(null);
+      burstRafRef.current = window.requestAnimationFrame(() => {
+        setBagBurstId(nextSeq);
+        burstTimerRef.current = window.setTimeout(() => {
+          setBagBurstId(null);
+          burstTimerRef.current = null;
+        }, 660);
+      });
+    }
+    prevSelectedCountRef.current = selectedBlocks.length;
+  }, [selectedBlocks.length]);
+
+  useEffect(() => {
+    return () => {
+      if (burstTimerRef.current) window.clearTimeout(burstTimerRef.current);
+      if (burstRafRef.current) window.cancelAnimationFrame(burstRafRef.current);
+    };
+  }, []);
 
   const activeColors = config.colors[config.previewMode];
   const cardPreset = getCardPreset(config.card);
@@ -148,7 +178,6 @@ export function ComponentLibraryRail({
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Sticky Library Header */}
         <div className="shrink-0 space-y-2.5 border-b border-[#efefec] px-3 pt-3 pb-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
@@ -184,7 +213,6 @@ export function ComponentLibraryRail({
             </div>
           </div>
 
-          {/* Search Input */}
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6e6e73]" />
             <label htmlFor="formue-component-search" className="sr-only">
@@ -210,7 +238,6 @@ export function ComponentLibraryRail({
             )}
           </div>
 
-          {/* Compact Non-Clipping Category Filter Row */}
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -246,7 +273,6 @@ export function ComponentLibraryRail({
           </div>
         </div>
 
-        {/* Scrollable Visual Component List */}
         <div
           data-testid="component-library-scroll"
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 py-2.5"
@@ -276,21 +302,15 @@ export function ComponentLibraryRail({
             <div className="space-y-4 pb-2">
               {groupedBlocks.map(({ category, items }) => {
                 const exclusive = isSingleActiveSlot(category.id);
+                const selectedInCategory = items.filter((item) => selectedSet.has(item.id)).length;
                 return (
                   <div key={category.id}>
                     <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-[11px] font-medium text-[#52525b]">
-                          {category.shortLabel}
-                        </span>
-                        {exclusive && (
-                          <span className="shrink-0 rounded bg-[#f2f2f0] px-1 py-0.5 text-[10px] font-medium leading-none text-[#6e6e73]">
-                            1 active
-                          </span>
-                        )}
-                      </div>
+                      <span className="truncate text-[11px] font-medium text-[#52525b]">
+                        {category.shortLabel}
+                      </span>
                       <span className="font-code shrink-0 text-[10.5px] text-[#6e6e73]">
-                        {items.length}
+                        {selectedInCategory > 0 ? `${selectedInCategory}/${items.length}` : items.length}
                       </span>
                     </div>
 
@@ -369,7 +389,20 @@ export function ComponentLibraryRail({
                                       ? `Use as active ${category.shortLabel}`
                                       : 'Add to site & spec'
                                 }
-                                onClick={() => onToggleBlock(variant.id)}
+                                onClick={(e) => {
+                                  if (!added) {
+                                    const rect = e.currentTarget.getBoundingClientRect();
+                                    window.dispatchEvent(
+                                      new CustomEvent('formue:bag-fly', {
+                                        detail: {
+                                          x: rect.left + rect.width / 2,
+                                          y: rect.top + rect.height / 2,
+                                        },
+                                      })
+                                    );
+                                  }
+                                  onToggleBlock(variant.id);
+                                }}
                                 className={`pressable inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border cursor-pointer disabled:opacity-35 ${
                                   added
                                     ? 'border-[#18181b] bg-[#18181b] text-white'
@@ -394,25 +427,37 @@ export function ComponentLibraryRail({
           )}
         </div>
 
-        {/* Docked Footer: Spec Bag Summary */}
         <div className="shrink-0 border-t border-[#efefec] px-3 pt-2.5 pb-2.5">
-          <button
-            type="button"
-            data-testid="library-open-bag-btn"
-            onClick={() => {
-              if (!isDesktop) onCloseMobile();
-              onOpenSpecBag();
-            }}
-            className="pressable flex h-8 w-full items-center justify-between rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-3 text-[12px] font-medium text-[#18181b] hover:bg-[#f2f2f0] cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <ShoppingBag className="h-3.5 w-3.5 text-[#6e6e73]" />
-              <span>Spec Bag</span>
-            </span>
-            <span className="font-code text-[11px] text-[#52525b]">
-              {selectedBlocks.length} / {MAX_SELECTED_BLOCKS}
-            </span>
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              data-testid="library-open-bag-btn"
+              onClick={() => {
+                if (!isDesktop) onCloseMobile();
+                onOpenSpecBag();
+              }}
+              className={`pressable flex h-8 w-full items-center justify-between rounded-lg border border-[#e5e5e2] bg-[#fafaf9] px-3 text-[12px] font-medium text-[#18181b] hover:bg-[#f2f2f0] cursor-pointer ${
+                bagBurstId !== null ? 'bag-pop' : ''
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <ShoppingBag className="h-3.5 w-3.5 text-[#6e6e73]" />
+                <span>Spec Bag</span>
+              </span>
+              <span className="font-code text-[11px] text-[#52525b]">
+                {selectedBlocks.length} / {MAX_SELECTED_BLOCKS}
+              </span>
+            </button>
+            {bagBurstId !== null && (
+              <span
+                key={bagBurstId}
+                aria-hidden="true"
+                className="bag-float-up font-code pointer-events-none absolute -top-2.5 right-2.5 rounded-full bg-[#18181b] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white"
+              >
+                +1
+              </span>
+            )}
+          </div>
         </div>
       </section>
     </>
