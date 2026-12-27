@@ -1,4 +1,9 @@
-import { DEFAULT_CONFIG, type ColorTokens, type TasteConfig } from '../presets';
+import {
+  DEFAULT_CONFIG,
+  type ColorTokens,
+  type TasteConfig,
+  type ThemeStyleId,
+} from '../presets';
 import { isValidHex } from './color';
 import {
   getEffectiveBannedRuleIds,
@@ -10,6 +15,7 @@ import {
   VALID_FONT_IDS,
   VALID_SIDEBAR_IDS,
   VALID_TABLE_IDS,
+  VALID_THEME_IDS,
 } from './schema';
 
 export const MAX_HASH_TOKEN_BYTES = 2048;
@@ -98,6 +104,7 @@ interface WirePayloadV1 {
   a?: string;
   r?: string;
   x?: string[];
+  th?: ThemeStyleId;
 }
 
 function sanitizeWireColors(
@@ -118,10 +125,6 @@ function sanitizeWireColors(
   return out;
 }
 
-/**
- * Encodes a TasteConfig into a closed-vocabulary base64url token (≤ 2KB).
- * Strictly strips `customBans`, `importedMode`, and any free text for zero-trust safety.
- */
 export function encodeTasteToken(config: TasteConfig): string {
   const payload: WirePayloadV1 = {
     v: 1,
@@ -148,6 +151,9 @@ export function encodeTasteToken(config: TasteConfig): string {
   if (cleanBlocks.length > 0) {
     payload.x = cleanBlocks;
   }
+  if (config.theme && config.theme !== 'minimalist' && VALID_THEME_IDS.has(config.theme)) {
+    payload.th = config.theme;
+  }
 
   const encoded = bytesToBase64Url(textEncoder.encode(JSON.stringify(payload)));
   if (encoded.length > MAX_HASH_TOKEN_BYTES) {
@@ -156,10 +162,6 @@ export function encodeTasteToken(config: TasteConfig): string {
   return encoded;
 }
 
-/**
- * Decodes both compact v1 tokens and legacy JSON-encoded TasteConfig tokens.
- * Rejects tokens > 2048 bytes and always strips `customBans` and `importedMode`.
- */
 export function decodeTasteToken(token: string): TasteConfig | null {
   if (typeof token !== 'string' || token.length === 0 || token.length > MAX_HASH_TOKEN_BYTES) {
     return null;
@@ -172,7 +174,6 @@ export function decodeTasteToken(token: string): TasteConfig | null {
     const parsed = JSON.parse(json) as Record<string, unknown>;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
 
-    // Compact v1 wire format
     if (parsed.v === 1) {
       const sidebar =
         typeof parsed.s === 'string' && VALID_SIDEBAR_IDS.has(parsed.s as TasteConfig['sidebar'])
@@ -215,6 +216,10 @@ export function decodeTasteToken(token: string): TasteConfig | null {
       const selectedBlocks = Array.isArray(parsed.x)
         ? sanitizeSelectedBlocks(parsed.x.filter((id): id is string => typeof id === 'string'))
         : [];
+      const theme: ThemeStyleId =
+        typeof parsed.th === 'string' && VALID_THEME_IDS.has(parsed.th as ThemeStyleId)
+          ? (parsed.th as ThemeStyleId)
+          : 'minimalist';
 
       return {
         sidebar,
@@ -235,10 +240,10 @@ export function decodeTasteToken(token: string): TasteConfig | null {
         activeKitSlug,
         forkedFrom,
         selectedBlocks,
+        theme,
       };
     }
 
-    // Legacy full-object #t= token fallback (still closed-vocabulary, strips customBans)
     const sidebar =
       typeof parsed.sidebar === 'string' &&
       VALID_SIDEBAR_IDS.has(parsed.sidebar as TasteConfig['sidebar'])
@@ -298,6 +303,7 @@ export function decodeTasteToken(token: string): TasteConfig | null {
       importedMode: false,
       activeKitSlug: null,
       forkedFrom: null,
+      theme: 'minimalist',
     };
   } catch {
     return null;

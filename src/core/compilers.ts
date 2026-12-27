@@ -8,11 +8,13 @@ import {
   getFontPairing,
   getSidebarPreset,
   getTablePreset,
+  getThemePreset,
   type BlockVariant,
   type CardPresetId,
   type ColorTokens,
   type FontPairingId,
   type TasteConfig,
+  type ThemeStyleId,
 } from '../presets';
 import { contrastRatio, getReadableOn, roundRatio } from './color';
 import {
@@ -107,16 +109,12 @@ function formatModeVars(tokens: ColorTokens): string {
   ].join('\n');
 }
 
-/**
- * Compiles additive Tailwind v4 `formue-tokens.css` (schema: formue/v1).
- * Never emits duplicate `@import "tailwindcss";`.
- * In Existing-App Mode (`config.importedMode === true`), omits color tokens and `@custom-variant dark`.
- */
 export function compileFormueTokensCss(config: TasteConfig): string {
   const card = getCardPreset(config.card);
   const control = getControlPreset(config.control);
   const density = getDensityPreset(config.density);
   const fonts = getFontPairing(config.fontPairing);
+  const theme = getThemePreset(config.theme);
   const cardShadow = resolveCardShadow(config.card, config.importedMode);
 
   const themeLines = [
@@ -138,7 +136,7 @@ export function compileFormueTokensCss(config: TasteConfig): string {
   if (config.importedMode) {
     return [
       '/* Existing-App Mode: color tokens omitted to preserve your existing globals.css */',
-      `/* formue-tokens.css — schema: ${FORMUE_SCHEMA_VERSION} (additive Tailwind v4 tokens) */`,
+      `/* formue-tokens.css — schema: ${FORMUE_SCHEMA_VERSION} (additive Tailwind v4 tokens, theme: ${theme.id}) */`,
       '',
       '@theme inline {',
       ...themeLines,
@@ -163,7 +161,7 @@ export function compileFormueTokensCss(config: TasteConfig): string {
   ];
 
   return [
-    `/* formue-tokens.css — schema: ${FORMUE_SCHEMA_VERSION} (additive Tailwind v4 tokens) */`,
+    `/* formue-tokens.css — schema: ${FORMUE_SCHEMA_VERSION} (additive Tailwind v4 tokens, theme: ${theme.id}) */`,
     '@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));',
     '',
     '@theme inline {',
@@ -221,9 +219,6 @@ function formatShadcnVars(tokens: ColorTokens, radiusPx: number): string {
   ].join('\n');
 }
 
-/**
- * Compiles drop-in shadcn/ui CSS custom properties (:root and .dark) from active tokens.
- */
 export function compileShadcnTokensCss(config: TasteConfig): string {
   const card = getCardPreset(config.card);
   const radiusRem = `${(card.radiusPx / 16).toFixed(3).replace(/\.?0+$/, '')}rem`;
@@ -252,13 +247,21 @@ export function compileShadcnTokensCss(config: TasteConfig): string {
   ].join('\n');
 }
 
-/**
- * Computes human-readable preset & color token differences between the active workbench
- * config and its baseline starter kit.
- */
 export function diffConfigFromKit(current: TasteConfig, baseKit: TasteKitV1): ConfigDiffItem[] {
   const diffs: ConfigDiffItem[] = [];
   const base = baseKit.config;
+  const baselineTheme = getThemePreset(
+    'theme' in base ? (base as { theme?: ThemeStyleId }).theme : undefined
+  );
+  const currentTheme = getThemePreset(current.theme);
+
+  if (currentTheme.id !== baselineTheme.id) {
+    diffs.push({
+      label: 'Theme',
+      before: baselineTheme.name,
+      after: currentTheme.name,
+    });
+  }
 
   if (current.sidebar !== base.sidebar) {
     diffs.push({
@@ -386,6 +389,7 @@ function buildSkillBodyLines(
   const control = getControlPreset(config.control);
   const density = getDensityPreset(config.density);
   const fonts = getFontPairing(config.fontPairing);
+  const theme = getThemePreset(config.theme);
 
   const effectiveIds = getEffectiveBannedRuleIds(config);
   const builtInBans = ANTI_TASTE_RULES.filter((r) => effectiveIds.includes(r.id)).map((r) =>
@@ -410,6 +414,9 @@ function buildSkillBodyLines(
     `- Load ${fontFamilies} via Google Fonts or \`next/font\` so heading (\`${fonts.headingFont}\`), body (\`${fonts.bodyFont}\`), and mono (\`${fonts.monoFont}\`) fonts resolve cleanly.`,
     '',
     '## 2. Structure & 4/8px Scale',
+    ...(theme.id !== 'minimalist'
+      ? [`- **Theme (${theme.name} — takes precedence over base radii/surfaces):** ${stripHexForSkill(theme.specRule)}`]
+      : []),
     `- **Navigation (${sidebar.name}):** ${stripHexForSkill(sidebar.specRule)}`,
     `- **Cards (${card.name}):** ${stripHexForSkill(card.specRule)}`,
     `- **Tables (${table.name}):** ${stripHexForSkill(table.specRule)}`,
@@ -465,9 +472,6 @@ function buildSkillBodyLines(
   return lines;
 }
 
-/**
- * Compiles detailed `COMPONENTS.md` documentation for every block added to the Spec Bag.
- */
 export function compileComponentsMd(config: TasteConfig, options: CompileOptions = {}): string {
   const blocks = resolveSelectedBlockVariants(config);
   const title = options.kitName?.trim() || config.activeKitSlug || 'Custom Taste';
@@ -503,9 +507,6 @@ export function compileComponentsMd(config: TasteConfig, options: CompileOptions
   return `${lines.join('\n').trimEnd()}\n`;
 }
 
-/**
- * Compiles lean Agent Skills `SKILL.md` (strictly ≤ 100 lines, zero hex literals).
- */
 export function compileSkillMd(config: TasteConfig, options: CompileOptions = {}): string {
   const kitSlug = config.activeKitSlug ?? config.paletteId ?? 'custom';
   const frontmatter = [
@@ -547,10 +548,6 @@ function formatContrastRows(modeLabel: string, tokens: ColorTokens): string[] {
   });
 }
 
-/**
- * Compiles human-readable `DESIGN.md` with full Light/Dark hex tables, exact WCAG 2.1 ratios,
- * Google Fonts snippet, lineage, and shareable `#/workbench?t=` permalink.
- */
 export function compileDesignMd(config: TasteConfig, options: CompileOptions = {}): string {
   const sidebar = getSidebarPreset(config.sidebar);
   const card = getCardPreset(config.card);
@@ -558,6 +555,7 @@ export function compileDesignMd(config: TasteConfig, options: CompileOptions = {
   const control = getControlPreset(config.control);
   const density = getDensityPreset(config.density);
   const fonts = getFontPairing(config.fontPairing);
+  const theme = getThemePreset(config.theme);
   const origin = (options.siteOrigin || 'https://auvryy.github.io/formue').replace(/\/+$/, '');
   const permalink = `${origin}/${encodeConfigToHash(config)}`;
   const kitLabel = options.kitName || config.activeKitSlug || 'Custom workbench spec';
@@ -582,6 +580,7 @@ export function compileDesignMd(config: TasteConfig, options: CompileOptions = {
     `# DESIGN.md — ${kitLabel}`,
     '',
     `- **Schema:** \`${FORMUE_SCHEMA_VERSION}\``,
+    `- **Theme:** ${theme.name}`,
     `- **Default Mode:** \`${config.previewMode}\`${config.importedMode ? ' (Existing-App Mode)' : ''}`,
     ...(config.forkedFrom ? [`- **Forked From:** \`${config.forkedFrom}\``] : []),
     `- **Workbench Permalink:** ${permalink}`,
@@ -590,6 +589,7 @@ export function compileDesignMd(config: TasteConfig, options: CompileOptions = {
     '',
     '| Lever | Preset | Specification |',
     '|---|---|---|',
+    `| Theme | ${theme.name} | \`${theme.cssHint}\` |`,
     `| Navigation | ${sidebar.name} | \`${sidebar.cssHint}\` |`,
     `| Cards | ${card.name} | \`${card.cssHint}\` |`,
     `| Tables | ${table.name} | \`${table.cssHint}\` |`,
@@ -651,9 +651,6 @@ export function compileDesignMd(config: TasteConfig, options: CompileOptions = {
   return `${lines.join('\n')}\n`;
 }
 
-/**
- * Compiles non-destructive multi-agent install targets (zero shell heredocs).
- */
 export function compileInstallTargets(
   config: TasteConfig,
   options: CompileOptions = {}

@@ -89,7 +89,7 @@ describe('compilers & Tailwind v4 real compilation', () => {
 
     const skill = compileSkillMd(cfg);
     expect(skill).not.toContain('icon-only buttons without a visible label');
-    expect(cfg.bannedRuleIds).toContain('no-unlabeled-icons'); // original state untouched
+    expect(cfg.bannedRuleIds).toContain('no-unlabeled-icons');
   });
 
   it('compiles human DESIGN.md with Light/Dark hexes, WCAG 2.1 ratios, font link, and permalink', () => {
@@ -138,7 +138,6 @@ describe('compilers & Tailwind v4 real compilation', () => {
     expect(tokensCss).toContain('@custom-variant dark');
     expect(tokensCss).toContain('/* Optional: uncomment to follow OS dark mode');
 
-    // Host stylesheet ALREADY declares @custom-variant dark
     const hostCss = `
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
@@ -165,8 +164,8 @@ ${tokensCss}
 
     expect(built).toContain('var(--fm-accent)');
     expect(built).toContain('var(--fm-line)');
-    expect(built).toContain('10%'); // bg-accent/10 opacity modifier compiled
-    expect(built).toContain('50%'); // border-line/50 opacity modifier compiled
+    expect(built).toContain('10%');
+    expect(built).toContain('50%');
     expect(built).toContain('.rounded-card');
     expect(built).toContain('.shadow-card');
     expect(built).toContain('.p-card');
@@ -273,5 +272,61 @@ ${tokensCss}
     const componentsMd = compileComponentsMd(cfg, { kitName: 'Full Cart' });
     expect(componentsMd).toContain('# Full Cart — Selected UI Components (18)');
     expect(HEX_LITERAL_RE.test(componentsMd)).toBe(false);
+  });
+
+  it('compiles non-minimalist theme into SKILL.md (<=100 lines, 0 hexes), DESIGN.md, and base-kit diff', () => {
+    const cfg = structuredClone(DEFAULT_CONFIG);
+    cfg.theme = 'neubrutalist';
+    cfg.bannedRuleIds = ANTI_TASTE_RULES.map((r) => r.id);
+    cfg.customBans = Array.from({ length: 5 }, (_, i) => `Custom rule ${i + 1}`);
+    cfg.selectedBlocks = BLOCK_VARIANTS.slice(0, 18).map((b) => b.id);
+
+    const syntheticAddon: DomainSkillAddonV1 = {
+      schema: FORMUE_ADDON_SCHEMA_VERSION,
+      slug: 'theme-addon',
+      name: 'Theme Addon',
+      summary: 'Synthetic addon for theme test.',
+      author: 'formue',
+      license: 'CC0-1.0',
+      rules: Array.from({ length: 6 }, (_, i) => `Addon rule ${i + 1}.`),
+    };
+
+    const skill = compileSkillMd(cfg, { addon: syntheticAddon });
+    const lines = skill.trimEnd().split('\n');
+    expect(lines.length).toBeLessThanOrEqual(SKILL_MAX_LINES);
+    expect(HEX_LITERAL_RE.test(skill)).toBe(false);
+    expect(skill).toContain('**Theme (Neubrutalist — takes precedence over base radii/surfaces):**');
+
+    const design = compileDesignMd(cfg, { kitName: 'Brutal Demo' });
+    expect(design).toContain('- **Theme:** Neubrutalist');
+
+    const baseKit: TasteKitV1 = {
+      schema: 'formue/v1',
+      slug: 'theme-base',
+      name: 'Theme Base',
+      summary: 'Baseline kit for theme diff.',
+      author: 'formue',
+      license: 'CC0-1.0',
+      config: {
+        sidebar: DEFAULT_CONFIG.sidebar,
+        card: DEFAULT_CONFIG.card,
+        table: DEFAULT_CONFIG.table,
+        control: DEFAULT_CONFIG.control,
+        density: DEFAULT_CONFIG.density,
+        fontPairing: DEFAULT_CONFIG.fontPairing,
+        paletteId: DEFAULT_CONFIG.paletteId,
+        colors: structuredClone(DEFAULT_CONFIG.colors),
+        defaultPreviewMode: 'light',
+        bannedRuleIds: [...DEFAULT_CONFIG.bannedRuleIds],
+      },
+    };
+    const tweaked = kitToTasteConfig(baseKit);
+    tweaked.theme = 'terminal';
+    const diffs = diffConfigFromKit(tweaked, baseKit);
+    expect(diffs).toContainEqual({
+      label: 'Theme',
+      before: 'Minimalist',
+      after: 'Retro Terminal',
+    });
   });
 });

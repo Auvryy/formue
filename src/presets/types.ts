@@ -35,6 +35,26 @@ export type PreviewViewId = 'dashboard' | 'table' | 'settings';
 
 export type ThemeMode = 'dark' | 'light';
 
+export type ThemeStyleId =
+  | 'minimalist'
+  | 'tonal'
+  | 'skeuomorphic'
+  | 'neubrutalist'
+  | 'glassmorphic'
+  | 'bento'
+  | 'claymorphic'
+  | 'terminal';
+
+export interface ThemePreset {
+  id: ThemeStyleId;
+  name: string;
+  shortLabel: string;
+  defaultCard: CardPresetId;
+  defaultControl: ControlPresetId;
+  specRule: string;
+  cssHint: string;
+}
+
 export interface ColorTokens {
   accent: string;
   bg: string;
@@ -151,4 +171,5 @@ export interface TasteConfig {
   forkedFrom: string | null;
   activeAddonSlug?: string | null;
   selectedBlocks?: string[];
+  theme?: ThemeStyleId;
 }

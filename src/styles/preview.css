@@ -1,8 +1,3 @@
-/* Scoped LiveCanvas preview styles (--pv-* tokens).
- * INVARIANT: Never set transform, filter, backdrop-filter, or contain on .pv-root
- * so <md fixed preview-modal and preview-toast stay viewport-anchored.
- */
-
 .pv-root {
   min-height: 620px;
   background-color: var(--pv-bg);
@@ -56,7 +51,6 @@
   border-radius: var(--pv-avatar-radius);
 }
 
-/* Sidebar variants */
 .pv-sidebar {
   background-color: var(--pv-surface);
   border-right: 1px solid var(--pv-border);
@@ -103,7 +97,6 @@
   }
 }
 
-/* Layout spacing driven by density tokens */
 .pv-workspace {
   padding: var(--pv-container-pad);
 }
@@ -130,7 +123,6 @@
   gap: 0;
 }
 
-/* Card surfaces across all 5 card presets */
 .pv-card {
   padding: var(--pv-card-pad);
   border-radius: var(--pv-card-radius);
@@ -166,7 +158,6 @@
   box-shadow: none;
 }
 
-/* Controls & interactive states */
 .pv-btn-primary {
   height: var(--pv-control-height);
   padding: 0 14px;
@@ -245,7 +236,6 @@
   border-top: 1px solid var(--pv-border);
 }
 
-/* Switches */
 .pv-switch {
   background-color: var(--pv-muted);
   border: 1px solid var(--pv-border);
@@ -267,7 +257,6 @@
   transform: translateX(19px);
 }
 
-/* Tick bar */
 .pv-tick {
   background-color: var(--pv-border);
   opacity: 0.7;
@@ -278,7 +267,6 @@
   opacity: 0.92;
 }
 
-/* Tables across all 4 table presets */
 .pv-table-wrap {
   overflow-x: auto;
   background-color: var(--pv-surface);
@@ -368,7 +356,6 @@
   border-bottom-right-radius: var(--pv-card-row-radius);
 }
 
-/* Preset-faithful overlays: ALWAYS opaque var(--pv-surface) so minimal-hairline stays legible */
 .pv-overlay-surface {
   background-color: var(--pv-surface);
   color: var(--pv-text);
@@ -389,7 +376,6 @@
   box-shadow: 0 12px 30px -18px rgba(24, 24, 27, 0.18);
 }
 
-/* Components / Tokens specimen view utilities */
 .pv-btn-ghost {
   height: var(--pv-control-height);
   padding: 0 12px;
@@ -478,7 +464,6 @@
   background-color: var(--pv-danger);
 }
 
-/* Block Catalog live specimen styles */
 .pv-divider-bottom {
   border-bottom: 1px solid var(--pv-border);
 }
@@ -547,7 +532,6 @@
   min-height: auto;
 }
 
-/* ── Preview archetype shared chrome ── */
 .pv-eyebrow {
   font-family: var(--pv-font-mono);
   font-size: 11px;
@@ -621,7 +605,6 @@
   color: var(--pv-text);
 }
 
-/* ── Storefront Hero Variants ── */
 .pv-hero-split {
   display: grid;
   grid-template-columns: 1fr;
@@ -698,7 +681,6 @@
   border: 1px solid var(--pv-border);
 }
 
-/* ── Product Card Variants (All 5) ── */
 .pv-product-portrait {
   display: flex;
   flex-direction: column;
@@ -815,7 +797,6 @@
   overflow: hidden;
 }
 
-/* ── Minimalist typographic / swatch object frames (items 4-6) ── */
 .pv-swatch-frame {
   width: 100%;
   height: 100%;
@@ -860,7 +841,6 @@
   width: 1.5px;
 }
 
-/* ── KPI Bento Summary & Pricing Retainer ── */
 .pv-bento-summary {
   display: grid;
   grid-template-columns: 1fr;
@@ -898,7 +878,6 @@
   padding-top: 16px;
 }
 
-/* ── Editorial Monograph Layout ── */
 .pv-editorial-split {
   display: grid;
   grid-template-columns: 1fr;
@@ -953,4 +932,712 @@
   border-radius: var(--pv-card-radius);
   padding: 24px;
   border: 1px solid var(--pv-border);
+}
+
+.pv-root[data-pv-theme='minimalist'] {
+  background-color: var(--pv-bg);
+}
+
+.pv-root[data-pv-theme='tonal'] {
+  background-color: color-mix(in oklab, var(--pv-accent) 4%, var(--pv-bg));
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-card,
+.pv-root[data-pv-theme='tonal'] .pv-block-shell,
+.pv-root[data-pv-theme='tonal'] .pv-dispatch-card,
+.pv-root[data-pv-theme='tonal'] .pv-hero-utility,
+.pv-root[data-pv-theme='tonal'] .pv-overlay-surface,
+.pv-root[data-pv-theme='tonal'] .pv-table-wrap {
+  background-color: color-mix(in oklab, #6750a4 6%, var(--pv-surface));
+  border: 0;
+  border-radius: 22px;
+  box-shadow:
+    0 3px 10px -2px color-mix(in oklab, var(--pv-text) 12%, transparent),
+    0 1px 3px color-mix(in oklab, var(--pv-text) 8%, transparent);
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-sidebar,
+.pv-root[data-pv-theme='tonal'] .pv-topbar {
+  background-color: color-mix(in oklab, #6750a4 7%, var(--pv-surface));
+  border-color: color-mix(in oklab, var(--pv-text) 8%, transparent);
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-sidebar[data-pv-sidebar='floating-rail'] {
+  border-radius: 18px;
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-btn-primary {
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px -1px color-mix(in oklab, var(--pv-accent) 34%, transparent);
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-btn-secondary,
+.pv-root[data-pv-theme='tonal'] .pv-btn-row,
+.pv-root[data-pv-theme='tonal'] .pv-bag-pill,
+.pv-root[data-pv-theme='tonal'] .pv-pill-filter {
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--pv-accent) 11%, var(--pv-surface));
+  border-color: color-mix(in oklab, var(--pv-accent) 22%, var(--pv-border));
+  color: var(--pv-text);
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-btn-row[data-active='true'],
+.pv-root[data-pv-theme='tonal'] .pv-pill-filter[data-active='true'],
+.pv-root[data-pv-theme='tonal'] .pv-bag-pill[data-has-items='true'] {
+  background-color: var(--pv-accent);
+  border-color: var(--pv-accent);
+  color: var(--pv-accent-fg);
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-nav-item {
+  border-radius: 9999px;
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-nav-item[data-active='true'] {
+  background-color: color-mix(in oklab, var(--pv-accent) 18%, var(--pv-surface));
+  color: var(--pv-text);
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-input {
+  border-radius: 14px;
+  background-color: color-mix(in oklab, var(--pv-accent) 6%, var(--pv-surface));
+  border-color: color-mix(in oklab, var(--pv-accent) 20%, var(--pv-border));
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-badge {
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--pv-accent) 12%, var(--pv-surface));
+  border-color: color-mix(in oklab, var(--pv-accent) 18%, transparent);
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-block-media,
+.pv-root[data-pv-theme='tonal'] .pv-portrait-media {
+  border-radius: 14px;
+  border-color: color-mix(in oklab, var(--pv-accent) 14%, var(--pv-border));
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-switch {
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 2px color-mix(in oklab, var(--pv-text) 12%, transparent);
+}
+
+.pv-root[data-pv-theme='tonal'] .pv-hero-poster {
+  border-radius: 18px;
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-card,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-block-shell,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-dispatch-card,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-hero-utility,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-overlay-surface,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-table-wrap {
+  background-color: var(--pv-surface);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pv-surface) 92%, #ffffff) 0%,
+    color-mix(in oklab, var(--pv-muted) 78%, var(--pv-surface)) 100%
+  );
+  border: 1px solid color-mix(in oklab, var(--pv-text) 32%, var(--pv-border));
+  border-radius: 10px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -2px 2px color-mix(in oklab, var(--pv-text) 12%, transparent),
+    0 5px 12px -4px color-mix(in oklab, var(--pv-text) 24%, transparent),
+    0 1px 2px color-mix(in oklab, var(--pv-text) 16%, transparent);
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-topbar,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-sidebar {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pv-surface) 95%, #ffffff) 0%,
+    color-mix(in oklab, var(--pv-muted) 50%, var(--pv-surface)) 100%
+  );
+  border-color: color-mix(in oklab, var(--pv-text) 18%, var(--pv-border));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 1px 3px color-mix(in oklab, var(--pv-text) 10%, transparent);
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-btn-primary {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pv-accent) 88%, #ffffff) 0%,
+    var(--pv-accent) 52%,
+    color-mix(in oklab, var(--pv-accent) 82%, var(--pv-text)) 100%
+  );
+  border: 1px solid color-mix(in oklab, var(--pv-accent) 70%, var(--pv-text));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 2px 3px color-mix(in oklab, var(--pv-text) 22%, transparent);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-btn-secondary,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-btn-row,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-bag-pill,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-pill-filter {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pv-surface) 92%, #ffffff) 0%,
+    color-mix(in oklab, var(--pv-muted) 65%, var(--pv-surface)) 100%
+  );
+  border: 1px solid color-mix(in oklab, var(--pv-text) 22%, var(--pv-border));
+  color: var(--pv-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 2px color-mix(in oklab, var(--pv-text) 14%, transparent);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-btn-primary:active,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-btn-secondary:active,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-btn-row:active,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-bag-pill:active,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-pill-filter:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px color-mix(in oklab, var(--pv-text) 24%, transparent);
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-btn-row[data-active='true'],
+.pv-root[data-pv-theme='skeuomorphic'] .pv-pill-filter[data-active='true'],
+.pv-root[data-pv-theme='skeuomorphic'] .pv-bag-pill[data-has-items='true'] {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pv-accent) 82%, var(--pv-text)) 0%,
+    var(--pv-accent) 100%
+  );
+  border-color: color-mix(in oklab, var(--pv-accent) 70%, var(--pv-text));
+  color: var(--pv-accent-fg);
+  box-shadow:
+    inset 0 1px 3px color-mix(in oklab, var(--pv-text) 28%, transparent),
+    0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-input {
+  background-color: color-mix(in oklab, var(--pv-muted) 35%, var(--pv-surface));
+  border: 1px solid color-mix(in oklab, var(--pv-text) 22%, var(--pv-border));
+  box-shadow:
+    inset 0 1px 3px rgba(24, 24, 27, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-switch {
+  box-shadow:
+    inset 0 1px 3px rgba(24, 24, 27, 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-switch-thumb {
+  box-shadow:
+    0 1px 3px rgba(24, 24, 27, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-badge {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pv-surface) 90%, #ffffff) 0%,
+    var(--pv-muted) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 1px color-mix(in oklab, var(--pv-text) 10%, transparent);
+}
+
+.pv-root[data-pv-theme='skeuomorphic'] .pv-block-media,
+.pv-root[data-pv-theme='skeuomorphic'] .pv-portrait-media {
+  border: 1px solid color-mix(in oklab, var(--pv-text) 18%, var(--pv-border));
+  box-shadow:
+    inset 0 1px 3px color-mix(in oklab, var(--pv-text) 14%, transparent),
+    0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-card,
+.pv-root[data-pv-theme='neubrutalist'] .pv-block-shell,
+.pv-root[data-pv-theme='neubrutalist'] .pv-dispatch-card,
+.pv-root[data-pv-theme='neubrutalist'] .pv-hero-utility,
+.pv-root[data-pv-theme='neubrutalist'] .pv-overlay-surface,
+.pv-root[data-pv-theme='neubrutalist'] .pv-table-wrap {
+  background-color: var(--pv-surface);
+  border: 2px solid var(--pv-text);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--pv-text);
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-sidebar {
+  border-color: var(--pv-text);
+  border-right-width: 2px;
+  border-radius: 0;
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-sidebar[data-pv-sidebar='floating-rail'] {
+  border: 2px solid var(--pv-text);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--pv-text);
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-topbar {
+  border-bottom: 2px solid var(--pv-text);
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-btn-primary,
+.pv-root[data-pv-theme='neubrutalist'] .pv-btn-secondary {
+  border: 2px solid var(--pv-text);
+  border-radius: 0;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--pv-text);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-btn-row,
+.pv-root[data-pv-theme='neubrutalist'] .pv-bag-pill,
+.pv-root[data-pv-theme='neubrutalist'] .pv-pill-filter,
+.pv-root[data-pv-theme='neubrutalist'] .pv-quick-add {
+  border: 2px solid var(--pv-text);
+  border-radius: 0;
+  font-weight: 600;
+  box-shadow: 2px 2px 0 var(--pv-text);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-btn-primary:active,
+.pv-root[data-pv-theme='neubrutalist'] .pv-btn-secondary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--pv-text);
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-btn-row:active,
+.pv-root[data-pv-theme='neubrutalist'] .pv-bag-pill:active,
+.pv-root[data-pv-theme='neubrutalist'] .pv-pill-filter:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--pv-text);
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-input {
+  border: 2px solid var(--pv-text);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--pv-text);
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-badge,
+.pv-root[data-pv-theme='neubrutalist'] .pv-block-media,
+.pv-root[data-pv-theme='neubrutalist'] .pv-portrait-media {
+  border: 2px solid var(--pv-text);
+  border-radius: 0;
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-nav-item,
+.pv-root[data-pv-theme='neubrutalist'] .pv-brand-mark,
+.pv-root[data-pv-theme='neubrutalist'] .pv-row-avatar,
+.pv-root[data-pv-theme='neubrutalist'] .pv-row-thumb,
+.pv-root[data-pv-theme='neubrutalist'] .pv-hero-poster {
+  border-radius: 0;
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-switch {
+  border: 2px solid var(--pv-text);
+  border-radius: 0;
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-switch-thumb {
+  border-radius: 0;
+  border: 1.5px solid var(--pv-text);
+}
+
+.pv-root[data-pv-theme='neubrutalist'] .pv-heading {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.pv-root[data-pv-theme='glassmorphic'] {
+  background-color: var(--pv-bg);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(163, 213, 224, 0.42) 0%, transparent 44%),
+    radial-gradient(circle at 86% 14%, rgba(235, 206, 174, 0.36) 0%, transparent 46%),
+    radial-gradient(circle at 60% 82%, rgba(186, 214, 198, 0.34) 0%, transparent 48%);
+}
+
+.pv-root[data-pv-theme='glassmorphic'] .pv-card,
+.pv-root[data-pv-theme='glassmorphic'] .pv-block-shell,
+.pv-root[data-pv-theme='glassmorphic'] .pv-dispatch-card,
+.pv-root[data-pv-theme='glassmorphic'] .pv-hero-utility,
+.pv-root[data-pv-theme='glassmorphic'] .pv-overlay-surface,
+.pv-root[data-pv-theme='glassmorphic'] .pv-table-wrap {
+  background-color: color-mix(in oklab, var(--pv-surface) 62%, transparent);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  border: 1px solid color-mix(in oklab, #ffffff 68%, var(--pv-border));
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 12px 32px -12px rgba(24, 24, 27, 0.14);
+}
+
+.pv-root[data-pv-theme='glassmorphic'][data-pv-mode='dark'] {
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(92, 146, 178, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 86% 16%, rgba(164, 130, 96, 0.18) 0%, transparent 46%),
+    radial-gradient(circle at 58% 84%, rgba(96, 148, 128, 0.18) 0%, transparent 48%);
+}
+
+.pv-root[data-pv-theme='glassmorphic'][data-pv-mode='dark'] .pv-card,
+.pv-root[data-pv-theme='glassmorphic'][data-pv-mode='dark'] .pv-block-shell,
+.pv-root[data-pv-theme='glassmorphic'][data-pv-mode='dark'] .pv-dispatch-card,
+.pv-root[data-pv-theme='glassmorphic'][data-pv-mode='dark'] .pv-hero-utility,
+.pv-root[data-pv-theme='glassmorphic'][data-pv-mode='dark'] .pv-overlay-surface,
+.pv-root[data-pv-theme='glassmorphic'][data-pv-mode='dark'] .pv-table-wrap {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 14px 36px -14px rgba(10, 10, 14, 0.55);
+}
+
+.pv-root[data-pv-theme='glassmorphic'] .pv-topbar,
+.pv-root[data-pv-theme='glassmorphic'] .pv-sidebar {
+  background-color: color-mix(in oklab, var(--pv-surface) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border-color: color-mix(in oklab, var(--pv-text) 14%, var(--pv-surface));
+}
+
+.pv-root[data-pv-theme='glassmorphic'] .pv-btn-primary {
+  background-color: color-mix(in oklab, var(--pv-accent) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in oklab, #ffffff 28%, var(--pv-accent));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 6px 18px -6px color-mix(in oklab, var(--pv-accent) 42%, transparent);
+}
+
+.pv-root[data-pv-theme='glassmorphic'] .pv-btn-secondary,
+.pv-root[data-pv-theme='glassmorphic'] .pv-btn-row,
+.pv-root[data-pv-theme='glassmorphic'] .pv-bag-pill,
+.pv-root[data-pv-theme='glassmorphic'] .pv-pill-filter,
+.pv-root[data-pv-theme='glassmorphic'] .pv-input,
+.pv-root[data-pv-theme='glassmorphic'] .pv-badge {
+  background-color: color-mix(in oklab, var(--pv-surface) 68%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in oklab, var(--pv-text) 15%, var(--pv-surface));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, #ffffff 28%, transparent);
+}
+
+.pv-root[data-pv-theme='glassmorphic'] .pv-btn-row[data-active='true'],
+.pv-root[data-pv-theme='glassmorphic'] .pv-pill-filter[data-active='true'],
+.pv-root[data-pv-theme='glassmorphic'] .pv-bag-pill[data-has-items='true'] {
+  background-color: color-mix(in oklab, var(--pv-accent) 90%, transparent);
+  border-color: color-mix(in oklab, #ffffff 26%, var(--pv-accent));
+  color: var(--pv-accent-fg);
+}
+
+.pv-root[data-pv-theme='glassmorphic'] .pv-block-media,
+.pv-root[data-pv-theme='glassmorphic'] .pv-portrait-media {
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, var(--pv-text) 14%, var(--pv-surface));
+  background-color: color-mix(in oklab, var(--pv-surface) 58%, transparent);
+}
+
+.pv-root[data-pv-theme='glassmorphic'] .pv-switch {
+  background-color: color-mix(in oklab, var(--pv-surface) 60%, transparent);
+  border-color: color-mix(in oklab, var(--pv-text) 18%, var(--pv-surface));
+}
+
+.pv-root[data-pv-theme='glassmorphic'] .pv-switch[aria-checked='true'] {
+  background-color: var(--pv-accent);
+  border-color: var(--pv-accent);
+}
+
+.pv-root[data-pv-theme='bento'] .pv-card,
+.pv-root[data-pv-theme='bento'] .pv-block-shell,
+.pv-root[data-pv-theme='bento'] .pv-dispatch-card,
+.pv-root[data-pv-theme='bento'] .pv-hero-utility,
+.pv-root[data-pv-theme='bento'] .pv-overlay-surface,
+.pv-root[data-pv-theme='bento'] .pv-table-wrap {
+  background-color: color-mix(in oklab, var(--pv-muted) 62%, var(--pv-surface));
+  border: 1px solid color-mix(in oklab, var(--pv-border) 75%, transparent);
+  border-radius: 20px;
+  box-shadow: 0 4px 18px -10px color-mix(in oklab, var(--pv-text) 10%, transparent);
+}
+
+.pv-root[data-pv-theme='bento'] .pv-sidebar[data-pv-sidebar='floating-rail'] {
+  border-radius: 20px;
+  background-color: color-mix(in oklab, var(--pv-muted) 56%, var(--pv-surface));
+  box-shadow: 0 4px 18px -10px color-mix(in oklab, var(--pv-text) 10%, transparent);
+}
+
+.pv-root[data-pv-theme='bento'] .pv-block-media,
+.pv-root[data-pv-theme='bento'] .pv-portrait-media,
+.pv-root[data-pv-theme='bento'] .pv-row-thumb {
+  border-radius: 14px;
+  border-color: color-mix(in oklab, var(--pv-border) 65%, transparent);
+}
+
+.pv-root[data-pv-theme='bento'] .pv-btn-primary,
+.pv-root[data-pv-theme='bento'] .pv-btn-secondary,
+.pv-root[data-pv-theme='bento'] .pv-input,
+.pv-root[data-pv-theme='bento'] .pv-nav-item {
+  border-radius: 12px;
+}
+
+.pv-root[data-pv-theme='bento'] .pv-btn-secondary,
+.pv-root[data-pv-theme='bento'] .pv-bag-pill {
+  background-color: var(--pv-surface);
+  border-color: color-mix(in oklab, var(--pv-border) 80%, transparent);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--pv-text) 6%, transparent);
+}
+
+.pv-root[data-pv-theme='bento'] .pv-btn-row,
+.pv-root[data-pv-theme='bento'] .pv-pill-filter,
+.pv-root[data-pv-theme='bento'] .pv-badge {
+  border-radius: 9999px;
+}
+
+.pv-root[data-pv-theme='bento'] .pv-input {
+  background-color: var(--pv-surface);
+}
+
+.pv-root[data-pv-theme='bento'] .pv-hero-poster {
+  border-radius: 20px;
+}
+
+.pv-root[data-pv-theme='claymorphic'] {
+  background-color: color-mix(in oklab, #f5e6d8 36%, var(--pv-bg));
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255, 224, 198, 0.35) 0%, transparent 45%),
+    radial-gradient(circle at 84% 82%, rgba(208, 228, 214, 0.32) 0%, transparent 46%);
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-card,
+.pv-root[data-pv-theme='claymorphic'] .pv-block-shell,
+.pv-root[data-pv-theme='claymorphic'] .pv-dispatch-card,
+.pv-root[data-pv-theme='claymorphic'] .pv-hero-utility,
+.pv-root[data-pv-theme='claymorphic'] .pv-overlay-surface,
+.pv-root[data-pv-theme='claymorphic'] .pv-table-wrap {
+  background-color: var(--pv-surface);
+  border: 0;
+  border-radius: 26px;
+  box-shadow:
+    10px 14px 26px -12px rgba(24, 24, 27, 0.2),
+    -6px -6px 16px rgba(255, 255, 255, 0.72),
+    inset 0 4px 8px rgba(255, 255, 255, 0.65),
+    inset 0 -6px 10px rgba(24, 24, 27, 0.08);
+}
+
+.pv-root[data-pv-theme='claymorphic'][data-pv-mode='dark'] {
+  background-color: var(--pv-bg);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(110, 128, 152, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 84% 82%, rgba(128, 110, 96, 0.14) 0%, transparent 46%);
+}
+
+.pv-root[data-pv-theme='claymorphic'][data-pv-mode='dark'] .pv-card,
+.pv-root[data-pv-theme='claymorphic'][data-pv-mode='dark'] .pv-block-shell,
+.pv-root[data-pv-theme='claymorphic'][data-pv-mode='dark'] .pv-dispatch-card,
+.pv-root[data-pv-theme='claymorphic'][data-pv-mode='dark'] .pv-hero-utility,
+.pv-root[data-pv-theme='claymorphic'][data-pv-mode='dark'] .pv-overlay-surface,
+.pv-root[data-pv-theme='claymorphic'][data-pv-mode='dark'] .pv-table-wrap {
+  box-shadow:
+    8px 12px 24px -10px rgba(8, 8, 12, 0.65),
+    -4px -4px 12px rgba(255, 255, 255, 0.05),
+    inset 0 2px 6px rgba(255, 255, 255, 0.08),
+    inset 0 -5px 10px rgba(8, 8, 12, 0.35);
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-sidebar,
+.pv-root[data-pv-theme='claymorphic'] .pv-topbar {
+  background-color: var(--pv-surface);
+  box-shadow:
+    inset 0 -2px 5px color-mix(in oklab, var(--pv-text) 6%, transparent),
+    0 4px 12px -6px color-mix(in oklab, var(--pv-text) 12%, transparent);
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-sidebar[data-pv-sidebar='floating-rail'] {
+  border-radius: 22px;
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-btn-primary {
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklab, var(--pv-accent) 76%, var(--pv-text));
+  border-bottom: 3px solid color-mix(in oklab, var(--pv-accent) 72%, var(--pv-text));
+  box-shadow:
+    0 6px 14px -6px color-mix(in oklab, var(--pv-accent) 44%, transparent),
+    inset 0 2px 4px rgba(255, 255, 255, 0.32);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-btn-secondary,
+.pv-root[data-pv-theme='claymorphic'] .pv-bag-pill {
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklab, var(--pv-text) 12%, var(--pv-border));
+  border-bottom: 3px solid color-mix(in oklab, var(--pv-text) 18%, var(--pv-border));
+  box-shadow:
+    0 4px 10px -6px color-mix(in oklab, var(--pv-text) 14%, transparent),
+    inset 0 2px 3px rgba(255, 255, 255, 0.35);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-btn-primary:active,
+.pv-root[data-pv-theme='claymorphic'] .pv-btn-secondary:active,
+.pv-root[data-pv-theme='claymorphic'] .pv-bag-pill:active {
+  transform: translateY(1px);
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-btn-row,
+.pv-root[data-pv-theme='claymorphic'] .pv-pill-filter,
+.pv-root[data-pv-theme='claymorphic'] .pv-badge {
+  border-radius: 9999px;
+  box-shadow:
+    0 3px 8px -4px color-mix(in oklab, var(--pv-text) 12%, transparent),
+    inset 0 2px 3px rgba(255, 255, 255, 0.3),
+    inset 0 -2px 3px color-mix(in oklab, var(--pv-text) 7%, transparent);
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-input {
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklab, var(--pv-text) 10%, var(--pv-border));
+  box-shadow:
+    inset 0 2px 5px color-mix(in oklab, var(--pv-text) 12%, transparent),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.25);
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-block-media,
+.pv-root[data-pv-theme='claymorphic'] .pv-portrait-media,
+.pv-root[data-pv-theme='claymorphic'] .pv-hero-poster {
+  border-radius: 18px;
+  box-shadow:
+    0 8px 18px -10px color-mix(in oklab, var(--pv-text) 15%, transparent),
+    inset 0 2px 4px rgba(255, 255, 255, 0.25);
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-switch {
+  border-radius: 9999px;
+  box-shadow: inset 0 2px 4px color-mix(in oklab, var(--pv-text) 16%, transparent);
+}
+
+.pv-root[data-pv-theme='claymorphic'] .pv-switch-thumb {
+  box-shadow:
+    0 2px 5px color-mix(in oklab, var(--pv-text) 20%, transparent),
+    inset 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.pv-root[data-pv-theme='terminal'] {
+  font-family: var(--pv-font-mono);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--pv-border) 32%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--pv-border) 32%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 24px 24px;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-card,
+.pv-root[data-pv-theme='terminal'] .pv-block-shell,
+.pv-root[data-pv-theme='terminal'] .pv-dispatch-card,
+.pv-root[data-pv-theme='terminal'] .pv-hero-utility,
+.pv-root[data-pv-theme='terminal'] .pv-overlay-surface,
+.pv-root[data-pv-theme='terminal'] .pv-table-wrap {
+  background-color: var(--pv-surface);
+  border: 1px solid color-mix(in oklab, var(--pv-text) 34%, var(--pv-border));
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-sidebar,
+.pv-root[data-pv-theme='terminal'] .pv-topbar {
+  background-color: var(--pv-surface);
+  border-color: color-mix(in oklab, var(--pv-text) 34%, var(--pv-border));
+  border-radius: 0;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-heading {
+  font-family: var(--pv-font-mono);
+  letter-spacing: -0.02em;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-btn-primary,
+.pv-root[data-pv-theme='terminal'] .pv-btn-secondary,
+.pv-root[data-pv-theme='terminal'] .pv-btn-row,
+.pv-root[data-pv-theme='terminal'] .pv-bag-pill,
+.pv-root[data-pv-theme='terminal'] .pv-pill-filter,
+.pv-root[data-pv-theme='terminal'] .pv-badge,
+.pv-root[data-pv-theme='terminal'] .pv-input,
+.pv-root[data-pv-theme='terminal'] .pv-nav-item {
+  font-family: var(--pv-font-mono);
+  border-radius: 0;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-btn-primary,
+.pv-root[data-pv-theme='terminal'] .pv-btn-secondary,
+.pv-root[data-pv-theme='terminal'] .pv-btn-row,
+.pv-root[data-pv-theme='terminal'] .pv-bag-pill,
+.pv-root[data-pv-theme='terminal'] .pv-pill-filter,
+.pv-root[data-pv-theme='terminal'] .pv-badge {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11.5px;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-btn-primary {
+  border: 1px solid var(--pv-accent);
+  box-shadow: none;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-btn-secondary,
+.pv-root[data-pv-theme='terminal'] .pv-btn-row,
+.pv-root[data-pv-theme='terminal'] .pv-bag-pill,
+.pv-root[data-pv-theme='terminal'] .pv-pill-filter {
+  border: 1px solid color-mix(in oklab, var(--pv-text) 38%, var(--pv-border));
+  background-color: var(--pv-surface);
+  color: var(--pv-text);
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-nav-item[data-active='true'],
+.pv-root[data-pv-theme='terminal'] .pv-btn-row[data-active='true'],
+.pv-root[data-pv-theme='terminal'] .pv-pill-filter[data-active='true'],
+.pv-root[data-pv-theme='terminal'] .pv-bag-pill[data-has-items='true'] {
+  background-color: var(--pv-text);
+  border-color: var(--pv-text);
+  color: var(--pv-bg);
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-badge {
+  border: 1px solid color-mix(in oklab, var(--pv-text) 34%, var(--pv-border));
+  background-color: var(--pv-bg);
+  gap: 4px;
+  padding: 0 7px;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-badge::before {
+  content: '[';
+  opacity: 0.65;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-badge::after {
+  content: ']';
+  opacity: 0.65;
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-input {
+  border: 1px solid color-mix(in oklab, var(--pv-text) 38%, var(--pv-border));
+  background-color: var(--pv-bg);
+}
+
+.pv-root[data-pv-theme='terminal'] .pv-block-media,
+.pv-root[data-pv-theme='terminal'] .pv-portrait-media,
+.pv-root[data-pv-theme='terminal'] .pv-row-thumb,
+.pv-root[data-pv-theme='terminal'] .pv-brand-mark,
+.pv-root[data-pv-theme='terminal'] .pv-row-avatar,
+.pv-root[data-pv-theme='terminal'] .pv-hero-poster,
+.pv-root[data-pv-theme='terminal'] .pv-switch,
+.pv-root[data-pv-theme='terminal'] .pv-switch-thumb,
+.pv-root[data-pv-theme='terminal'] .pv-quick-add {
+  border-radius: 0;
 }

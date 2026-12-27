@@ -32,8 +32,39 @@ describe('urlCodec & routeCodec', () => {
     expect(decoded!.activeKitSlug).toBe('signal-telemetry');
     expect(decoded!.customBans).toEqual([]);
     expect(decoded!.importedMode).toBe(false);
-    // Contradictory rule stripped on encode/decode
     expect(decoded!.bannedRuleIds).not.toContain('no-unlabeled-icons');
+    expect(decoded!.theme).toBe('minimalist');
+  });
+
+  it('roundtrips non-default theme and defaults missing or invalid theme to minimalist', () => {
+    const styled = structuredClone(DEFAULT_CONFIG);
+    styled.theme = 'glassmorphic';
+
+    const styledToken = encodeTasteToken(styled);
+    const decodedStyled = decodeTasteToken(styledToken);
+    expect(decodedStyled).not.toBeNull();
+    expect(decodedStyled!.theme).toBe('glassmorphic');
+
+    const defaultToken = encodeTasteToken(DEFAULT_CONFIG);
+    const decodedDefault = decodeTasteToken(defaultToken);
+    expect(decodedDefault).not.toBeNull();
+    expect(decodedDefault!.theme).toBe('minimalist');
+
+    const rawDefaultJson = Buffer.from(
+      defaultToken.replace(/-/g, '+').replace(/_/g, '/'),
+      'base64'
+    ).toString('utf8');
+    expect(JSON.parse(rawDefaultJson).th).toBeUndefined();
+
+    const invalidPayload = { ...JSON.parse(rawDefaultJson), th: 'unknown-theme' };
+    const invalidToken = Buffer.from(JSON.stringify(invalidPayload), 'utf8')
+      .toString('base64')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+    const decodedInvalid = decodeTasteToken(invalidToken);
+    expect(decodedInvalid).not.toBeNull();
+    expect(decodedInvalid!.theme).toBe('minimalist');
   });
 
   it('rejects oversized >2KB tokens and corrupted payloads', () => {
@@ -59,6 +90,7 @@ describe('urlCodec & routeCodec', () => {
     expect(decoded).not.toBeNull();
     expect(decoded!.sidebar).toBe('topbar-only');
     expect(decoded!.customBans).toEqual([]);
+    expect(decoded!.theme).toBe('minimalist');
   });
 
   it('parses canonical and legacy hash routes cleanly', () => {
@@ -128,9 +160,7 @@ describe('urlCodec & routeCodec', () => {
       token: 'abc123',
       isLegacy: true,
     });
-    // Unsafe kit slug rejected
     expect(parseHashRoute('#/workbench?kit=../../etc/passwd').kitSlug).toBeNull();
-    // Canonical formatting
     expect(formatHashRoute({ view: 'kits' })).toBe('#/kits');
     expect(formatHashRoute({ view: 'workbench', kitSlug: 'editorial-atlas' })).toBe(
       '#/workbench?kit=editorial-atlas'

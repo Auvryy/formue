@@ -7,6 +7,7 @@ import {
   FONT_PAIRINGS,
   SIDEBAR_PRESETS,
   TABLE_PRESETS,
+  THEME_PRESETS,
   VALID_BLOCK_IDS,
   type CardPresetId,
   type ColorTokens,
@@ -18,6 +19,7 @@ import {
   type TablePresetId,
   type TasteConfig,
   type ThemeMode,
+  type ThemeStyleId,
 } from '../presets';
 import { auditPaletteContrast, isValidHex, oklabDeltaE } from './color';
 
@@ -46,6 +48,7 @@ export const VALID_DENSITY_IDS = new Set<DensityId>(DENSITY_PRESETS.map((p) => p
 export const VALID_FONT_IDS = new Set<FontPairingId>(FONT_PAIRINGS.map((p) => p.id));
 export const VALID_PALETTE_IDS = new Set<string>(COLOR_PALETTES.map((p) => p.id));
 export const VALID_RULE_IDS = new Set<string>(ANTI_TASTE_RULES.map((r) => r.id));
+export const VALID_THEME_IDS = new Set<ThemeStyleId>(THEME_PRESETS.map((t) => t.id));
 
 const COLOR_TOKEN_KEYS: ReadonlyArray<keyof ColorTokens> = [
   'accent',
@@ -126,9 +129,6 @@ export interface KitDeltaEResult {
   isNearDuplicate: boolean;
 }
 
-/**
- * Strips markdown fences, headings, HTML tags, and control characters from a single-line rule.
- */
 export function sanitizeCustomRule(input: string, maxLength = MAX_CUSTOM_BAN_LENGTH): string {
   return input
     .replace(/```[^\r\n]*/g, '')
@@ -173,9 +173,6 @@ export function sanitizeSelectedBlocks(blocks: ReadonlyArray<string> | undefined
   return out;
 }
 
-/**
- * Returns true if the sidebar preset contradicts an enabled built-in Anti-Taste rule.
- */
 export function hasPresetBanContradiction(
   sidebar: SidebarPresetId,
   bannedRuleIds: ReadonlyArray<string>
@@ -183,10 +180,6 @@ export function hasPresetBanContradiction(
   return sidebar === 'compact-icon' && bannedRuleIds.includes('no-unlabeled-icons');
 }
 
-/**
- * Non-destructive effective rule derivation: preserves React UI state while ensuring
- * compiled SKILL.md, DESIGN.md, and Export Kit JSON never emit contradictory rules.
- */
 export function getEffectiveBannedRuleIds(
   config: Pick<TasteConfig, 'sidebar' | 'bannedRuleIds'>
 ): string[] {
@@ -452,9 +445,6 @@ export function validateDomainAddon(input: unknown): ValidationResult<DomainSkil
   };
 }
 
-/**
- * Composite OKLab ΔE near-duplicate check across both Light and Dark modes (regardless of defaultPreviewMode).
- */
 export function computeKitDeltaE(a: TasteKitConfigV1, b: TasteKitConfigV1): KitDeltaEResult {
   let matchingPresets = 0;
   if (a.sidebar === b.sidebar) matchingPresets += 1;
@@ -526,5 +516,6 @@ export function kitToTasteConfig(kit: TasteKitV1): TasteConfig {
     forkedFrom: kit.forkedFrom ?? null,
     activeAddonSlug: null,
     selectedBlocks: [],
+    theme: 'minimalist',
   };
 }

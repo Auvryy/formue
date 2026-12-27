@@ -12,6 +12,7 @@ export * from './fonts';
 export * from './palettes';
 export * from './antiTaste';
 export * from './blocks';
+export * from './themes';
 
 export const DEFAULT_CONFIG: TasteConfig = {
   sidebar: 'floating-rail',
@@ -30,4 +31,5 @@ export const DEFAULT_CONFIG: TasteConfig = {
   forkedFrom: null,
   activeAddonSlug: null,
   selectedBlocks: [],
+  theme: 'minimalist',
 };
