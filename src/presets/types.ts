@@ -33,6 +33,49 @@ export type FontPairingId =
 
 export type PreviewViewId = 'dashboard' | 'table' | 'settings';
 
+export type PageTemplateId =
+  | 'overview'
+  | 'storefront'
+  | 'inventory'
+  | 'tasks'
+  | 'ledger'
+  | 'pipeline'
+  | 'inbox'
+  | 'calendar'
+  | 'docs'
+  | 'settings';
+
+export type PageTemplateCategory = 'operations' | 'commerce' | 'workflow' | 'knowledge';
+
+export interface PageTemplateMeta {
+  id: PageTemplateId;
+  label: string;
+  shortLabel: string;
+  category: PageTemplateCategory;
+}
+
+export type LookMotifId =
+  | 'hairline'
+  | 'tonal-orb'
+  | 'bevel-dial'
+  | 'brutal-block'
+  | 'glass-pane'
+  | 'bento-grid'
+  | 'clay-pill'
+  | 'terminal-grid';
+
+export interface LookPreset {
+  id: string;
+  name: string;
+  polarity: ThemeMode;
+  theme: ThemeStyleId;
+  paletteId: string;
+  fontPairing: FontPairingId;
+  card: CardPresetId;
+  control: ControlPresetId;
+  motif: LookMotifId;
+}
+
 export type ThemeMode = 'dark' | 'light';
 
 export type ThemeStyleId =

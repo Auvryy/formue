@@ -13,6 +13,8 @@ export * from './palettes';
 export * from './antiTaste';
 export * from './blocks';
 export * from './themes';
+export * from './pageTemplates';
+export * from './looks';
 
 export const DEFAULT_CONFIG: TasteConfig = {
   sidebar: 'floating-rail',
