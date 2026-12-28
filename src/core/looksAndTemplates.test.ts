@@ -19,6 +19,12 @@ const FORBIDDEN_LOOK_NAMES = [
   'piano black',
   'night launch',
   'control room',
+  'obsidian',
+  'pebble',
+  'signal',
+  'ink press',
+  'bento',
+  'bevel studio',
   'figma',
   'material',
   'linear',
@@ -87,7 +93,7 @@ describe('LOOK_PRESETS', () => {
     };
 
     expect(findMatchingLookId(applied)).toBe(look.id);
-    expect(findMatchingLookId({ ...applied, previewMode: 'dark' })).toBe('signal-brutal');
+    expect(findMatchingLookId({ ...applied, previewMode: 'dark' })).toBe('kiln-stamp');
     expect(findMatchingLookId({ ...applied, fontPairing: 'swiss-grotesque' })).toBeNull();
     expect(findMatchingLookId({ ...applied, importedMode: true })).toBeNull();
   });

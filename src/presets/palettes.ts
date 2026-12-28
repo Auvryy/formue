@@ -12,7 +12,7 @@ export const COLOR_PALETTES: ColorPalettePreset[] = [
   {
     id: 'limestone-soot',
     name: 'Limestone & Soot',
-    description: 'Alabaster monochrome paper paired with layered obsidian charcoal and crisp soot ink.',
+    description: 'Alabaster monochrome paper paired with layered kiln charcoal and crisp soot ink.',
     colors: {
       light: {
         accent: '#1B1B1F',

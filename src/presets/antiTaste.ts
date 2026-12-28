@@ -48,7 +48,7 @@ export const ANTI_TASTE_RULES: AntiTasteRule[] = [
     id: 'no-pure-black',
     label: 'No pure black backgrounds',
     shortRule:
-      'NEVER use pure zero-luminance black for dark surfaces; use calibrated matte charcoal or obsidian canvas tokens.',
+      'NEVER use pure zero-luminance black for dark surfaces; use calibrated matte charcoal or deep charcoal canvas tokens.',
     category: 'visual',
     defaultEnabled: true,
   },
