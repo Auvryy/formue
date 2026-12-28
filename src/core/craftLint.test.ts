@@ -39,4 +39,18 @@ describe('scripts/craft-lint.mjs safety', () => {
     expect(ids).toContain('no-placeholder-copy');
     expect(violations.every((v: { line: number }) => v.line <= 2)).toBe(true);
   });
+
+  it('catches third-party brand and attribution phrasing while allowing generic material prose', () => {
+    const flagged = [
+      'export function FigmaCanvas() { return null; }',
+      'const rule = "Apply Material 3 tonal tinting";',
+      'const ref = "From Awwwards inspired by a studio";',
+    ].join('\n');
+    const bad = lintFileContent('src/components/Demo.tsx', flagged);
+    expect(bad.filter((v: { ruleId: string }) => v.ruleId === 'no-third-party-attribution').length).toBeGreaterThanOrEqual(3);
+
+    const safe = 'const copy = "Quiet notes on material, type, and toolmaking.";';
+    const good = lintFileContent('src/components/Demo.tsx', safe);
+    expect(good).toHaveLength(0);
+  });
 });

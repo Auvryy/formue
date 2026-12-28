@@ -101,6 +101,16 @@ const RULES = [
     patterns: [/\b150 lines\b/gi],
     exemptFiles: new Set(),
   },
+  {
+    id: 'no-third-party-attribution',
+    description: 'Do not reference third-party brands, design systems, reference sites, or inspired-by phrasing',
+    patterns: [
+      /figma|awwwards|mobbin|godly|tweakcn|dribbble|behance|poco[\s_-]*c85/gi,
+      /\bmaterial\s+(?:design|3|you|tonal)\b/gi,
+      /\b(?:inspired\s+by|modeled\s+after|copied\s+from|adapted\s+from)\b/gi,
+    ],
+    exemptFiles: new Set(),
+  },
 ];
 
 function collectSourceFiles(dir, acc = []) {

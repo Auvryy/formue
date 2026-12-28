@@ -11,14 +11,20 @@ A visual design-taste workbench for real web applications. Dial component archit
 
 ## Starter Kits
 
-Six WCAG 2.1 AA-verified starter kits ship in `registry/kits/*.json`:
+Twelve WCAG 2.1 AA-verified starter kits ship in `registry/kits/*.json`:
 
-- `monochrome-studio` (Light · Floating Rail · Crisp 1px Border)
-- `anodized-ops` (Dark · Flush Left · Flat Tint · Compact)
-- `editorial-atlas` (Light · Topbar Only · Minimal Hairline · Spacious)
-- `archival-ledger` (Light · Flush Left · Zebra Striped)
-- `signal-telemetry` (Dark · Compact Icon Rail · Brutalist Hard-Edge)
-- `nordic-billing` (Dark · Floating Rail · Soft Elevated · Card-Row)
+- `pumice-desk` (Light · Comfortable · 1px Border)
+- `vernier-ops` (Dark · Compact · Flat Tint)
+- `laid-sheet` (Light · Spacious · Hairline)
+- `turned-ash` (Light · Spacious · 1px Border)
+- `lampblack-room` (Dark · Spacious · Hairline)
+- `corbel-hall` (Light · Comfortable · Hard-Edge)
+- `shale-ledger` (Dark · Comfortable · Soft Elevated)
+- `slipcase-index` (Light · Spacious · 1px Border)
+- `pawl-console` (Dark · Compact · 1px Border)
+- `baryta-dark` (Dark · Spacious · Hairline)
+- `flax-ledger` (Light · Comfortable · Soft Elevated)
+- `fiducial-ops` (Dark · Compact · Hard-Edge)
 
 ## Local Development
 
