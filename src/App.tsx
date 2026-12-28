@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { BLOCK_VARIANTS, type TasteConfig } from './presets';
+import { BLOCK_VARIANTS, type PageTemplateId, type TasteConfig } from './presets';
 import type { CssImportResult } from './core/cssImport';
 import { kitToTasteConfig, sanitizeSelectedBlocks, type TasteKitV1 } from './core/schema';
 import { decodeTasteToken, encodeTasteToken } from './core/urlCodec';
@@ -213,6 +213,7 @@ export default function App() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [specBagOpen, setSpecBagOpen] = useState(false);
   const [studioMode, setStudioMode] = useState<StudioMode>('site');
+  const [activeTemplate, setActiveTemplate] = useState<PageTemplateId>('overview');
   const [activeBlockId, setActiveBlockId] = useState<string>(BLOCK_VARIANTS[0].id);
   const [leftRailVisible, setLeftRailVisible] = useState(true);
   const [rightRailVisible, setRightRailVisible] = useState(true);
@@ -607,10 +608,15 @@ export default function App() {
             <LiveCanvas
               config={config}
               studioMode={studioMode}
+              activeTemplate={activeTemplate}
               activeBlockId={activeBlockId}
               leftRailVisible={leftRailVisible}
               rightRailVisible={rightRailVisible}
               onChangeStudioMode={setStudioMode}
+              onSelectTemplate={(id) => {
+                setActiveTemplate(id);
+                if (studioMode !== 'site') setStudioMode('site');
+              }}
               onSelectBlock={(blockId) => {
                 setActiveBlockId(blockId);
                 setStudioMode('components');
@@ -629,8 +635,13 @@ export default function App() {
             <SidebarControls
               config={config}
               activeKit={activeKit}
+              activeTemplate={activeTemplate}
               isDirty={isDirty}
               onChange={setConfig}
+              onSelectTemplate={(id) => {
+                setActiveTemplate(id);
+                if (studioMode !== 'site') setStudioMode('site');
+              }}
               onSelectKit={loadKit}
               savedTastes={savedTastes}
               onSavePreset={handleSavePreset}

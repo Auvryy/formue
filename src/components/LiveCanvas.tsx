@@ -17,16 +17,25 @@ import {
   getControlPreset,
   getDensityPreset,
   getFontPairing,
+  PAGE_TEMPLATES,
   type DualModeColors,
+  type PageTemplateId,
   type TasteConfig,
 } from '../presets';
 import { getReadableOn } from '../core/color';
 import { sanitizeSelectedBlocks } from '../core/schema';
 import { ArtboardStage } from './ArtboardStage';
 import { WcagPopover } from './WcagPopover';
-import { StorefrontPreview, type PreviewArchetype } from './preview/StorefrontPreview';
+import { StorefrontPreview } from './preview/StorefrontPreview';
 import { WorkspacePreview } from './preview/WorkspacePreview';
 import { EditorialPreview } from './preview/EditorialPreview';
+import { InventoryPreview } from './preview/InventoryPreview';
+import { TasksPreview } from './preview/TasksPreview';
+import { LedgerPreview } from './preview/LedgerPreview';
+import { PipelinePreview } from './preview/PipelinePreview';
+import { InboxPreview } from './preview/InboxPreview';
+import { CalendarPreview } from './preview/CalendarPreview';
+import { SettingsPreview } from './preview/SettingsPreview';
 
 const BlockCatalogView = lazy(() =>
   import('./BlockCatalogView').then((m) => ({ default: m.BlockCatalogView }))
@@ -37,10 +46,12 @@ export type StudioMode = 'site' | 'components';
 interface LiveCanvasProps {
   config: TasteConfig;
   studioMode: StudioMode;
+  activeTemplate: PageTemplateId;
   activeBlockId: string;
   leftRailVisible: boolean;
   rightRailVisible: boolean;
   onChangeStudioMode: (mode: StudioMode) => void;
+  onSelectTemplate: (id: PageTemplateId) => void;
   onSelectBlock: (blockId: string) => void;
   onToggleLeftRail: () => void;
   onToggleRightRail: () => void;
@@ -52,19 +63,15 @@ interface LiveCanvasProps {
 
 type FrameViewport = 'desktop' | 'mobile';
 
-const ARCHETYPE_OPTIONS: ReadonlyArray<{ id: PreviewArchetype; label: string }> = [
-  { id: 'storefront', label: 'Storefront' },
-  { id: 'workspace', label: 'Workspace' },
-  { id: 'editorial', label: 'Editorial' },
-];
-
 export function LiveCanvas({
   config,
   studioMode,
+  activeTemplate,
   activeBlockId,
   leftRailVisible,
   rightRailVisible,
   onChangeStudioMode,
+  onSelectTemplate,
   onSelectBlock,
   onToggleLeftRail,
   onToggleRightRail,
@@ -73,8 +80,11 @@ export function LiveCanvas({
   onApplyColors,
   onToggleBlock,
 }: LiveCanvasProps) {
-  const [archetype, setArchetype] = useState<PreviewArchetype>('storefront');
   const [frameViewport, setFrameViewport] = useState<FrameViewport>('desktop');
+  const [isNarrowViewport, setIsNarrowViewport] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 767px)').matches;
+  });
   const [fullscreen, setFullscreen] = useState(false);
   const [bagItems, setBagItems] = useState<Array<{ id: string; title: string; priceValue: number }>>([]);
   const [archiveTarget, setArchiveTarget] = useState<string | null>(null);
@@ -82,9 +92,32 @@ export function LiveCanvas({
   const [toastFading, setToastFading] = useState(false);
 
   const modalTriggerRef = useRef<HTMLElement | null>(null);
+  const templateTablistRef = useRef<HTMLDivElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const toastFadeTimerRef = useRef<number | null>(null);
   const toastPausedRef = useRef(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onMqChange = (e: MediaQueryListEvent) => setIsNarrowViewport(e.matches);
+    setIsNarrowViewport(mq.matches);
+    mq.addEventListener('change', onMqChange);
+    return () => mq.removeEventListener('change', onMqChange);
+  }, []);
+
+  useEffect(() => {
+    const list = templateTablistRef.current;
+    if (!list) return;
+    const activeTab = list.querySelector(`[data-template-tab="${activeTemplate}"]`) as HTMLElement | null;
+    if (!activeTab) return;
+    const left = activeTab.offsetLeft;
+    const right = left + activeTab.offsetWidth;
+    if (left < list.scrollLeft + 12) {
+      list.scrollTo({ left: Math.max(0, left - 12), behavior: 'smooth' });
+    } else if (right > list.scrollLeft + list.clientWidth - 24) {
+      list.scrollTo({ left: right - list.clientWidth + 28, behavior: 'smooth' });
+    }
+  }, [activeTemplate]);
 
   const selectedBlocks = useMemo(
     () => sanitizeSelectedBlocks(config.selectedBlocks),
@@ -230,6 +263,7 @@ export function LiveCanvas({
   }, [colors, accentFg, card, control, density, fonts, isDark]);
 
   const isMobileFrame = frameViewport === 'mobile';
+  const isCompactPreview = isMobileFrame || isNarrowViewport;
 
   return (
     <main
@@ -284,7 +318,7 @@ export function LiveCanvas({
               role="tab"
               aria-selected={studioMode === 'site'}
               onClick={() => onChangeStudioMode('site')}
-              className={`rounded-[7px] px-2.5 py-1 text-[12px] sm:text-[12.5px] font-medium cursor-pointer ${
+              className={`rounded-[7px] px-2.5 py-1 text-[12px] sm:text-[12.5px] font-medium whitespace-nowrap cursor-pointer ${
                 studioMode === 'site'
                   ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                   : 'text-[#52525b] hover:text-[#18181b]'
@@ -297,7 +331,7 @@ export function LiveCanvas({
               role="tab"
               aria-selected={studioMode === 'components'}
               onClick={() => onChangeStudioMode('components')}
-              className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] sm:text-[12.5px] font-medium cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] sm:text-[12.5px] font-medium whitespace-nowrap cursor-pointer ${
                 studioMode === 'components'
                   ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                   : 'text-[#52525b] hover:text-[#18181b]'
@@ -327,7 +361,7 @@ export function LiveCanvas({
                   }`}
                 >
                   <Monitor className="h-3.5 w-3.5" />
-                  <span>Desktop</span>
+                  <span className="hidden xl:inline">Desktop</span>
                   <span className="fm-tip" role="tooltip">
                     Desktop (1280px)
                   </span>
@@ -344,7 +378,7 @@ export function LiveCanvas({
                   }`}
                 >
                   <Smartphone className="h-3.5 w-3.5" />
-                  <span>Mobile</span>
+                  <span className="hidden xl:inline">Mobile</span>
                   <span className="fm-tip" role="tooltip">
                     Mobile (360px)
                   </span>
@@ -423,32 +457,38 @@ export function LiveCanvas({
       </div>
 
       {studioMode === 'site' && (
-        <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-[#e7e7e4] bg-[#f5f5f3] px-2.5 sm:px-4">
+        <div className="relative flex h-9 shrink-0 items-center border-b border-[#e7e7e4] bg-[#f5f5f3]">
           <div
+            ref={templateTablistRef}
             role="tablist"
-            aria-label="Preview archetype"
-            className="inline-flex min-w-0 items-center gap-1"
+            aria-label="Page template"
+            className="fm-no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-2.5 pr-8 sm:px-4"
           >
-            {ARCHETYPE_OPTIONS.map((option) => {
-              const active = archetype === option.id;
+            {PAGE_TEMPLATES.map((option) => {
+              const active = activeTemplate === option.id;
               return (
                 <button
                   key={option.id}
                   type="button"
                   role="tab"
+                  data-template-tab={option.id}
                   aria-selected={active}
-                  onClick={() => setArchetype(option.id)}
-                  className={`rounded-[6px] px-2.5 py-1 text-[12px] font-medium whitespace-nowrap cursor-pointer ${
+                  onClick={() => onSelectTemplate(option.id)}
+                  className={`shrink-0 rounded-[6px] px-2.5 py-1 text-[12px] font-medium whitespace-nowrap cursor-pointer ${
                     active
                       ? 'bg-white text-[#18181b] shadow-[0_1px_2px_rgba(24,24,27,0.06)]'
                       : 'text-[#52525b] hover:text-[#18181b]'
                   }`}
                 >
-                  {option.label}
+                  {option.shortLabel}
                 </button>
               );
             })}
           </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-[#f5f5f3] to-transparent"
+          />
         </div>
       )}
 
@@ -475,7 +515,7 @@ export function LiveCanvas({
           desktopWidth={1280}
           mobileWidth={360}
           frameBg={colors.bg}
-          resetKey={`${frameViewport}:${archetype}`}
+          resetKey={`${frameViewport}:${activeTemplate}`}
         >
           <div
             style={pvVars}
@@ -485,11 +525,11 @@ export function LiveCanvas({
             data-pv-table={config.table}
             className="pv-root pv-canvas-surface relative flex min-h-full flex-1 flex-col overflow-hidden"
           >
-            {archetype === 'storefront' && (
+            {activeTemplate === 'storefront' && (
               <StorefrontPreview
                 selectedBlocks={selectedBlocks}
                 selectedSet={selectedSet}
-                isMobileFrame={isMobileFrame}
+                isMobileFrame={isCompactPreview}
                 fontName={fonts.name}
                 densityName={density.name}
                 bagItems={bagItems}
@@ -498,16 +538,16 @@ export function LiveCanvas({
                 onSelectCardVariant={(variantId) => onToggleBlock(`product-card:${variantId}`)}
                 onShowToast={showToast}
                 onInspectComponent={() => onChangeStudioMode('components')}
-                onSwitchArchetype={setArchetype}
+                onSwitchArchetype={onSelectTemplate}
               />
             )}
 
-            {archetype === 'workspace' && (
+            {activeTemplate === 'overview' && (
               <WorkspacePreview
                 sidebarPreset={config.sidebar}
                 selectedBlocks={selectedBlocks}
                 selectedSet={selectedSet}
-                isMobileFrame={isMobileFrame}
+                isMobileFrame={isCompactPreview}
                 fontName={fonts.name}
                 densityName={density.name}
                 onShowToast={showToast}
@@ -516,13 +556,76 @@ export function LiveCanvas({
               />
             )}
 
-            {archetype === 'editorial' && (
+            {activeTemplate === 'docs' && (
               <EditorialPreview
                 fonts={fonts}
                 selectedSet={selectedSet}
-                isMobileFrame={isMobileFrame}
+                isMobileFrame={isCompactPreview}
                 onShowToast={showToast}
-                onSwitchArchetype={setArchetype}
+                onSwitchArchetype={onSelectTemplate}
+              />
+            )}
+
+            {activeTemplate === 'inventory' && (
+              <InventoryPreview
+                sidebarPreset={config.sidebar}
+                isMobileFrame={isCompactPreview}
+                onShowToast={showToast}
+                onSelectTemplate={onSelectTemplate}
+              />
+            )}
+
+            {activeTemplate === 'tasks' && (
+              <TasksPreview
+                sidebarPreset={config.sidebar}
+                isMobileFrame={isCompactPreview}
+                onShowToast={showToast}
+                onSelectTemplate={onSelectTemplate}
+              />
+            )}
+
+            {activeTemplate === 'ledger' && (
+              <LedgerPreview
+                sidebarPreset={config.sidebar}
+                isMobileFrame={isCompactPreview}
+                onShowToast={showToast}
+                onSelectTemplate={onSelectTemplate}
+              />
+            )}
+
+            {activeTemplate === 'pipeline' && (
+              <PipelinePreview
+                sidebarPreset={config.sidebar}
+                isMobileFrame={isCompactPreview}
+                onShowToast={showToast}
+                onSelectTemplate={onSelectTemplate}
+              />
+            )}
+
+            {activeTemplate === 'inbox' && (
+              <InboxPreview
+                sidebarPreset={config.sidebar}
+                isMobileFrame={isCompactPreview}
+                onShowToast={showToast}
+                onSelectTemplate={onSelectTemplate}
+              />
+            )}
+
+            {activeTemplate === 'calendar' && (
+              <CalendarPreview
+                sidebarPreset={config.sidebar}
+                isMobileFrame={isCompactPreview}
+                onShowToast={showToast}
+                onSelectTemplate={onSelectTemplate}
+              />
+            )}
+
+            {activeTemplate === 'settings' && (
+              <SettingsPreview
+                sidebarPreset={config.sidebar}
+                isMobileFrame={isCompactPreview}
+                onShowToast={showToast}
+                onSelectTemplate={onSelectTemplate}
               />
             )}
           </div>
@@ -601,7 +704,7 @@ export function LiveCanvas({
                 toastPausedRef.current = false;
                 scheduleToastExit(1800);
               }}
-              className={`pv-overlay-surface pointer-events-auto fixed bottom-4 right-4 z-40 flex items-center gap-2.5 px-3.5 py-2.5 text-[13px] md:absolute md:bottom-4 md:right-4 ${
+              className={`pv-overlay-surface pointer-events-auto fixed bottom-16 right-4 z-40 flex items-center gap-2.5 px-3.5 py-2.5 text-[13px] md:absolute md:bottom-16 md:right-4 ${
                 toastFading ? 'toast-exit' : 'toast-enter'
               }`}
             >

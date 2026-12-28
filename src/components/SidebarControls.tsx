@@ -17,16 +17,21 @@ import {
   CONTROL_PRESETS,
   DENSITY_PRESETS,
   FONT_PAIRINGS,
+  getColorPalette,
   SIDEBAR_PRESETS,
   TABLE_PRESETS,
   THEME_PRESETS,
   type CardPresetId,
   type ColorTokens,
+  type LookPreset,
+  type PageTemplateId,
   type SidebarPresetId,
   type TablePresetId,
   type TasteConfig,
   type ThemeStyleId,
 } from '../presets';
+import { PageTemplateStrip } from './PageTemplateStrip';
+import { LookGalleryGrid } from './LookGalleryGrid';
 import { contrastRatio, normalizeHex } from '../core/color';
 import {
   MAX_CUSTOM_BANS,
@@ -41,8 +46,10 @@ import { MAX_SAVED_TASTES, type SavedTasteEntry } from '../utils/savedTastes';
 interface SidebarControlsProps {
   config: TasteConfig;
   activeKit: TasteKitV1 | null;
+  activeTemplate: PageTemplateId;
   isDirty: boolean;
   onChange: (updater: (prev: TasteConfig) => TasteConfig) => void;
+  onSelectTemplate: (id: PageTemplateId) => void;
   onSelectKit: (kit: TasteKitV1) => void;
   savedTastes: SavedTasteEntry[];
   onSavePreset: (name: string) => void;
@@ -419,8 +426,10 @@ function getInitialIsDesktop(): boolean {
 export function SidebarControls({
   config,
   activeKit,
+  activeTemplate,
   isDirty,
   onChange,
+  onSelectTemplate,
   onSelectKit,
   savedTastes,
   onSavePreset,
@@ -443,6 +452,7 @@ export function SidebarControls({
   const [presetNameDraft, setPresetNameDraft] = useState('');
   const [addonPopoverOpen, setAddonPopoverOpen] = useState(false);
   const [fineTuneOpen, setFineTuneOpen] = useState(false);
+  const [customStyleOpen, setCustomStyleOpen] = useState(false);
   const [customBanDraft, setCustomBanDraft] = useState('');
   const [hexDrafts, setHexDrafts] = useState<Partial<Record<keyof ColorTokens, string>>>({});
   const [isDesktop, setIsDesktop] = useState<boolean>(getInitialIsDesktop);
@@ -555,6 +565,22 @@ export function SidebarControls({
     }));
   };
 
+  const handleSelectLook = (look: LookPreset) => {
+    const palette = getColorPalette(look.paletteId);
+    setFineTuneOpen(false);
+    onChange((prev) => ({
+      ...prev,
+      theme: look.theme,
+      paletteId: palette.id,
+      colors: structuredClone(palette.colors),
+      fontPairing: look.fontPairing,
+      previewMode: look.polarity,
+      card: look.card,
+      control: look.control,
+      importedMode: false,
+    }));
+  };
+
   const clearImportedMode = () => {
     const fallback = COLOR_PALETTES.find((p) => p.id === config.paletteId) ?? COLOR_PALETTES[0];
     setFineTuneOpen(false);
@@ -648,7 +674,7 @@ export function SidebarControls({
       <aside
         aria-label="Design controls"
         inert={!isDesktop && !mobileOpen}
-        className={`drawer-slide fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-[min(300px,calc(100vw-32px))] shrink-0 flex-col border-l border-[#e7e7e4] bg-white max-lg:shadow-[-16px_0_40px_-20px_rgba(24,24,27,0.22)] max-lg:transition-transform max-lg:duration-200 lg:static lg:z-auto lg:h-full lg:w-[264px] xl:w-[276px] lg:translate-x-0 lg:shadow-none lg:transition-none ${
+        className={`drawer-slide fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-[min(324px,calc(100vw-24px))] shrink-0 flex-col border-l border-[#e7e7e4] bg-white max-lg:shadow-[-16px_0_40px_-20px_rgba(24,24,27,0.22)] max-lg:transition-transform max-lg:duration-200 lg:static lg:z-auto lg:h-full lg:w-[296px] xl:w-[316px] lg:translate-x-0 lg:shadow-none lg:transition-none ${
           mobileOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -1060,291 +1086,324 @@ export function SidebarControls({
           )}
 
           {tab === 'style' && (
-            <div className="space-y-5">
-              <section>
-                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Theme</div>
-                <div className="grid grid-cols-2 gap-1">
-                  {THEME_PRESETS.map((preset) => {
-                    const active = (config.theme ?? 'minimalist') === preset.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        title={preset.name}
-                        aria-pressed={active}
-                        onClick={() =>
-                          onChange((prev) => ({
-                            ...prev,
-                            theme: preset.id,
-                            card: preset.defaultCard,
-                            control: preset.defaultControl,
-                          }))
-                        }
-                        className={`pressable flex h-8 items-center gap-1.5 rounded-lg border px-1.5 text-left text-[12px] cursor-pointer ${
-                          active
-                            ? 'border-[#18181b]/25 bg-[#f0f0ee] font-medium text-[#18181b]'
-                            : 'border-transparent text-[#18181b] hover:bg-[#f7f7f5]'
-                        }`}
-                      >
-                        <ThemePreview id={preset.id} active={active} />
-                        <span className="truncate">{preset.shortLabel}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
+            <div className="space-y-4">
+              <PageTemplateStrip
+                activeTemplate={activeTemplate}
+                colors={modeColors}
+                onSelectTemplate={onSelectTemplate}
+              />
+
+              <hr className="border-[#efefec]" />
+
+              <LookGalleryGrid config={config} onSelectLook={handleSelectLook} />
 
               <hr className="border-[#efefec]" />
 
               <section>
-                <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Typography</div>
-                <div className="space-y-0.5">
-                  {FONT_PAIRINGS.map((fp) => {
-                    const active = config.fontPairing === fp.id;
-                    return (
-                      <button
-                        key={fp.id}
-                        type="button"
-                        onClick={() => onChange((prev) => ({ ...prev, fontPairing: fp.id }))}
-                        className={`pressable flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left cursor-pointer ${
-                          active
-                            ? 'bg-[#f0f0ee] text-[#18181b]'
-                            : 'text-[#18181b] hover:bg-[#f7f7f5]'
-                        }`}
-                      >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            aria-hidden="true"
-                            className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border text-[13px] leading-none ${
-                              active
-                                ? 'border-[#18181b]/20 bg-white text-[#18181b]'
-                                : 'border-[#eaeae7] bg-[#f7f7f5] text-[#18181b]'
-                            }`}
-                            style={{ fontFamily: fp.headingCss, letterSpacing: fp.headingTracking }}
-                          >
-                            Aa
-                          </span>
-                          <div className="min-w-0">
-                            <div
-                              className="truncate text-[13.5px] font-medium leading-tight"
-                              style={{ fontFamily: fp.headingCss, letterSpacing: fp.headingTracking }}
-                            >
-                              {fp.headingFont}
-                            </div>
-                            <div className="mt-0.5 truncate text-[10.5px] text-[#6e6e73]">
-                              {fp.bodyFont} · {fp.monoFont}
-                            </div>
-                          </div>
-                        </div>
-                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
+                <button
+                  type="button"
+                  aria-expanded={customStyleOpen}
+                  data-testid="customize-style-toggle"
+                  onClick={() => setCustomStyleOpen((v) => !v)}
+                  className="pressable flex h-[34px] w-full items-center justify-between rounded-lg px-1.5 text-[12.5px] font-medium text-[#18181b] hover:bg-[#f7f7f5] cursor-pointer"
+                >
+                  <span>Customize style</span>
+                  <ChevronDown
+                    className={`chevron-rot h-3.5 w-3.5 text-[#6e6e73] ${
+                      customStyleOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
 
-              <hr className="border-[#efefec]" />
-
-              <section>
-                <div className="mb-1.5 flex items-center justify-between px-1">
-                  <span className="text-[12px] font-medium text-[#6e6e73]">Palette</span>
-                  <span className="font-code text-[11px] text-[#6e6e73]">
-                    {config.previewMode === 'light' ? 'Light' : 'Dark'}
-                  </span>
-                </div>
-
-                {config.importedMode && (
-                  <div className="mb-1.5 flex h-8 items-center justify-between rounded-lg border border-[#eaeae7] bg-[#f5f5f4] px-2.5 text-[12px]">
-                    <span className="truncate font-medium text-[#18181b]">
-                      Imported · globals.css
-                    </span>
-                    <button
-                      type="button"
-                      onClick={clearImportedMode}
-                      className="shrink-0 pl-2 text-[11.5px] font-medium text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                )}
-
-                <div className="space-y-0.5">
-                  {COLOR_PALETTES.map((pal) => {
-                    const active = !config.importedMode && config.paletteId === pal.id;
-                    const pc = pal.colors[config.previewMode];
-                    return (
-                      <button
-                        key={pal.id}
-                        type="button"
-                        onClick={() => selectBuiltInPalette(pal.id)}
-                        className={`pressable flex h-[34px] w-full items-center justify-between gap-2 rounded-lg px-2 text-[13px] cursor-pointer ${
-                          active
-                            ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
-                            : 'text-[#18181b] hover:bg-[#f7f7f5]'
-                        }`}
-                      >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <span className="inline-flex shrink-0 items-center gap-0.5" aria-hidden="true">
-                            <span
-                              className="h-3 w-3 rounded-full border border-[#18181b]/15"
-                              style={{ backgroundColor: pc.bg }}
-                            />
-                            <span
-                              className="h-3 w-3 rounded-full border border-[#18181b]/15"
-                              style={{ backgroundColor: pc.text }}
-                            />
-                            <span
-                              className="h-3 w-3 rounded-full border border-[#18181b]/15"
-                              style={{ backgroundColor: pc.accent }}
-                            />
-                          </span>
-                          <span className="truncate">{pal.name}</span>
-                        </span>
-                        {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {config.importedMode ? (
-                  <p className="mt-2 px-1 text-[11px] text-[#6e6e73]">
-                    Colors locked to imported globals.css
-                  </p>
-                ) : (
-                  <div className="mt-2.5 px-1">
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <span className="text-[12px] font-medium text-[#6e6e73]">Accent</span>
-                      <span className="text-[11px] text-[#6e6e73]">
-                        {activeSwatch ? activeSwatch.name : activeAccent}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      {ACCENT_SWATCHES.map((sw) => {
-                        const hex = config.previewMode === 'light' ? sw.light : sw.dark;
-                        const active = activeAccent === hex.toUpperCase();
-                        return (
-                          <button
-                            key={sw.id}
-                            type="button"
-                            title={sw.name}
-                            aria-label={`Set preview accent to ${sw.name}`}
-                            onClick={() => setAccent(sw.light, sw.dark)}
-                            className="pressable inline-flex h-7 w-7 items-center justify-center rounded-full cursor-pointer"
-                          >
-                            <span
-                              className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                                active
-                                  ? 'border-[#18181b] ring-2 ring-[#18181b]/20'
-                                  : 'border-[#18181b]/15'
-                              }`}
-                              style={{ backgroundColor: hex }}
-                            >
-                              {active && (
-                                <Check
-                                  className={`h-2.5 w-2.5 stroke-[3] ${
-                                    config.previewMode === 'dark'
-                                      ? 'text-[#18181b]'
-                                      : 'text-white'
-                                  }`}
-                                />
-                              )}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </section>
-
-              <hr className="border-[#efefec]" />
-
-              <section className="space-y-1">
-                {!config.importedMode && (
-                  <div>
-                    <button
-                      type="button"
-                      aria-expanded={fineTuneOpen}
-                      onClick={() => setFineTuneOpen((v) => !v)}
-                      className="pressable flex h-[34px] w-full items-center justify-between rounded-lg px-2 text-[13px] font-medium text-[#18181b] hover:bg-[#f7f7f5] cursor-pointer"
-                    >
-                      <span>Fine-tune tokens</span>
-                      <ChevronDown
-                        className={`chevron-rot h-3.5 w-3.5 text-[#6e6e73] ${
-                          fineTuneOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-
-                    {fineTuneOpen && (
-                      <div className="disclosure-enter mt-1 space-y-1 px-1 pb-1">
-                        <div className="text-[11px] text-[#6e6e73]">
-                          Editing {config.previewMode === 'light' ? 'Light' : 'Dark'} mode
-                        </div>
-                        {FINE_TUNE_FIELDS.map(({ key, label }) => {
-                          const currentHex = modeColors[key].toUpperCase();
-                          const draft = hexDrafts[key] ?? currentHex;
-                          const ratio =
-                            key === 'text' || key === 'accent'
-                              ? contrastRatio(currentHex, modeColors.surface)
-                              : null;
-                          const minRequired = key === 'text' ? 4.5 : 3.0;
+                {customStyleOpen && (
+                  <div className="disclosure-enter mt-3 space-y-5">
+                    <section>
+                      <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Theme</div>
+                      <div className="grid grid-cols-2 gap-1">
+                        {THEME_PRESETS.map((preset) => {
+                          const active = (config.theme ?? 'minimalist') === preset.id;
                           return (
-                            <div key={key} className="flex h-8 items-center justify-between gap-2">
-                              <label
-                                htmlFor={`formue-token-${key}`}
-                                className="flex min-w-0 items-center gap-2 text-[12px] text-[#18181b]"
-                              >
-                                <span
-                                  className="h-4 w-4 shrink-0 rounded-[4px] border border-black/15"
-                                  style={{ backgroundColor: currentHex }}
-                                />
-                                <span>{label}</span>
-                                {ratio !== null && (
-                                  <span
-                                    className={`font-code text-[10.5px] ${
-                                      ratio >= minRequired ? 'text-[#6e6e73]' : 'text-[#b45309]'
-                                    }`}
-                                  >
-                                    {ratio.toFixed(1)}:1
-                                  </span>
-                                )}
-                              </label>
-                              <input
-                                id={`formue-token-${key}`}
-                                type="text"
-                                value={draft}
-                                maxLength={7}
-                                spellCheck={false}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setHexDrafts((prev) => ({ ...prev, [key]: val }));
-                                  if (normalizeHex(val)) {
-                                    commitHexToken(key, val);
-                                  }
-                                }}
-                                onBlur={() => commitHexToken(key, draft)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') commitHexToken(key, draft);
-                                }}
-                                className="font-code h-7 w-[86px] rounded-md border border-[#e5e5e2] bg-[#fafaf9] px-2 text-[11.5px] text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
-                              />
-                            </div>
+                            <button
+                              key={preset.id}
+                              type="button"
+                              title={preset.name}
+                              aria-pressed={active}
+                              onClick={() =>
+                                onChange((prev) => ({
+                                  ...prev,
+                                  theme: preset.id,
+                                  card: preset.defaultCard,
+                                  control: preset.defaultControl,
+                                }))
+                              }
+                              className={`pressable flex h-8 items-center gap-1.5 rounded-lg border px-1.5 text-left text-[12px] cursor-pointer ${
+                                active
+                                  ? 'border-[#18181b]/25 bg-[#f0f0ee] font-medium text-[#18181b]'
+                                  : 'border-transparent text-[#18181b] hover:bg-[#f7f7f5]'
+                              }`}
+                            >
+                              <ThemePreview id={preset.id} active={active} />
+                              <span className="truncate">{preset.shortLabel}</span>
+                            </button>
                           );
                         })}
                       </div>
-                    )}
+                    </section>
+
+                    <hr className="border-[#efefec]" />
+
+                    <section>
+                      <div className="mb-1.5 px-1 text-[12px] font-medium text-[#6e6e73]">Typography</div>
+                      <div className="space-y-0.5">
+                        {FONT_PAIRINGS.map((fp) => {
+                          const active = config.fontPairing === fp.id;
+                          return (
+                            <button
+                              key={fp.id}
+                              type="button"
+                              onClick={() => onChange((prev) => ({ ...prev, fontPairing: fp.id }))}
+                              className={`pressable flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left cursor-pointer ${
+                                active
+                                  ? 'bg-[#f0f0ee] text-[#18181b]'
+                                  : 'text-[#18181b] hover:bg-[#f7f7f5]'
+                              }`}
+                            >
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <span
+                                  aria-hidden="true"
+                                  className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border text-[13px] leading-none ${
+                                    active
+                                      ? 'border-[#18181b]/20 bg-white text-[#18181b]'
+                                      : 'border-[#eaeae7] bg-[#f7f7f5] text-[#18181b]'
+                                  }`}
+                                  style={{ fontFamily: fp.headingCss, letterSpacing: fp.headingTracking }}
+                                >
+                                  Aa
+                                </span>
+                                <div className="min-w-0">
+                                  <div
+                                    className="truncate text-[13.5px] font-medium leading-tight"
+                                    style={{ fontFamily: fp.headingCss, letterSpacing: fp.headingTracking }}
+                                  >
+                                    {fp.headingFont}
+                                  </div>
+                                  <div className="mt-0.5 truncate text-[10.5px] text-[#6e6e73]">
+                                    {fp.bodyFont} · {fp.monoFont}
+                                  </div>
+                                </div>
+                              </div>
+                              {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+
+                    <hr className="border-[#efefec]" />
+
+                    <section>
+                      <div className="mb-1.5 flex items-center justify-between px-1">
+                        <span className="text-[12px] font-medium text-[#6e6e73]">Palette</span>
+                        <span className="font-code text-[11px] text-[#6e6e73]">
+                          {config.previewMode === 'light' ? 'Light' : 'Dark'}
+                        </span>
+                      </div>
+
+                      {config.importedMode && (
+                        <div className="mb-1.5 flex h-8 items-center justify-between rounded-lg border border-[#eaeae7] bg-[#f5f5f4] px-2.5 text-[12px]">
+                          <span className="truncate font-medium text-[#18181b]">
+                            Imported · globals.css
+                          </span>
+                          <button
+                            type="button"
+                            onClick={clearImportedMode}
+                            className="shrink-0 pl-2 text-[11.5px] font-medium text-[#6e6e73] hover:text-[#18181b] cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="space-y-0.5">
+                        {COLOR_PALETTES.map((pal) => {
+                          const active = !config.importedMode && config.paletteId === pal.id;
+                          const pc = pal.colors[config.previewMode];
+                          return (
+                            <button
+                              key={pal.id}
+                              type="button"
+                              onClick={() => selectBuiltInPalette(pal.id)}
+                              className={`pressable flex h-[34px] w-full items-center justify-between gap-2 rounded-lg px-2 text-[13px] cursor-pointer ${
+                                active
+                                  ? 'bg-[#f0f0ee] font-medium text-[#18181b]'
+                                  : 'text-[#18181b] hover:bg-[#f7f7f5]'
+                              }`}
+                            >
+                              <span className="flex min-w-0 items-center gap-2.5">
+                                <span className="inline-flex shrink-0 items-center gap-0.5" aria-hidden="true">
+                                  <span
+                                    className="h-3 w-3 rounded-full border border-[#18181b]/15"
+                                    style={{ backgroundColor: pc.bg }}
+                                  />
+                                  <span
+                                    className="h-3 w-3 rounded-full border border-[#18181b]/15"
+                                    style={{ backgroundColor: pc.text }}
+                                  />
+                                  <span
+                                    className="h-3 w-3 rounded-full border border-[#18181b]/15"
+                                    style={{ backgroundColor: pc.accent }}
+                                  />
+                                </span>
+                                <span className="truncate">{pal.name}</span>
+                              </span>
+                              {active && <Check className="h-3.5 w-3.5 shrink-0 text-[#18181b]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {config.importedMode ? (
+                        <p className="mt-2 px-1 text-[11px] text-[#6e6e73]">
+                          Colors locked to imported globals.css
+                        </p>
+                      ) : (
+                        <div className="mt-2.5 px-1">
+                          <div className="mb-1.5 flex items-center justify-between">
+                            <span className="text-[12px] font-medium text-[#6e6e73]">Accent</span>
+                            <span className="text-[11px] text-[#6e6e73]">
+                              {activeSwatch ? activeSwatch.name : activeAccent}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            {ACCENT_SWATCHES.map((sw) => {
+                              const hex = config.previewMode === 'light' ? sw.light : sw.dark;
+                              const active = activeAccent === hex.toUpperCase();
+                              return (
+                                <button
+                                  key={sw.id}
+                                  type="button"
+                                  title={sw.name}
+                                  aria-label={`Set preview accent to ${sw.name}`}
+                                  onClick={() => setAccent(sw.light, sw.dark)}
+                                  className="pressable inline-flex h-7 w-7 items-center justify-center rounded-full cursor-pointer"
+                                >
+                                  <span
+                                    className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                                      active
+                                        ? 'border-[#18181b] ring-2 ring-[#18181b]/20'
+                                        : 'border-[#18181b]/15'
+                                    }`}
+                                    style={{ backgroundColor: hex }}
+                                  >
+                                    {active && (
+                                      <Check
+                                        className={`h-2.5 w-2.5 stroke-[3] ${
+                                          config.previewMode === 'dark'
+                                            ? 'text-[#18181b]'
+                                            : 'text-white'
+                                        }`}
+                                      />
+                                    )}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </section>
+
+                    <hr className="border-[#efefec]" />
+
+                    <section className="space-y-1">
+                      {!config.importedMode && (
+                        <div>
+                          <button
+                            type="button"
+                            aria-expanded={fineTuneOpen}
+                            onClick={() => setFineTuneOpen((v) => !v)}
+                            className="pressable flex h-[34px] w-full items-center justify-between rounded-lg px-2 text-[13px] font-medium text-[#18181b] hover:bg-[#f7f7f5] cursor-pointer"
+                          >
+                            <span>Fine-tune tokens</span>
+                            <ChevronDown
+                              className={`chevron-rot h-3.5 w-3.5 text-[#6e6e73] ${
+                                fineTuneOpen ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </button>
+
+                          {fineTuneOpen && (
+                            <div className="disclosure-enter mt-1 space-y-1 px-1 pb-1">
+                              <div className="text-[11px] text-[#6e6e73]">
+                                Editing {config.previewMode === 'light' ? 'Light' : 'Dark'} mode
+                              </div>
+                              {FINE_TUNE_FIELDS.map(({ key, label }) => {
+                                const currentHex = modeColors[key].toUpperCase();
+                                const draft = hexDrafts[key] ?? currentHex;
+                                const ratio =
+                                  key === 'text' || key === 'accent'
+                                    ? contrastRatio(currentHex, modeColors.surface)
+                                    : null;
+                                const minRequired = key === 'text' ? 4.5 : 3.0;
+                                return (
+                                  <div key={key} className="flex h-8 items-center justify-between gap-2">
+                                    <label
+                                      htmlFor={`formue-token-${key}`}
+                                      className="flex min-w-0 items-center gap-2 text-[12px] text-[#18181b]"
+                                    >
+                                      <span
+                                        className="h-4 w-4 shrink-0 rounded-[4px] border border-black/15"
+                                        style={{ backgroundColor: currentHex }}
+                                      />
+                                      <span>{label}</span>
+                                      {ratio !== null && (
+                                        <span
+                                          className={`font-code text-[10.5px] ${
+                                            ratio >= minRequired ? 'text-[#6e6e73]' : 'text-[#b45309]'
+                                          }`}
+                                        >
+                                          {ratio.toFixed(1)}:1
+                                        </span>
+                                      )}
+                                    </label>
+                                    <input
+                                      id={`formue-token-${key}`}
+                                      type="text"
+                                      value={draft}
+                                      maxLength={7}
+                                      spellCheck={false}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        setHexDrafts((prev) => ({ ...prev, [key]: val }));
+                                        if (normalizeHex(val)) {
+                                          commitHexToken(key, val);
+                                        }
+                                      }}
+                                      onBlur={() => commitHexToken(key, draft)}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') commitHexToken(key, draft);
+                                      }}
+                                      className="font-code h-7 w-[86px] rounded-md border border-[#e5e5e2] bg-[#fafaf9] px-2 text-[11.5px] text-[#18181b] focus:border-[#18181b] focus:bg-white focus:outline-none"
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={onOpenCssImport}
+                        className="pressable flex h-[34px] w-full items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-[#18181b] hover:bg-[#f7f7f5] cursor-pointer"
+                      >
+                        <FileCode2 className="h-3.5 w-3.5 text-[#6e6e73]" />
+                        <span>Import globals.css…</span>
+                      </button>
+                    </section>
                   </div>
                 )}
-
-                <button
-                  type="button"
-                  onClick={onOpenCssImport}
-                  className="pressable flex h-[34px] w-full items-center gap-2 rounded-lg px-2 text-[13px] font-medium text-[#18181b] hover:bg-[#f7f7f5] cursor-pointer"
-                >
-                  <FileCode2 className="h-3.5 w-3.5 text-[#6e6e73]" />
-                  <span>Import globals.css…</span>
-                </button>
               </section>
             </div>
           )}

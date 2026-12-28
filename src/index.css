@@ -301,3 +301,12 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #c7c7c0;
 }
+
+.fm-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.fm-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
