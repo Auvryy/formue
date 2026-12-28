@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Search, ShoppingBag, X } from 'lucide-react';
 import { sanitizeSelectedBlocks } from '../../core/schema';
+import type { PageTemplateId } from '../../presets';
 
-export type PreviewArchetype = 'storefront' | 'workspace' | 'editorial';
+export type PreviewArchetype = PageTemplateId;
 
 type ProductCardVariant =
   | 'editorial-portrait'
@@ -407,7 +408,7 @@ export function StorefrontPreview({
             </button>
             <button
               type="button"
-              onClick={() => onSwitchArchetype('editorial')}
+              onClick={() => onSwitchArchetype('docs')}
               className="pv-muted-text cursor-pointer"
             >
               Journal
@@ -415,7 +416,7 @@ export function StorefrontPreview({
             {!isMobileFrame && (
               <button
                 type="button"
-                onClick={() => onSwitchArchetype('workspace')}
+                onClick={() => onSwitchArchetype('overview')}
                 className="pv-muted-text cursor-pointer"
               >
                 Ops
@@ -521,7 +522,7 @@ export function StorefrontPreview({
               <span className="pv-pipe-sep" aria-hidden="true" />
               <button
                 type="button"
-                onClick={() => onSwitchArchetype('editorial')}
+                onClick={() => onSwitchArchetype('docs')}
                 className="pv-muted-text cursor-pointer"
               >
                 Read notes
@@ -615,7 +616,7 @@ export function StorefrontPreview({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onSwitchArchetype('editorial')}
+                  onClick={() => onSwitchArchetype('docs')}
                   className="pv-btn-secondary pressable"
                 >
                   Read journal
@@ -648,7 +649,7 @@ export function StorefrontPreview({
             </div>
             <button
               type="button"
-              onClick={() => onSwitchArchetype('workspace')}
+              onClick={() => onSwitchArchetype('overview')}
               className="pv-btn-secondary"
             >
               View orders
