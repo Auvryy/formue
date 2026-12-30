@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Search, ShoppingBag, SlidersHorizontal } from 'lucide-react';
 import type { AppView } from '../core/routeCodec';
+import { FormueMark } from './FormueMark';
 
 export interface DemoUser {
   handle: string;
@@ -75,14 +76,7 @@ export function AppHeader({
             title="formue home"
             className="pressable inline-flex shrink-0 items-center gap-1.5 sm:gap-2 text-[#18181b] cursor-pointer"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-[16px] w-[16px] sm:h-[18px] sm:w-[18px] text-[#18181b]"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M4 5.5C4 4.67 4.67 4 5.5 4h13c.83 0 1.5.67 1.5 1.5S19.33 7 18.5 7H7v4h8.5c.83 0 1.5.67 1.5 1.5S16.33 14 15.5 14H7v4.5c0 .83-.67 1.5-1.5 1.5S4 19.33 4 18.5v-13Z" />
-            </svg>
+            <FormueMark className="h-[16px] w-[16px] sm:h-[18px] sm:w-[18px] text-[#18181b]" />
             <span className="font-wordmark text-[16.5px] sm:text-[19px] font-semibold leading-none tracking-[-0.02em]">
               formue
             </span>

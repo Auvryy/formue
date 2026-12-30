@@ -9,6 +9,7 @@ import {
   type LiveUser,
 } from '../utils/api';
 import { AppHeader } from './AppHeader';
+import { FormueMark } from './FormueMark';
 import { KitCard } from './KitCard';
 import { SiteFooter } from './SiteFooter';
 
@@ -116,7 +117,7 @@ export function CreatorProfilePage({
               aria-hidden="true"
               className="flex h-12 w-12 items-center justify-center rounded-full bg-[#18181b] text-[18px] font-medium text-white"
             >
-              {initial}
+              {handle.toLowerCase() === 'formue' ? <FormueMark className="h-6 w-6" /> : initial}
             </span>
             <div>
               <h1 className="font-wordmark text-[30px] font-medium leading-tight tracking-[-0.02em] text-[#18181b]">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, Columns2, Moon, PanelTop, Search, Square, Sun } from 'lucide-react';
+import { FormueMark } from '../FormueMark';
 
 interface WorkbenchShowcaseProps {
   onOpenWorkbench: () => void;
@@ -95,9 +96,7 @@ export function WorkbenchShowcase({ onOpenWorkbench }: WorkbenchShowcaseProps) {
             <div>
               <div className="mb-4 flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-[5px] bg-[#18181b] text-[10px] font-semibold text-white">
-                    F
-                  </span>
+                  <FormueMark className="h-[17px] w-[17px] text-[#18181b]" />
                   <span className="font-wordmark text-[18px] font-semibold leading-none tracking-[-0.02em] text-[#18181b]">
                     formue
                   </span>

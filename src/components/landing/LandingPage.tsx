@@ -4,6 +4,7 @@ import type { TasteKitV1 } from '../../core/schema';
 import { LANDING_FLAGSHIP_KITS, STARTER_KITS } from '../../registry/loadKits';
 import type { DemoUser } from '../AppHeader';
 import { KitCard } from '../KitCard';
+import { FormueMark } from '../FormueMark';
 import { AntiTasteWipe } from './AntiTasteWipe';
 import { AsciiSpecCompile } from './AsciiSpecCompile';
 import { FlutedGlassCanvas } from './FlutedGlassCanvas';
@@ -57,14 +58,7 @@ export function LandingPage({
             href="#top"
             className="inline-flex shrink-0 items-center gap-2 text-[#18181b] no-underline"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="h-[18px] w-[18px] sm:h-5 sm:w-5 text-[#18181b]"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M4 5.5C4 4.67 4.67 4 5.5 4h13c.83 0 1.5.67 1.5 1.5S19.33 7 18.5 7H7v4h8.5c.83 0 1.5.67 1.5 1.5S16.33 14 15.5 14H7v4.5c0 .83-.67 1.5-1.5 1.5S4 19.33 4 18.5v-13Z" />
-            </svg>
+            <FormueMark className="h-[18px] w-[18px] sm:h-5 sm:w-5 text-[#18181b]" />
             <span className="font-wordmark text-[19px] sm:text-[21px] font-semibold leading-none tracking-[-0.02em]">
               formue
             </span>
@@ -262,7 +256,10 @@ export function LandingPage({
 
         <div className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-[#eaeae6] pt-6 text-[12.5px] text-[#6e6e73]">
           <div className="flex items-center gap-3">
-            <span className="font-wordmark text-[16px] font-medium text-[#18181b]">formue</span>
+            <span className="inline-flex items-center gap-1.5 text-[#18181b]">
+              <FormueMark className="h-3.5 w-3.5" />
+              <span className="font-wordmark text-[16px] font-medium">formue</span>
+            </span>
             <span className="text-[#c8c8c2]" aria-hidden="true">·</span>
             <span>Client-side studio · Kits CC0-1.0</span>
           </div>

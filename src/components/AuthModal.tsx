@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { IS_V2_API_ENABLED } from '../utils/api';
+import { FormueMark } from './FormueMark';
 
 interface AuthModalProps {
   open: boolean;
@@ -49,9 +50,7 @@ export function AuthModal({
         <div className="flex items-start justify-between px-6 pt-6 pb-4">
           <div>
             <div className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#18181b] text-white">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
-                <path d="M4 5.5C4 4.67 4.67 4 5.5 4h13c.83 0 1.5.67 1.5 1.5S19.33 7 18.5 7H7v4h8.5c.83 0 1.5.67 1.5 1.5S16.33 14 15.5 14H7v4.5c0 .83-.67 1.5-1.5 1.5S4 19.33 4 18.5v-13Z" />
-              </svg>
+              <FormueMark className="h-[18px] w-[18px]" />
             </div>
             <h2 className="font-wordmark text-[24px] font-medium leading-tight tracking-[-0.02em] text-[#18181b]">
               Sign in to formue
