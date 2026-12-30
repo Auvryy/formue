@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="8" fill="#18181B" />
+  <rect x="6.5" y="6.5" width="8.5" height="8.5" fill="#FFFFFF" />
+  <path d="M17 6.5A8.5 8.5 0 0 1 25.5 15H17V6.5Z" fill="#FFFFFF" />
   <path
-    d="M8.5 9.5C8.5 8.67 9.17 8 10 8h12.5c.83 0 1.5.67 1.5 1.5S23.33 11 22.5 11H11.5v4.5h8.25c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5H11.5V23c0 .83-.67 1.5-1.5 1.5S8.5 23.83 8.5 23V9.5Z"
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M6.5 17H15V25.5H6.5V17ZM8.6 19.1V23.4H12.9V19.1H8.6Z"
     fill="#FFFFFF"
   />
+  <circle cx="21.25" cy="21.25" r="3.2" fill="#FFFFFF" />
 </svg>
